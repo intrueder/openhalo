@@ -12,7 +12,7 @@ import '../home/home_parts.dart';
 import 'live_log_screen.dart';
 
 /// The version shown to the user.
-const appVersion = '0.3.4';
+const appVersion = '0.3.5';
 
 /// What the app is, what leaves the phone, and whose work it stands on (the About board).
 /// Five taps on the version show the developer tools: the live log and the demo mode.

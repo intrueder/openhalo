@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/halo_controller.dart';
 import 'package:openhalo/halo_link.dart';
@@ -193,6 +194,69 @@ void main() {
     expect(controller.phase, HaloPhase.unpaired);
     expect(controller.error, 'out of range');
     controller.dispose();
+  });
+
+  test('at launch, the first failed attempts still show as connecting, with no banner', () async {
+    device = MockDevice(password: 'p' * 32);
+    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32);
+    var calls = 0;
+    controller = HaloController(
+      store: store,
+      connector: (id) async {
+        if (calls++ < 2) {
+          throw HaloLinkException(HaloLinkException.unreachable, detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT');
+        }
+        return MockLink(device);
+      },
+      autoReconnect: true,
+      retryDelays: const [Duration(milliseconds: 5)],
+    );
+    final phases = <HaloPhase>[];
+    final errors = <String?>[];
+    controller.addListener(() {
+      phases.add(controller.phase);
+      errors.add(controller.error);
+    });
+    await controller.load();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(controller.phase, HaloPhase.ready);
+    expect(phases, isNot(contains(HaloPhase.disconnected)));
+    expect(errors.whereType<String>(), isEmpty);
+    expect(controller.log.map((e) => e.text), contains('connect failed: android-code: 147 | GATT_CONNECTION_TIMEOUT'));
+    controller.dispose();
+  });
+
+  test('after the quiet attempts it is out of range; a retry the user asks for explains why', () async {
+    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32);
+    controller = HaloController(
+      store: store,
+      connector: (id) async =>
+          throw HaloLinkException(HaloLinkException.unreachable, detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT'),
+      autoReconnect: true,
+      retryDelays: const [Duration(milliseconds: 5), Duration(milliseconds: 5), Duration(milliseconds: 5), Duration(hours: 1)],
+    );
+    await controller.load();
+    expect(controller.phase, HaloPhase.connecting);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.error, isNull);
+    await controller.connect();
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.error, HaloLinkException.unreachable);
+    controller.dispose();
+  });
+
+  test('Bluetooth errors are put in words; the code stays for the log', () {
+    HaloLinkException from(ErrorPlatform platform, int code, String text) =>
+        HaloLinkException.from(FlutterBluePlusException(platform, 'connect', code, text));
+    final timeout = from(ErrorPlatform.android, 147, 'GATT_CONNECTION_TIMEOUT');
+    expect(timeout.message, HaloLinkException.unreachable);
+    expect(timeout.detail, contains('147'));
+    expect(from(ErrorPlatform.android, 133, 'ANDROID_SPECIFIC_ERROR').message, HaloLinkException.unreachable);
+    expect(from(ErrorPlatform.fbp, FbpErrorCode.timeout.index, 'Timed out after 20s').message,
+        HaloLinkException.unreachable);
+    expect(from(ErrorPlatform.android, 19, 'GATT_CONN_TERMINATE_PEER_USER').message,
+        "Couldn't connect to your halo (Bluetooth error 19).");
   });
 
   test('connects again by itself after the link drops', () async {

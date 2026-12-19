@@ -253,9 +253,9 @@ void main() {
 
   testWidgets('About names the version and whose work the app stands on', (tester) async {
     final h = await open(tester, const AboutScreen());
-    expect(appVersion, '0.3.4');
+    expect(appVersion, '0.3.5');
     for (final text in [
-      'Version 0.3.4 · for SmartHalo 2',
+      'Version 0.3.5 · for SmartHalo 2',
       'open-rehalo',
       'by cyberlynx33',
       'by smarthalo-community',
@@ -273,7 +273,7 @@ void main() {
     await h.shoot(tester, 'settings_about');
 
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.text('Version 0.3.4 · for SmartHalo 2'));
+      await tester.tap(find.text('Version 0.3.5 · for SmartHalo 2'));
       await tester.pump(const Duration(milliseconds: 100));
     }
     await h.settle(tester);
