@@ -447,9 +447,15 @@ void main() {
       store: store,
       connector: (id) async => throw Sh2Exception('out of range'),
       autoReconnect: true,
-      retryDelays: const [Duration(hours: 1)],
+      // The quiet attempts of the launch go by at once; the one after them waits.
+      retryDelays: const [Duration.zero, Duration.zero, Duration.zero, Duration(hours: 1)],
     );
     await halo.load();
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    expect(halo.phase, HaloPhase.disconnected);
+    expect(halo.error, isNull, reason: 'a failed automatic attempt shows no banner');
     await _show(tester, halo: halo);
 
     expect(halo.retrying, isTrue);

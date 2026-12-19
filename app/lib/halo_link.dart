@@ -13,6 +13,32 @@ abstract interface class HaloLink {
 /// Opens a connection to the device with the given Bluetooth address.
 typedef HaloConnector = Future<HaloLink> Function(String id);
 
+/// A connection that failed, in words for the rider; [detail] is what Android said, for the log.
+class HaloLinkException extends Sh2Exception {
+  HaloLinkException(super.message, {required this.detail});
+  final String detail;
+
+  /// Android's GATT codes for "the device did not answer": 8 (link supervision timeout),
+  /// 62 (failed to establish), 133 (GATT_ERROR, often a busy or sleeping device), 147
+  /// (GATT_CONNECTION_TIMEOUT).
+  static const unreachableCodes = {8, 62, 133, 147};
+
+  static const unreachable =
+      "Couldn't reach your halo. Make sure it is awake and nearby, and that no other app is connected to it.";
+
+  factory HaloLinkException.from(FlutterBluePlusException e) {
+    final words = '${e.description}'.toLowerCase();
+    final android = e.platform == ErrorPlatform.android;
+    final timedOut = (e.platform == ErrorPlatform.fbp && e.code == FbpErrorCode.timeout.index) ||
+        words.contains('timeout') ||
+        words.contains('timed out');
+    final message = (android && unreachableCodes.contains(e.code)) || timedOut
+        ? unreachable
+        : "Couldn't connect to your halo (Bluetooth error ${e.code}).";
+    return HaloLinkException(message, detail: e.toString());
+  }
+}
+
 /// [HaloLink] over flutter_blue_plus.
 class BleHaloLink implements HaloLink, Sh2Transport {
   BleHaloLink._(this._device, this._characteristics);
@@ -23,9 +49,24 @@ class BleHaloLink implements HaloLink, Sh2Transport {
   final _subscriptions = <StreamSubscription<Object?>>[];
 
   static Future<HaloLink> connect(String id) async {
+    // Right after launch the adapter's state is still unknown; a connection asked for then
+    // tends to time out. Wait for it to report "on".
+    if (FlutterBluePlus.adapterStateNow != BluetoothAdapterState.on) {
+      try {
+        await FlutterBluePlus.adapterState
+            .firstWhere((state) => state == BluetoothAdapterState.on)
+            .timeout(const Duration(seconds: 5));
+      } on TimeoutException {
+        throw HaloLinkException('Bluetooth is off.', detail: 'adapter ${FlutterBluePlus.adapterStateNow.name}');
+      }
+    }
     final device = BluetoothDevice.fromId(id);
-    // No MTU request: the protocol uses 20-byte chunks, the default MTU carries them.
-    await device.connect(timeout: const Duration(seconds: 20), mtu: null);
+    try {
+      // No MTU request: the protocol uses 20-byte chunks, the default MTU carries them.
+      await device.connect(timeout: const Duration(seconds: 20), mtu: null);
+    } on FlutterBluePlusException catch (e) {
+      throw HaloLinkException.from(e);
+    }
     try {
       final services = await device.discoverServices();
       final service = services.where((s) => s.uuid.str128.toLowerCase() == Sh2Frame.service).firstOrNull;
@@ -38,6 +79,9 @@ class BleHaloLink implements HaloLink, Sh2Transport {
       final link = BleHaloLink._(device, characteristics);
       await link._listen();
       return link;
+    } on FlutterBluePlusException catch (e) {
+      await device.disconnect().catchError((Object _) {});
+      throw HaloLinkException.from(e);
     } on Object {
       await device.disconnect().catchError((Object _) {});
       rethrow;

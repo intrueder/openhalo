@@ -1,7 +1,7 @@
 name: openhalo
 description: "Community app for the SmartHalo 2 bike device"
 publish_to: 'none'
-version: 0.3.4+9
+version: 0.3.5+10
 
 environment:
   sdk: ^3.8.0

@@ -52,6 +52,7 @@ class HaloController extends ChangeNotifier {
       Duration(seconds: 30),
     ],
     this.rebootPoll = const Duration(seconds: 30),
+    this.launchQuietAttempts = 3,
   }) : settings = settings ?? AppSettings(MemoryStore());
 
   final HaloStore store;
@@ -67,6 +68,10 @@ class HaloController extends ChangeNotifier {
 
   /// How often the app looks for the device while it waits for its restart.
   final Duration rebootPoll;
+
+  /// Automatic attempts at launch that may fail while the screen still says "connecting".
+  final int launchQuietAttempts;
+  int _quietAttempts = 0;
 
   /// Tap patterns that can carry a shortcut. Two short taps belong to the firmware.
   static const tapPatterns = ['s', 'l', 'sl', 'ls', 'll', 'sss', 'lll'];
@@ -174,11 +179,15 @@ class HaloController extends ChangeNotifier {
       // Start unpaired rather than stuck; the password can still be typed in when pairing.
       _saved = null;
     }
+    final reconnecting = autoReconnect && _saved != null && !_saved!.awaitingReboot;
     _phase = switch (_saved) {
       null => HaloPhase.unpaired,
       SavedHalo(awaitingReboot: true) => HaloPhase.awaitingReboot,
-      _ => HaloPhase.disconnected,
+      // At launch the first attempts often fail while Bluetooth wakes up: show them as
+      // connecting, and "out of range" only once those have failed.
+      _ => reconnecting ? HaloPhase.connecting : HaloPhase.disconnected,
     };
+    _quietAttempts = reconnecting ? launchQuietAttempts : 0;
     _wanted = _saved != null;
     notifyListeners();
     if (autoReconnect && _wanted) unawaited(_attemptAutomatically());
@@ -258,9 +267,17 @@ class HaloController extends ChangeNotifier {
         return;
       }
       await _drop();
-      // A device that is out of range is the expected result of an automatic attempt.
-      if (!automatic || _error == null) _error = _describe(e);
-      _setPhase(previous == HaloPhase.ready || previous == HaloPhase.connecting ? HaloPhase.disconnected : previous);
+      _note('app', 'connect failed: ${e is HaloLinkException ? e.detail : e}');
+      // A device out of range is the expected result of an automatic attempt: the screen says
+      // so, without a banner. Only an attempt the user asked for explains what went wrong.
+      if (!automatic) _error = _describe(e);
+      final quiet = automatic && previous == HaloPhase.connecting && _quietAttempts > 0;
+      if (quiet) _quietAttempts--;
+      _setPhase(quiet
+          ? HaloPhase.connecting
+          : previous == HaloPhase.ready || previous == HaloPhase.connecting
+              ? HaloPhase.disconnected
+              : previous);
     } finally {
       if (attempt == _abandoned) {
         _busy = false;
@@ -283,7 +300,8 @@ class HaloController extends ChangeNotifier {
     if (!autoReconnect || !_wanted || _disposed) return;
     final delay = switch (_phase) {
       HaloPhase.awaitingReboot => rebootPoll,
-      HaloPhase.disconnected => retryDelays[_attempt < retryDelays.length ? _attempt : retryDelays.length - 1],
+      HaloPhase.disconnected || HaloPhase.connecting =>
+        retryDelays[_attempt < retryDelays.length ? _attempt : retryDelays.length - 1],
       _ => null,
     };
     if (delay == null) return;
@@ -592,6 +610,7 @@ class HaloController extends ChangeNotifier {
     _saved = halo;
     _candidate = null;
     _attempt = 0;
+    _quietAttempts = 0;
     _justPaired = paired || recovered;
     _justRecovered = recovered;
     final session = _session!;
