@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work with your SmartHalo 2 or in the app
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: OpenHalo version
+      description: Settings → About and credits
+      placeholder: "0.3.4"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 7, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: SmartHalo firmware version
+      description: Shown on the Home screen once connected, if it gets that far
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Live log excerpt
+      description: >
+        Tap the version under Settings → About and credits five times to show the live log, then copy the lines
+        around the problem. The log never contains the pairing password.
+      render: text

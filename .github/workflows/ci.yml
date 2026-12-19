@@ -1,0 +1,91 @@
+# Tests every push and pull request. A tag vX.Y.Z (matching app/pubspec.yaml) also builds the APK
+# and attaches it to a GitHub release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: ghcr.io/cirruslabs/flutter:3.44.0
+    steps:
+      - uses: actions/checkout@v4
+      # The job runs as root over files owned by another user; let git (and Flutter) work there.
+      - run: git config --global --add safe.directory '*'
+      - name: Protocol package tests
+        working-directory: packages/sh2_core
+        run: dart pub get && dart test
+      - name: Analyze
+        working-directory: app
+        run: flutter pub get && flutter analyze
+      - name: App tests
+        working-directory: app
+        run: flutter test
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/cirruslabs/flutter:3.44.0
+      # Large tools of the runner that this job does not use; removing them frees the space the
+      # NDK and Gradle need (without it the build ran out of disk).
+      volumes:
+        - /usr/local/lib/android:/runner-free/android
+        - /usr/share/dotnet:/runner-free/dotnet
+        - /opt/ghc:/runner-free/ghc
+    permissions:
+      contents: write
+    env:
+      # The certificate every OpenHalo APK is signed with. An APK signed with another key does
+      # not install over the app on the phone, so the job refuses to publish one.
+      CERT_SHA256: 85a24b8e232c102ba3b7e30c97be8905fac7420cb402daf09cf9ac83807d42fc
+      # Where Gradle looks for debug.keystore. Set explicitly: GitHub changes HOME in containers.
+      ANDROID_USER_HOME: /root/.android
+    steps:
+      - name: Free disk space
+        run: |
+          rm -rf /runner-free/android/* /runner-free/dotnet/* /runner-free/ghc/*
+          df -h /__w
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory '*'
+      - name: Version of the tag and of the app agree
+        id: version
+        run: |
+          version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' app/pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME, but app/pubspec.yaml says $version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "The secret ANDROID_DEBUG_KEYSTORE is not set." >&2
+            exit 1
+          fi
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$KEYSTORE" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
+      - name: Build
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-release.apk "../openhalo-${{ steps.version.outputs.version }}-arm64.apk"
+      - name: Signed with the OpenHalo key
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$apksigner" verify --print-certs openhalo-*.apk | tee certs.txt
+          grep -q "SHA-256 digest: $CERT_SHA256" certs.txt
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: openhalo-*.apk
+          generate_release_notes: true

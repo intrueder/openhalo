@@ -1,0 +1,17 @@
+# Build output and test leftovers
+build-out/
+build/
+.dart_tool/
+**/test/failures/
+
+# Signing keys never go into the repository; CI gets the key from a secret.
+*.keystore
+*.jks
+key.properties
+
+# Golden images are kept outside this repository (see app/README.md).
+app/screenshots/
+**/goldens/
+
+# Written by some Windows tools by mistake
+NUL

@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # A future nobody awaits hides its errors; wrap deliberate ones in unawaited().
+    unawaited_futures: true
+    # Calls on dynamic values (untyped JSON) are checked only at run time.
+    avoid_dynamic_calls: true
