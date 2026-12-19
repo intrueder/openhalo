@@ -1,0 +1,308 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/halo_controller.dart';
+import 'package:openhalo/halo_link.dart';
+import 'package:openhalo/halo_store.dart';
+import 'package:sh2_core/sh2_core.dart';
+import 'package:sh2_core/testing.dart';
+
+class MemoryStore implements HaloStore {
+  SavedHalo? halo;
+  @override
+  Future<SavedHalo?> load() async => halo;
+  @override
+  Future<void> save(SavedHalo h) async => halo = h;
+  @override
+  Future<void> clear() async => halo = null;
+}
+
+class MockLink implements HaloLink {
+  MockLink(this.device);
+  final MockDevice device;
+  @override
+  Sh2Transport get transport => device;
+  @override
+  Future<void> disconnect() => device.reboot(keepPower: true);
+}
+
+/// Secure storage that cannot decrypt what it holds, as after a restore onto another phone.
+class BrokenStore extends MemoryStore {
+  @override
+  Future<SavedHalo?> load() async => throw StateError('could not decrypt');
+}
+
+void main() {
+  late MockDevice device;
+  late MemoryStore store;
+  late HaloController controller;
+
+  HaloController create() =>
+      HaloController(store: store, connector: (id) async => MockLink(device));
+
+  setUp(() {
+    store = MemoryStore();
+  });
+
+  test('pairs an un-paired device and stores the password before sending it', () async {
+    device = MockDevice();
+    controller = create();
+    await controller.load();
+    expect(controller.phase, HaloPhase.unpaired);
+    await controller.connect(id: 'AA:BB', name: 'My Halo');
+    expect(controller.phase, HaloPhase.ready);
+    expect(store.halo!.id, 'AA:BB');
+    expect(store.halo!.name, 'My Halo');
+    expect(String.fromCharCodes(device.flashPassword), store.halo!.password);
+    expect(controller.state!.batteryPercent, 87);
+    expect(controller.firmware, '2.2.5.0');
+    controller.dispose();
+  });
+
+  test('cancelling a connection that hangs frees the controller for the next one', () async {
+    device = MockDevice();
+    final hanging = Completer<HaloLink>();
+    var calls = 0;
+    controller = HaloController(
+      store: store,
+      connector: (id) => calls++ == 0 ? hanging.future : Future.value(MockLink(device)),
+    );
+    await controller.load();
+    unawaited(controller.connect(id: 'AA:BB', name: 'Far away'));
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.phase, HaloPhase.connecting);
+    await controller.cancelPairing();
+    expect(controller.phase, HaloPhase.unpaired);
+
+    await controller.connect(id: 'CC:DD', name: 'Close');
+    expect(controller.phase, HaloPhase.ready);
+    // The first connection arriving late must not disturb the second.
+    hanging.complete(MockLink(MockDevice()));
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.phase, HaloPhase.ready);
+    expect(store.halo!.id, 'CC:DD');
+    controller.dispose();
+  });
+
+  test('a store that cannot be read leaves the app unpaired, not stuck', () async {
+    device = MockDevice(password: 'p' * 32);
+    controller = HaloController(store: BrokenStore(), connector: (id) async => MockLink(device));
+    await controller.load();
+    expect(controller.phase, HaloPhase.unpaired);
+    controller.dispose();
+  });
+
+  test('reconnects with the saved password after an app restart', () async {
+    device = MockDevice(password: 'p' * 32);
+    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32, alarmArmed: true, tapCode: 'SLSLS');
+    controller = create();
+    await controller.load();
+    expect(controller.phase, HaloPhase.disconnected);
+    await controller.connect();
+    expect(controller.phase, HaloPhase.ready);
+    expect(device.commands.any((c) => c.length == 10 && c[0] == 3 && c[1] == 3 && c[8] == 1), isTrue,
+        reason: 'the alarm configuration is sent again on connection');
+    controller.dispose();
+  });
+
+  test('a device locked by the official app goes through reset, reboot and pairing', () async {
+    device = MockDevice(password: 'set-by-the-official-app-long-ago');
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB', name: 'Halo');
+    expect(controller.phase, HaloPhase.locked);
+    expect(store.halo, isNull);
+
+    await controller.resetLockedDevice();
+    expect(controller.phase, HaloPhase.awaitingReboot);
+    expect(store.halo!.awaitingReboot, isTrue);
+    final password = store.halo!.password;
+
+    // Finishing before the reboot does not work and does not lose the state.
+    await controller.connect();
+    expect(controller.phase, HaloPhase.awaitingReboot);
+
+    await device.reboot();
+    await controller.connect();
+    expect(controller.phase, HaloPhase.ready);
+    expect(store.halo!.awaitingReboot, isFalse);
+    expect(store.halo!.password, password);
+    expect(String.fromCharCodes(device.flashPassword), password);
+    controller.dispose();
+  });
+
+  test('the awaiting-reboot state survives an app restart', () async {
+    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32, awaitingReboot: true);
+    controller = create();
+    await controller.load();
+    expect(controller.phase, HaloPhase.awaitingReboot);
+    controller.dispose();
+  });
+
+  test('commands update the device and the saved settings', () async {
+    device = MockDevice();
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await controller.setLight(true);
+    expect(device.commands, contains(equals([1, 4, 1, 0])));
+    await controller.setAlarm(armed: true, tapCode: 'SLLSL');
+    expect(store.halo!.alarmArmed, isTrue);
+    expect(store.halo!.tapCode, 'SLLSL');
+    // Blinking: the first time lifts the lock with the short form, later changes use the long one.
+    await controller.setLightSettings(mode: LightMode.blinking, brightness: 60);
+    expect(device.commands.last, [1, 16, 1, 60, 0]);
+    expect(store.halo!.blinkUnlocked, isTrue);
+    await controller.setLightSettings(brightness: 40);
+    expect(device.commands.last, [1, 16, 1, 40, 0, 0]);
+    expect(controller.lightBrightness, 40);
+    await controller.rename('Commuter');
+    expect(store.halo!.name, 'Commuter');
+    expect(controller.error, isNull);
+    controller.dispose();
+  });
+
+  test('a lost connection is reported and the app goes back to disconnected', () async {
+    device = MockDevice();
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await device.reboot();
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.error, isNotNull);
+    controller.dispose();
+  });
+
+  test('forget with unpair clears the password on the device', () async {
+    device = MockDevice();
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await controller.forget(unpair: true);
+    expect(controller.phase, HaloPhase.unpaired);
+    expect(store.halo, isNull);
+    expect(device.flashPassword, isEmpty);
+    controller.dispose();
+  });
+
+  test('a connection failure keeps the phase and shows the reason', () async {
+    controller = HaloController(store: store, connector: (id) async => throw Sh2Exception('out of range'));
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    expect(controller.phase, HaloPhase.unpaired);
+    expect(controller.error, 'out of range');
+    controller.dispose();
+  });
+
+  test('connects again by itself after the link drops', () async {
+    device = MockDevice();
+    controller = HaloController(
+      store: store,
+      connector: (id) async => MockLink(device),
+      autoReconnect: true,
+      retryDelays: const [Duration(milliseconds: 10)],
+    );
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await device.reboot();
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.disconnected);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(controller.phase, HaloPhase.ready);
+    await controller.disconnect();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(controller.phase, HaloPhase.disconnected, reason: 'a disconnect the user asked for stays');
+    controller.dispose();
+  });
+
+  test('notices the restart during recovery and finishes pairing', () async {
+    device = MockDevice(password: 'set-by-the-official-app-long-ago');
+    controller = HaloController(
+      store: store,
+      connector: (id) async => MockLink(device),
+      autoReconnect: true,
+      rebootPoll: const Duration(milliseconds: 20),
+    );
+    await controller.load();
+    await controller.connect(id: 'AA:BB', name: 'Halo');
+    await controller.resetLockedDevice();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(controller.phase, HaloPhase.awaitingReboot, reason: 'the old password still works until the restart');
+    await device.reboot();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(controller.phase, HaloPhase.ready);
+    expect(controller.justRecovered, isTrue);
+    controller.dispose();
+  });
+
+  test('a typed password pairs a device another app set up', () async {
+    device = MockDevice(password: 'from-another-phone');
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    expect(controller.phase, HaloPhase.locked);
+    await controller.connect(password: 'wrong');
+    expect(controller.phase, HaloPhase.locked);
+    expect(controller.error, isNotNull);
+    await controller.connect(password: 'from-another-phone');
+    expect(controller.phase, HaloPhase.ready);
+    expect(store.halo!.password, 'from-another-phone');
+    controller.dispose();
+  });
+
+  test('taps run shortcuts, unless a screen is listening', () async {
+    device = MockDevice()..lightOn = false;
+    controller = create();
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    final taps = <String>[];
+    controller.taps.listen((t) => taps.add(t.pattern));
+    device.push([0, 0x01, 1]); // one long tap: the light, by default
+    await pumpEventQueue();
+    expect(device.commands, contains(equals([1, 4, 1, 0])));
+    controller.captureTaps = true;
+    final before = device.commands.length;
+    device.push([0, 0x02, 2]); // short, long: the horn, by default
+    await pumpEventQueue();
+    expect(device.commands.length, before);
+    expect(taps, ['l', 'sl']);
+    await controller.setShortcut('l', HaloAction.none);
+    expect(controller.shortcut('l'), HaloAction.none);
+    controller.dispose();
+  });
+
+  test('the light follows the device, and the alarm recap is read on connection', () async {
+    device = MockDevice(password: 'p' * 32)
+      ..alarmTriggers = 3
+      ..lightOn = false;
+    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32, alarmArmed: true, tapCode: 'SLSLS');
+    controller = create();
+    await controller.load();
+    await controller.connect();
+    expect(controller.alarmTriggers, 3);
+    controller.dismissAlarmRecap();
+    expect(controller.alarmTriggers, 0);
+    expect(controller.lightOn, isFalse);
+    device.push([3, 1, 1, 1]);
+    await pumpEventQueue();
+    expect(controller.lightOn, isTrue);
+    expect(controller.serial, 'SH2DEMO0001');
+    controller.dispose();
+  });
+
+  test('the demo mode runs on a simulated device and stores nothing', () async {
+    controller = HaloController(store: store, connector: (id) async => throw Sh2Exception('no Bluetooth'));
+    await controller.load();
+    await controller.startDemo();
+    expect(controller.phase, HaloPhase.ready);
+    expect(controller.demo, isTrue);
+    await controller.setLight(true);
+    expect(controller.lightOn, isTrue);
+    expect(store.halo, isNull);
+    await controller.exitDemo();
+    expect(controller.phase, HaloPhase.unpaired);
+    expect(controller.log, isNotEmpty);
+    controller.dispose();
+  });
+}
