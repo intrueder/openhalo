@@ -147,7 +147,7 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
     final phase = halo.phase;
     if (phase != _lastPhase) {
       if (phase == HaloPhase.ready && _lastPhase == HaloPhase.connecting && !_demoStarting) {
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
       }
       if (phase == HaloPhase.connecting) _cancelled = false;
       if (phase != HaloPhase.connecting) _erasing = false;
@@ -176,7 +176,7 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
       final celebrating = !halo.justRecovered || _noticeSeen;
       if (celebrating && !_celebrated && !_demoStarting) {
         _celebrated = true;
-        HapticFeedback.heavyImpact();
+        unawaited(HapticFeedback.heavyImpact());
       }
     } else {
       _noticeTimer?.cancel();
@@ -332,27 +332,31 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
   }
 
   void _stopRecovery() {
-    _confirm(
-      title: 'Stop the recovery?',
-      text:
-          'The old pairing is already erased on the device, and that takes effect at its next restart. '
-          'After that you can pair it like a new one, from the search.',
-      confirm: 'Stop the recovery',
-      cancel: 'Keep going',
-      then: _halo.cancelPairing,
+    unawaited(
+      _confirm(
+        title: 'Stop the recovery?',
+        text:
+            'The old pairing is already erased on the device, and that takes effect at its next restart. '
+            'After that you can pair it like a new one, from the search.',
+        confirm: 'Stop the recovery',
+        cancel: 'Keep going',
+        then: _halo.cancelPairing,
+      ),
     );
   }
 
   void _forget() {
     final name = _halo.saved?.name ?? 'this halo';
-    _confirm(
-      title: 'Forget $name?',
-      text:
-          'This phone drops the pairing and the password it keeps for the device. The device keeps that '
-          'password, so pairing it again means going through the recovery.',
-      confirm: 'Forget this halo',
-      cancel: 'Keep it',
-      then: _halo.forget,
+    unawaited(
+      _confirm(
+        title: 'Forget $name?',
+        text:
+            'This phone drops the pairing and the password it keeps for the device. The device keeps that '
+            'password, so pairing it again means going through the recovery.',
+        confirm: 'Forget this halo',
+        cancel: 'Keep it',
+        then: _halo.forget,
+      ),
     );
   }
 

@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onHalo() {
     final refused = _halo!.refused;
     if (refused != null && _lastRefused == null) {
-      HapticFeedback.heavyImpact();
+      unawaited(HapticFeedback.heavyImpact());
       Timer(const Duration(milliseconds: 160), HapticFeedback.heavyImpact);
     }
     _lastRefused = refused;
@@ -266,8 +266,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 onLongPressHint: 'Light settings',
                 child: GestureDetector(
                   onLongPress: () {
-                    HapticFeedback.selectionClick();
-                    _openSheet(const LightSheet());
+                    unawaited(HapticFeedback.selectionClick());
+                    unawaited(_openSheet(const LightSheet()));
                   },
                   child: OhRoundControl(
                     icon: OhIcons.light,
@@ -482,7 +482,7 @@ class _RefusalState extends State<_Refusal> {
                 height: 56,
                 onTap: () {
                   halo.clearError();
-                  retryLastAttempt();
+                  unawaited(retryLastAttempt());
                 },
               ),
               OhButton(

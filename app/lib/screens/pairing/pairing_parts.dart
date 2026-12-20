@@ -259,7 +259,7 @@ class _DangerPill extends StatelessWidget {
         onTap: onTap == null
             ? null
             : () {
-                HapticFeedback.mediumImpact();
+                unawaited(HapticFeedback.mediumImpact());
                 onTap!();
               },
         child: Opacity(
@@ -298,7 +298,7 @@ class _Confirm extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
-          HapticFeedback.selectionClick();
+          unawaited(HapticFeedback.selectionClick());
           onChanged(!value);
         },
         child: ConstrainedBox(

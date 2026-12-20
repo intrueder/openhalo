@@ -215,6 +215,7 @@ class NavController extends ChangeNotifier {
   late bool _wasReady;
   int _ride = 0;
   int _work = 0;
+  bool _disposed = false;
 
   // Before a ride.
 
@@ -495,7 +496,7 @@ class NavController extends ChangeNotifier {
       _onFix,
       onError: (Object e) {
         _error = e.toString();
-        stop();
+        unawaited(stop());
       },
     );
   }
@@ -571,7 +572,7 @@ class NavController extends ChangeNotifier {
     _phase = NavPhase.arrived;
     final ride = _ride;
     _arrivalTimer = Timer(arrivalHold, () {
-      if (ride == _ride) _clearDevice();
+      if (ride == _ride) unawaited(_clearDevice());
     });
     return summary;
   }
@@ -698,13 +699,20 @@ class NavController extends ChangeNotifier {
     _wasReady = ready;
   }
 
+  /// Work that was under way at [dispose] may still finish, but tells nobody.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     _ride++;
     _work++;
     _stopRetrying();
     _arrivalTimer?.cancel();
-    _positions?.cancel();
+    unawaited(_positions?.cancel());
     halo.changes.removeListener(_onHaloChange);
     super.dispose();
   }

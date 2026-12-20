@@ -165,6 +165,9 @@ class HaloController extends ChangeNotifier {
   StreamSubscription<Uint8List>? _events;
   Timer? _poll;
   Timer? _retryTimer;
+
+  /// Clears the ring that [showProgress] filled.
+  Timer? _progressOff;
   int _attempt = 0;
   bool _busy = false;
 
@@ -330,11 +333,14 @@ class HaloController extends ChangeNotifier {
     final target = _candidate ?? (_saved == null ? null : (id: _saved!.id, name: _saved!.name));
     if (target == null || _busy) return;
     final previous = _phase;
+    // Leaving the screen with cancelPairing gives the reset up: nothing of it may land after.
+    final attempt = _abandoned;
     _busy = true;
     _setPhase(HaloPhase.connecting, clearError: true);
     try {
-      await _open(target.id);
+      await _open(target.id, attempt: attempt);
       await _session!.resetPassword();
+      if (attempt != _abandoned) return;
       final halo = SavedHalo(
         id: target.id,
         name: target.name,
@@ -347,14 +353,17 @@ class HaloController extends ChangeNotifier {
       await _drop();
       _setPhase(HaloPhase.awaitingReboot);
     } on Object catch (e) {
+      // Given up while it ran: whoever gave up has closed the link and set the phase.
+      if (attempt != _abandoned) return;
       await _drop();
       _error = e is Sh2CommandException && e.step == 'resetPassword'
           ? 'The device refused the reset. Its firmware may differ from the published one.'
           : _describe(e);
       _setPhase(previous);
     } finally {
-      _busy = false;
+      if (attempt == _abandoned) _busy = false;
     }
+    if (attempt != _abandoned) return;
     _scheduleRetry();
   }
 
@@ -517,7 +526,9 @@ class HaloController extends ChangeNotifier {
   /// Shows a ring filled to [percent] for a few seconds.
   Future<void> showProgress(int percent) => _run('progress', (s) async {
     await s.send(Sh2Commands.progress(percent), step: 'progress');
-    Timer(const Duration(seconds: 4), () {
+    _progressOff?.cancel();
+    _progressOff = Timer(const Duration(seconds: 4), () {
+      _progressOff = null;
       if (identical(_session, s)) s.transceive(Sh2Commands.progressOff()).ignore();
     });
   });
@@ -614,8 +625,10 @@ class HaloController extends ChangeNotifier {
       for (final command in commands) {
         await session.transceive(command, step: 'navigation');
       }
-    } on Sh2Exception {
-      // The next position update sends the current instruction again.
+    } on Object catch (e) {
+      // Callers send and move on (rides, alerts): the next position update sends the current
+      // instruction again. A failed Bluetooth write is not an Sh2Exception, so catch everything.
+      if (e is! Sh2Exception) _note('app', 'display commands failed: $e');
     }
   }
 
@@ -641,15 +654,25 @@ class HaloController extends ChangeNotifier {
       _onEvent,
       onDone: () {
         if (identical(_session, session) && _phase == HaloPhase.ready) {
-          _error = 'The SmartHalo disconnected';
-          _drop().then((_) {
-            _setPhase(HaloPhase.disconnected);
-            _attempt = 0;
-            _scheduleRetry();
-          });
+          unawaited(_onLinkLost());
         }
       },
     );
+  }
+
+  /// The device went away while connected: close what is left and try again later.
+  Future<void> _onLinkLost() async {
+    _error = 'The SmartHalo disconnected';
+    try {
+      await _drop();
+    } on Object catch (e) {
+      // The link is gone either way; the phase must still move on.
+      _note('app', 'closing the link failed: $e');
+    }
+    if (_disposed) return;
+    _setPhase(HaloPhase.disconnected);
+    _attempt = 0;
+    _scheduleRetry();
   }
 
   Future<void> _saveAndFinish(SavedHalo halo, {bool paired = false, bool recovered = false}) async {
@@ -705,7 +728,7 @@ class HaloController extends ChangeNotifier {
     });
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (identical(_session, session)) refresh();
+      if (identical(_session, session)) unawaited(refresh());
     });
   }
 
@@ -733,7 +756,7 @@ class HaloController extends ChangeNotifier {
         notifyListeners();
       case TapEvent e:
         _taps.add(e);
-        if (!captureTaps) perform(shortcut(e.pattern));
+        if (!captureTaps) unawaited(perform(shortcut(e.pattern)));
       default:
     }
   }
@@ -780,6 +803,8 @@ class HaloController extends ChangeNotifier {
   Future<void> _drop() async {
     _poll?.cancel();
     _poll = null;
+    _progressOff?.cancel();
+    _progressOff = null;
     final link = _link;
     final session = _session;
     _link = null;
@@ -820,9 +845,9 @@ class HaloController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _retryTimer?.cancel();
-    _drop();
-    _deviceEvents.close();
-    _taps.close();
+    unawaited(_drop());
+    unawaited(_deviceEvents.close());
+    unawaited(_taps.close());
     logTick.dispose();
     super.dispose();
   }

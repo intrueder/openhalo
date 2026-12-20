@@ -108,23 +108,25 @@ class _DestinationScreenState extends State<DestinationScreen> {
   void _forget(Place place) {
     final recents = _recents;
     if (recents == null) return;
-    showOhSheet<void>(
-      context,
-      builder: (sheet) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(place.name, style: Oh.of(sheet).heading),
-          const SizedBox(height: 14),
-          OhButton(
-            'Remove from recent places',
-            kind: OhButtonKind.danger,
-            onTap: () {
-              recents.remove(place);
-              Navigator.of(sheet).pop();
-            },
-          ),
-        ],
+    unawaited(
+      showOhSheet<void>(
+        context,
+        builder: (sheet) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(place.name, style: Oh.of(sheet).heading),
+            const SizedBox(height: 14),
+            OhButton(
+              'Remove from recent places',
+              kind: OhButtonKind.danger,
+              onTap: () {
+                unawaited(recents.remove(place));
+                Navigator.of(sheet).pop();
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

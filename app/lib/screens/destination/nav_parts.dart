@@ -51,13 +51,13 @@ class _PressState extends State<Press> {
       onTap: widget.onTap == null
           ? null
           : () {
-              HapticFeedback.selectionClick();
+              unawaited(HapticFeedback.selectionClick());
               widget.onTap!();
             },
       onLongPress: widget.onLongPress == null
           ? null
           : () {
-              HapticFeedback.mediumImpact();
+              unawaited(HapticFeedback.mediumImpact());
               widget.onLongPress!();
             },
       child: AnimatedScale(
@@ -201,7 +201,7 @@ class PlaceRow extends StatelessWidget {
         onTap: onTap == null
             ? null
             : () {
-                HapticFeedback.selectionClick();
+                unawaited(HapticFeedback.selectionClick());
                 onTap!();
               },
         onLongPress: onLongPress,
@@ -260,7 +260,12 @@ void openRide(BuildContext context) {
   if (ride == null) {
     navigator.popUntil((route) => route.isFirst);
   } else {
-    navigator.pushAndRemoveUntil(MaterialPageRoute<void>(builder: ride), (route) => route.isFirst);
+    unawaited(
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: ride),
+        (route) => route.isFirst,
+      ),
+    );
   }
 }
 

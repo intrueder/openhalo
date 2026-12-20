@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sh2_core/sh2_core.dart';
 
@@ -45,7 +47,7 @@ class AlarmSheet extends StatelessWidget {
                 if (value && !hasCode) {
                   open(const TapCodeScreen(arm: true));
                 } else {
-                  attempt(() => halo.setAlarm(armed: value));
+                  unawaited(attempt(() => halo.setAlarm(armed: value)));
                 }
               },
             ),

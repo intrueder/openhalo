@@ -47,26 +47,28 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void _chooseLook(AppSettings settings) {
-    showOhSheet<void>(
-      context,
-      builder: (context) => ListenableBuilder(
-        listenable: settings,
-        builder: (context, _) {
-          final oh = Oh.of(context);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Map style', style: oh.heading),
-              const SizedBox(height: 14),
-              OhSegments<MapLook>(
-                options: const {MapLook.dim: 'Dim', MapLook.standard: 'Standard'},
-                value: settings.mapLook,
-                onChanged: (look) => settings.mapLook = look,
-              ),
-            ],
-          );
-        },
+    unawaited(
+      showOhSheet<void>(
+        context,
+        builder: (context) => ListenableBuilder(
+          listenable: settings,
+          builder: (context, _) {
+            final oh = Oh.of(context);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Map style', style: oh.heading),
+                const SizedBox(height: 14),
+                OhSegments<MapLook>(
+                  options: const {MapLook.dim: 'Dim', MapLook.standard: 'Standard'},
+                  value: settings.mapLook,
+                  onChanged: (look) => settings.mapLook = look,
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -253,10 +255,12 @@ class _MapScreenState extends State<MapScreen> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      HapticFeedback.selectionClick();
-                      Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute<void>(builder: (_) => const RouteOptionsScreen()));
+                      unawaited(HapticFeedback.selectionClick());
+                      unawaited(
+                        Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => const RouteOptionsScreen())),
+                      );
                     },
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),

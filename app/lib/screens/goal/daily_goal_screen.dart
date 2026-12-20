@@ -65,10 +65,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     final goal = AppScope.of(context).get<DailyGoal>();
     if (identical(goal, _goal)) return;
     _goal = goal;
-    _reached?.cancel();
+    unawaited(_reached?.cancel());
     _reached = goal.reached.listen((_) {
       if (!mounted) return;
-      HapticFeedback.heavyImpact();
+      unawaited(HapticFeedback.heavyImpact());
       setState(() => _swell = true);
       _swellTimer?.cancel();
       _swellTimer = Timer(const Duration(milliseconds: 1600), () {
@@ -79,7 +79,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
 
   @override
   void dispose() {
-    _reached?.cancel();
+    unawaited(_reached?.cancel());
     _swellTimer?.cancel();
     super.dispose();
   }
@@ -283,7 +283,7 @@ class _StepButton extends StatelessWidget {
         onTap: onTap == null
             ? null
             : () {
-                HapticFeedback.selectionClick();
+                unawaited(HapticFeedback.selectionClick());
                 onTap!();
               },
         child: Opacity(

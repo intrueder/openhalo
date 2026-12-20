@@ -60,54 +60,58 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     final nav = _nav = scope.maybe<NavController>();
     // For "The start is … from here".
     if (nav != null && nav.position == null) unawaited(nav.locate());
-    library
-        .open(widget.id)
-        .then(
-          (detail) {
-            if (mounted) setState(() => _detail = detail);
-          },
-          onError: (Object e) {
-            if (mounted) setState(() => _error = e.toString());
-          },
-        );
+    unawaited(
+      library
+          .open(widget.id)
+          .then(
+            (detail) {
+              if (mounted) setState(() => _detail = detail);
+            },
+            onError: (Object e) {
+              if (mounted) setState(() => _error = e.toString());
+            },
+          ),
+    );
   }
 
   void _edit(SavedRoute info) {
     final library = _library!;
     final name = TextEditingController(text: info.name);
     void save(BuildContext sheet) {
-      library.rename(info.id, name.text);
+      unawaited(library.rename(info.id, name.text));
       Navigator.of(sheet).pop();
     }
 
-    showOhSheet<void>(
-      context,
-      builder: (sheet) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Name of the route', style: Oh.of(sheet).heading),
-          const SizedBox(height: 14),
-          OhField(
-            controller: name,
-            maxLength: 60,
-            autofocus: true,
-            onSubmitted: (_) => save(sheet),
-          ),
-          const SizedBox(height: 12),
-          OhButton('Save', onTap: () => save(sheet)),
-          const SizedBox(height: 8),
-          OhButton(
-            'Delete this route',
-            kind: OhButtonKind.danger,
-            icon: OhIcons.trash,
-            onTap: () {
-              Navigator.of(sheet).pop();
-              Navigator.of(context).pop();
-              library.delete(info.id);
-            },
-          ),
-        ],
+    unawaited(
+      showOhSheet<void>(
+        context,
+        builder: (sheet) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Name of the route', style: Oh.of(sheet).heading),
+            const SizedBox(height: 14),
+            OhField(
+              controller: name,
+              maxLength: 60,
+              autofocus: true,
+              onSubmitted: (_) => save(sheet),
+            ),
+            const SizedBox(height: 12),
+            OhButton('Save', onTap: () => save(sheet)),
+            const SizedBox(height: 8),
+            OhButton(
+              'Delete this route',
+              kind: OhButtonKind.danger,
+              icon: OhIcons.trash,
+              onTap: () {
+                Navigator.of(sheet).pop();
+                Navigator.of(context).pop();
+                unawaited(library.delete(info.id));
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

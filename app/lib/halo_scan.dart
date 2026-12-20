@@ -127,9 +127,9 @@ class BleHaloScanner extends HaloScanner {
   @override
   void dispose() {
     for (final subscription in _subscriptions) {
-      subscription.cancel();
+      unawaited(subscription.cancel());
     }
-    FlutterBluePlus.stopScan();
+    unawaited(FlutterBluePlus.stopScan());
     super.dispose();
   }
 }

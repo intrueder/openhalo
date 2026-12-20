@@ -39,7 +39,7 @@ class Rig {
     if (ride) h.links['ride'] = (_) => const OhPage(child: Text('Riding screen'));
     if (recent) {
       for (final place in sampleRecents.reversed) {
-        recents.add(place);
+        unawaited(recents.add(place));
       }
     }
   }

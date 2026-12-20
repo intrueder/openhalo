@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -64,13 +66,14 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
     super.didChangeDependencies();
     if (_alerts != null) return;
     // The permissions may have changed in Android's settings since the app last looked.
-    _alerts = AppScope.of(context).get<AlertsController>()..refreshPermissions();
+    final alerts = _alerts = AppScope.of(context).get<AlertsController>();
+    unawaited(alerts.refreshPermissions());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Also while a permission screen is on top of this one: it waits for the answer.
-    if (state == AppLifecycleState.resumed) _alerts?.refreshPermissions();
+    if (state == AppLifecycleState.resumed) unawaited(_alerts?.refreshPermissions());
   }
 
   @override
@@ -295,7 +298,7 @@ class _AlertToggle extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
-            HapticFeedback.selectionClick();
+            unawaited(HapticFeedback.selectionClick());
             onChanged(!value);
           },
           child: ConstrainedBox(

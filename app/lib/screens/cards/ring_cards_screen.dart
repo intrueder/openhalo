@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -38,8 +40,8 @@ class RingCardsScreen extends StatelessWidget {
     final oh = Oh.of(context);
 
     void move(int from, int to) {
-      HapticFeedback.lightImpact();
-      cards.move(from, to);
+      unawaited(HapticFeedback.lightImpact());
+      unawaited(cards.move(from, to));
     }
 
     // Not `OhPage(scroll: true)`: that measures its child, which a list that reorders cannot be.

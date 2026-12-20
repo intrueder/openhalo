@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/ui/halo.dart';
@@ -61,10 +63,12 @@ void main() {
               OhButton(
                 'Open',
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const OhPage(
-                        child: Align(alignment: Alignment.topRight, child: HaloSlot(size: 44)),
+                  unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OhPage(
+                          child: Align(alignment: Alignment.topRight, child: HaloSlot(size: 44)),
+                        ),
                       ),
                     ),
                   );

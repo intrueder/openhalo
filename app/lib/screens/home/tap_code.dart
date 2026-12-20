@@ -50,7 +50,7 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
     super.didChangeDependencies();
     final halo = AppScope.of(context).halo;
     if (identical(halo, _halo)) return;
-    _deviceTaps?.cancel();
+    unawaited(_deviceTaps?.cancel());
     _halo = halo;
     _deviceTaps = halo.taps.listen(_onDeviceTap);
   }
@@ -59,7 +59,7 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
   void dispose() {
     // Shortcuts work again once nobody listens.
     _halo?.captureTaps = false;
-    _deviceTaps?.cancel();
+    unawaited(_deviceTaps?.cancel());
     _flash?.cancel();
     super.dispose();
   }
@@ -75,7 +75,7 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
 
   void _add(bool long) {
     if (_taps.length >= tapCodeLength) return;
-    long ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact();
+    unawaited(long ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact());
     _taps.add(long);
   }
 
@@ -288,7 +288,7 @@ class _TapSavedScreenState extends State<TapSavedScreen> {
     if (_started) return;
     _started = true;
     // With reduced motion the rhythm plays only when asked for.
-    if (!MediaQuery.disableAnimationsOf(context)) _play();
+    if (!MediaQuery.disableAnimationsOf(context)) unawaited(_play());
   }
 
   @override

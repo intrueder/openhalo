@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -538,7 +540,7 @@ class _HaloSlotState extends State<HaloSlot>
     _live = scope != null;
     _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _oh = Oh.of(context);
-    if (_live && !_ticker.isActive) _ticker.start();
+    if (_live && !_ticker.isActive) unawaited(_ticker.start());
     if (!_live && _ticker.isActive) _ticker.stop();
   }
 
@@ -550,7 +552,7 @@ class _HaloSlotState extends State<HaloSlot>
     if (state == AppLifecycleState.resumed) {
       if (!_ticker.isActive) {
         _last = Duration.zero;
-        _ticker.start();
+        unawaited(_ticker.start());
       }
     } else if (_ticker.isActive) {
       _ticker.stop();

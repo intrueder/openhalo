@@ -165,7 +165,7 @@ class _DeveloperTools extends StatelessWidget {
               onTap: () {
                 // Home shows the demo, or what comes after it; the screens above it go.
                 Navigator.of(context).popUntil((route) => route.isFirst);
-                halo.demo ? halo.exitDemo() : halo.startDemo();
+                unawaited(halo.demo ? halo.exitDemo() : halo.startDemo());
               },
             ),
           ],

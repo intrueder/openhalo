@@ -71,6 +71,7 @@ class BleHaloLink implements HaloLink, Sh2Transport {
     } on FlutterBluePlusException catch (e) {
       throw HaloLinkException.from(e);
     }
+    BleHaloLink? link;
     try {
       final services = await device.discoverServices();
       final service = services
@@ -82,13 +83,16 @@ class BleHaloLink implements HaloLink, Sh2Transport {
       final characteristics = {
         for (final c in service.characteristics) c.uuid.str128.toLowerCase(): c,
       };
-      final link = BleHaloLink._(device, characteristics);
+      link = BleHaloLink._(device, characteristics);
       await link._listen();
       return link;
     } on FlutterBluePlusException catch (e) {
+      // Closed here too: the disconnect event that would close it may never come.
+      link?._close();
       await device.disconnect().catchError((Object _) {});
       throw HaloLinkException.from(e);
     } on Object {
+      link?._close();
       await device.disconnect().catchError((Object _) {});
       rethrow;
     }
@@ -121,10 +125,10 @@ class BleHaloLink implements HaloLink, Sh2Transport {
 
   void _close() {
     for (final subscription in _subscriptions) {
-      subscription.cancel();
+      unawaited(subscription.cancel());
     }
     _subscriptions.clear();
-    if (!_notifications.isClosed) _notifications.close();
+    if (!_notifications.isClosed) unawaited(_notifications.close());
   }
 
   @override

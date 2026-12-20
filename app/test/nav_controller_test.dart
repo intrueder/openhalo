@@ -670,6 +670,26 @@ void main() {
       expect(goal.today.metres, closeTo(1100, 5));
     });
 
+    test('a ride that fails to save after the screen closed tells nobody', () async {
+      final directory = await Directory.systemTemp.createTemp('rides');
+      addTearDown(() => directory.delete(recursive: true));
+      nav.dispose();
+      nav = create(rides: _FailingRides(directory));
+      await startTo(bakery);
+      for (var x = 0.0; x <= 200; x += 25) {
+        await fix(x, 0);
+      }
+      // The ride ends while the device is still being cleared, and the controller goes away.
+      halo.gate = Completer<void>();
+      final stopping = nav.stop();
+      await pumpEventQueue();
+      nav.dispose();
+      halo.gate!.complete();
+      await stopping;
+      expect(nav.error, contains('could not be saved'));
+      nav = create();
+    });
+
     test('the carousel mask of a ride is the rider\'s cards plus navigation', () async {
       final cards = CardSettings(store);
       await cards.setEnabled(HaloCard.navigation, false);
@@ -684,4 +704,11 @@ void main() {
       expect(position[3] | position[4] << 8, cards.mask | 1);
     });
   });
+}
+
+/// A phone that cannot store rides.
+class _FailingRides extends RideStore {
+  _FailingRides(super.directory);
+  @override
+  Future<void> save(RideSummary ride) async => throw const FileSystemException('disk full');
 }

@@ -284,7 +284,7 @@ class AlertsController extends ChangeNotifier {
         },
       );
     } else if (!wantCalls && _calls != null) {
-      _calls!.cancel();
+      unawaited(_calls!.cancel());
       _calls = null;
       _endCall();
     }
@@ -293,13 +293,13 @@ class AlertsController extends ChangeNotifier {
     if (wantMessages && _posted == null) {
       _posted = notifications.posted().listen(_onPosted);
     } else if (!wantMessages && _posted != null) {
-      _posted!.cancel();
+      unawaited(_posted!.cancel());
       _posted = null;
     }
 
     if (_rainWanted && _rainTimer == null) {
       _rainTimer = Timer.periodic(rainCheckInterval, (_) => checkRain());
-      checkRain();
+      unawaited(checkRain());
     } else if (!_rainWanted && _rainTimer != null) {
       _rainTimer!.cancel();
       _rainTimer = null;
@@ -315,7 +315,7 @@ class AlertsController extends ChangeNotifier {
     switch (DeviceEvent.parse(message)) {
       case TapEvent(pattern: 's') when ringing:
         _call = _CallAlert.silenced;
-        device.send(_callOff);
+        unawaited(device.send(_callOff));
         notifyListeners();
       case BatteryEvent(:final percent):
         _onBattery(percent);
@@ -330,10 +330,12 @@ class AlertsController extends ChangeNotifier {
       _endCall();
     } else if (_call == _CallAlert.none) {
       _call = _CallAlert.active;
-      device.send([
-        Sh2Commands.incomingCall(callText),
-        Sh2Commands.playSound(Sh2Commands.callTrack, volume: 50, repeat: callRepeat),
-      ]);
+      unawaited(
+        device.send([
+          Sh2Commands.incomingCall(callText),
+          Sh2Commands.playSound(Sh2Commands.callTrack, volume: 50, repeat: callRepeat),
+        ]),
+      );
       notifyListeners();
     }
   }
@@ -342,7 +344,7 @@ class AlertsController extends ChangeNotifier {
     final wasRinging = ringing;
     _call = _CallAlert.none;
     if (!wasRinging) return;
-    device.send(_callOff);
+    unawaited(device.send(_callOff));
     notifyListeners();
   }
 
@@ -359,14 +361,14 @@ class AlertsController extends ChangeNotifier {
       if (since < messageInterval || (text == last.text && since < duplicateWindow)) return;
     }
     _lastMessage = (time: time, text: text);
-    device.send([Sh2Commands.notification(icon: NotificationIcon.message, text: text)]);
+    unawaited(device.send([Sh2Commands.notification(icon: NotificationIcon.message, text: text)]));
   }
 
   void _onBattery(int percent) {
     final before = _batteryWarnings;
     if (percent > batteryRearmPercent) {
       _batteryWarnings = 0;
-      if (before > 0) notifier.cancelLowBattery();
+      if (before > 0) unawaited(notifier.cancelLowBattery());
     } else if (percent <= veryLowBatteryPercent) {
       _batteryWarnings = 2;
     } else if (percent <= lowBatteryPercent && before == 0) {
@@ -374,9 +376,11 @@ class AlertsController extends ChangeNotifier {
     }
     if (_batteryWarnings == before) return;
     if (_batteryWarnings > before && lowBatteryEnabled && _notificationsGranted) {
-      notifier.showLowBattery(
-        title: 'SmartHalo battery at $percent %',
-        body: 'Plug it in when you can.',
+      unawaited(
+        notifier.showLowBattery(
+          title: 'SmartHalo battery at $percent %',
+          body: 'Plug it in when you can.',
+        ),
       );
     }
     notifyListeners();
@@ -397,12 +401,14 @@ class AlertsController extends ChangeNotifier {
     if (content == _ongoing) return;
     _ongoing = content;
     if (content == null) {
-      notifier.cancelOngoing();
+      unawaited(notifier.cancelOngoing());
     } else {
-      notifier.showOngoing(
-        title: content.title,
-        body: content.body,
-        actionLabel: content.actionLabel,
+      unawaited(
+        notifier.showOngoing(
+          title: content.title,
+          body: content.body,
+          actionLabel: content.actionLabel,
+        ),
       );
     }
   }
@@ -411,9 +417,9 @@ class AlertsController extends ChangeNotifier {
   void dispose() {
     device.removeListener(_sync);
     turnSource?.removeListener(_syncOngoing);
-    _events?.cancel();
-    _calls?.cancel();
-    _posted?.cancel();
+    unawaited(_events?.cancel());
+    unawaited(_calls?.cancel());
+    unawaited(_posted?.cancel());
     _rainTimer?.cancel();
     super.dispose();
   }

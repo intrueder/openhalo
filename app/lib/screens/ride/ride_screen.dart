@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sh2_core/sh2_core.dart';
 
@@ -98,7 +100,7 @@ class _RideScreenState extends State<RideScreen> {
   /// Ends the ride. The summary follows, or Home when the ride was too short for one.
   void _end() {
     if (_riding) {
-      _nav.stop();
+      unawaited(_nav.stop());
     } else {
       _leave();
     }

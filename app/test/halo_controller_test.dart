@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,23 @@ class MockLink implements HaloLink {
   Sh2Transport get transport => device;
   @override
   Future<void> disconnect() => device.reboot(keepPower: true);
+}
+
+/// A link whose closing fails, as Bluetooth can when the device is already gone.
+class StuckLink extends MockLink {
+  StuckLink(super.device);
+  @override
+  Future<void> disconnect() async => throw StateError('disconnect failed');
+}
+
+/// A device whose Bluetooth writes fail while [failing] is set, as when the link breaks.
+class FailingDevice extends MockDevice {
+  bool failing = false;
+  @override
+  Future<void> write(String characteristic, Uint8List value) async {
+    if (failing) throw StateError('write failed');
+    return super.write(characteristic, value);
+  }
 }
 
 /// Secure storage that cannot decrypt what it holds, as after a restore onto another phone.
@@ -181,6 +199,56 @@ void main() {
     await pumpEventQueue();
     expect(controller.phase, HaloPhase.disconnected);
     expect(controller.error, isNotNull);
+    controller.dispose();
+  });
+
+  test('a lost connection that fails to close still goes back to disconnected', () async {
+    device = MockDevice();
+    controller = HaloController(store: store, connector: (id) async => StuckLink(device));
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await device.reboot();
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.log.map((e) => e.text), contains(contains('closing the link failed')));
+    controller.dispose();
+  });
+
+  test('cancelling while a reset is under way keeps the cancel and stores nothing', () async {
+    device = MockDevice(password: 'set-by-the-official-app-long-ago');
+    final hanging = Completer<HaloLink>();
+    var calls = 0;
+    controller = HaloController(
+      store: store,
+      connector: (id) => calls++ == 0 ? Future.value(MockLink(device)) : hanging.future,
+    );
+    await controller.load();
+    await controller.connect(id: 'AA:BB', name: 'Halo');
+    expect(controller.phase, HaloPhase.locked);
+
+    unawaited(controller.resetLockedDevice());
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.connecting);
+    await controller.cancelPairing();
+    expect(controller.phase, HaloPhase.unpaired);
+
+    // The reset's connection arrives after the user left: it must change nothing.
+    hanging.complete(MockLink(device));
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.unpaired);
+    expect(store.halo, isNull);
+    expect(device.flashPassword, isNotEmpty, reason: 'the password was not reset');
+    controller.dispose();
+  });
+
+  test('display commands that fail to write are logged, not thrown', () async {
+    final failing = FailingDevice();
+    controller = HaloController(store: store, connector: (id) async => MockLink(failing));
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    failing.failing = true;
+    await controller.sendCommands([Sh2Commands.logo()]);
+    expect(controller.log.map((e) => e.text), contains(contains('display commands failed')));
     controller.dispose();
   });
 

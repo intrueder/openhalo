@@ -182,7 +182,7 @@ class DailyGoal extends ChangeNotifier {
 
   @override
   void dispose() {
-    _reached.close();
+    unawaited(_reached.close());
     super.dispose();
   }
 }

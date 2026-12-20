@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
@@ -85,7 +87,7 @@ class TapShortcutsScreen extends StatelessWidget {
                     ? OhIcon(OhIcons.check, color: oh.go, label: 'Chosen')
                     : const SizedBox(width: 24),
                 onTap: () {
-                  halo.setShortcut(pattern, action);
+                  unawaited(halo.setShortcut(pattern, action));
                   Navigator.of(sheet).pop();
                 },
               ),

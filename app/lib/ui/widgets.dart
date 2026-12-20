@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -275,7 +277,7 @@ class _PressableState extends State<_Pressable> {
       onTap: widget.onTap == null
           ? null
           : () {
-              HapticFeedback.selectionClick();
+              unawaited(HapticFeedback.selectionClick());
               widget.onTap!();
             },
       child: AnimatedScale(
@@ -376,7 +378,7 @@ class OhSwitch extends StatelessWidget {
         onTap: onChanged == null
             ? null
             : () {
-                HapticFeedback.selectionClick();
+                unawaited(HapticFeedback.selectionClick());
                 onChanged!(!value);
               },
         child: Opacity(

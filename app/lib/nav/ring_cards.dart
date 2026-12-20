@@ -95,7 +95,7 @@ class RingCards {
   }
 
   void dispose() {
-    _events.cancel();
+    unawaited(_events.cancel());
     cards.removeListener(_sendMask);
     halo.changes.removeListener(_onHaloChange);
   }

@@ -98,7 +98,7 @@ class _AppRow extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
-            HapticFeedback.selectionClick();
+            unawaited(HapticFeedback.selectionClick());
             onChanged(!allowed);
           },
           child: ConstrainedBox(
