@@ -8,7 +8,7 @@ how to copy the live log.
 
 1. Fork the repository and create a branch.
 2. Make the change, with a test. The simulated SmartHalo 2 in
-   `packages/sh2_core/lib/testing.dart` lets you test the device side without hardware.
+   `packages/sh2_core/lib/simulator.dart` lets you test the device side without hardware.
 3. Run the checks:
 
    ```sh

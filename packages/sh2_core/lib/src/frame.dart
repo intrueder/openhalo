@@ -44,7 +44,9 @@ abstract final class Sh2Frame {
   static ({List<Uint8List> chunks, Uint8List control}) encode(Uint8List message, [LinkKeys? keys]) {
     final body = keys == null ? message : Sh2Crypto.encrypt(keys, message);
     if (body.length > maxMessage) {
-      throw Sh2Exception('Message of ${body.length} bytes exceeds the maximum of $maxMessage');
+      throw Sh2ProtocolException(
+        'Message of ${body.length} bytes exceeds the maximum of $maxMessage',
+      );
     }
     final chunks = <Uint8List>[
       for (var i = 0; i < body.length; i += chunkSize)
@@ -55,18 +57,18 @@ abstract final class Sh2Frame {
 
   /// Decodes a message from its control value and the four payload slots (unused ones null).
   static Uint8List decode(Uint8List control, List<Uint8List?> slots, [LinkKeys? keys]) {
-    if (control.length < 2) throw Sh2Exception('Control value is too short');
+    if (control.length < 2) throw Sh2ProtocolException('Control value is too short');
     final length = control[0];
     final all = BytesBuilder();
     for (final slot in slots) {
       if (slot != null) all.add(slot);
     }
     if (all.length < length) {
-      throw Sh2Exception('Received ${all.length} payload bytes, control announced $length');
+      throw Sh2ProtocolException('Received ${all.length} payload bytes, control announced $length');
     }
     final body = all.toBytes().sublist(0, length);
     if (control[1] == 0) return body;
-    if (keys == null) throw Sh2Exception('Encrypted message received before the handshake');
+    if (keys == null) throw Sh2ProtocolException('Encrypted message received before the handshake');
     return Sh2Crypto.decrypt(keys, body);
   }
 }

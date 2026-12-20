@@ -622,13 +622,8 @@ class NavController extends ChangeNotifier {
     _guidance?.ignoreWrongWay();
     final latest = _latest;
     if (latest != null && latest.status == GuidanceStatus.wrongWay) {
-      _latest = GuidanceUpdate(
-        commands: const [],
-        status: GuidanceStatus.onRoute,
-        remaining: latest.remaining,
-        along: latest.along,
-        next: latest.next,
-      );
+      // The ride screen leaves the warning now, not at the next GPS fix.
+      _latest = latest.copyWith(commands: const [], status: GuidanceStatus.onRoute, backtracked: 0);
     }
     notifyListeners();
   }

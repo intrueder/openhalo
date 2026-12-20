@@ -28,4 +28,18 @@ class DeviceState {
   final bool lightOn;
   final int temperatureCelsius;
   final bool pluggedIn;
+
+  DeviceState copyWith({
+    int? batteryPercent,
+    bool? charging,
+    bool? lightOn,
+    int? temperatureCelsius,
+    bool? pluggedIn,
+  }) => DeviceState(
+    batteryPercent: batteryPercent ?? this.batteryPercent,
+    charging: charging ?? this.charging,
+    lightOn: lightOn ?? this.lightOn,
+    temperatureCelsius: temperatureCelsius ?? this.temperatureCelsius,
+    pluggedIn: pluggedIn ?? this.pluggedIn,
+  );
 }

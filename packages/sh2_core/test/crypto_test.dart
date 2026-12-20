@@ -96,4 +96,18 @@ void main() {
     expect(p, matches(RegExp(r'^[A-Za-z0-9]{32}$')));
     expect(p, isNot(Sh2Crypto.generatePassword()));
   });
+
+  test('link keys must be 16 bytes each and cannot be changed', () {
+    expect(() => LinkKeys(Uint8List(15), Uint8List(16)), throwsArgumentError);
+    expect(() => LinkKeys(Uint8List(16), Uint8List(17)), throwsArgumentError);
+    final source = Uint8List(16);
+    final keys = LinkKeys(source, Uint8List(16));
+    source[0] = 1;
+    expect(keys.key[0], 0, reason: 'the keys are a copy');
+    expect(() => keys.key[0] = 1, throwsUnsupportedError);
+  });
+
+  test('the reset salt cannot be changed', () {
+    expect(() => Sh2Crypto.resetSalt[0] = 0, throwsUnsupportedError);
+  });
 }

@@ -14,7 +14,7 @@ abstract interface class HaloLink {
 typedef HaloConnector = Future<HaloLink> Function(String id);
 
 /// A connection that failed, in words for the rider; [detail] is what Android said, for the log.
-class HaloLinkException extends Sh2Exception {
+class HaloLinkException extends Sh2LinkException {
   HaloLinkException(super.message, {required this.detail});
   final String detail;
 
@@ -78,7 +78,7 @@ class BleHaloLink implements HaloLink, Sh2Transport {
           .where((s) => s.uuid.str128.toLowerCase() == Sh2Frame.service)
           .firstOrNull;
       if (service == null) {
-        throw Sh2Exception('This device does not offer the SmartHalo 2 service');
+        throw Sh2LinkException('This device does not offer the SmartHalo 2 service');
       }
       final characteristics = {
         for (final c in service.characteristics) c.uuid.str128.toLowerCase(): c,
@@ -118,7 +118,7 @@ class BleHaloLink implements HaloLink, Sh2Transport {
     );
     for (final uuid in Sh2Frame.notifying) {
       final characteristic = _characteristics[uuid];
-      if (characteristic == null) throw Sh2Exception('The device lacks characteristic $uuid');
+      if (characteristic == null) throw Sh2LinkException('The device lacks characteristic $uuid');
       await characteristic.setNotifyValue(true);
     }
   }

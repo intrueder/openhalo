@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'opcodes.dart';
+
 /// A message the device sends on its own.
 sealed class DeviceEvent {
   const DeviceEvent();
@@ -9,19 +11,19 @@ sealed class DeviceEvent {
     if (message.isEmpty) return null;
     final m = message;
     switch (m[0]) {
-      case 0 when m.length >= 3 && m[2] >= 1 && m[2] <= 8:
+      case Sh2EventType.tap when m.length >= 3 && m[2] >= 1 && m[2] <= 8:
         return TapEvent([for (var i = 0; i < m[2]; i++) m[1] & (1 << i) != 0]);
-      case 2 when m.length >= 2:
+      case Sh2EventType.movement when m.length >= 2:
         return MovementEvent(m[1] != 0);
-      case 3 when m.length >= 4:
+      case Sh2EventType.light when m.length >= 4:
         return LightEvent(settingOn: m[1] != 0, on: m[2] != 0, fromTouch: m[3] != 0);
-      case 4 when m.length >= 4:
+      case Sh2EventType.battery when m.length >= 4:
         return BatteryEvent(
           percent: m[1],
           temperatureCelsius: m[2].toSigned(8),
           pluggedIn: m[3] != 0,
         );
-      case 5 when m.length >= 2:
+      case Sh2EventType.cardRequest when m.length >= 2:
         return CardRequestEvent(m[1]);
     }
     return null;

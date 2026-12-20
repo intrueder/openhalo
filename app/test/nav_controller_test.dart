@@ -612,8 +612,16 @@ void main() {
         await fix(x, 500);
       }
       expect(nav.wrongWay, isTrue);
+      final warned = nav.latest!;
       nav.ignoreWrongWay();
       expect(nav.wrongWay, isFalse);
+      expect(nav.latest!.remaining, warned.remaining);
+      expect(
+        nav.latest!.distanceToNext,
+        warned.distanceToNext,
+        reason: 'the screen keeps its distance',
+      );
+      expect(nav.latest!.backtracked, 0);
       mark = halo.sent.length;
       await fix(600, 500);
       expect(nav.wrongWay, isFalse);

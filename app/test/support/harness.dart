@@ -11,7 +11,7 @@ import 'package:openhalo/halo_store.dart';
 import 'package:openhalo/settings.dart';
 import 'package:openhalo/ui/halo.dart';
 import 'package:openhalo/ui/tokens.dart';
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 import 'fakes.dart';
 import 'goldens.dart';

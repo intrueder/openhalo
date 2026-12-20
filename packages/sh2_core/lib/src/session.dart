@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'command_types.dart';
 import 'commands.dart';
 import 'crypto.dart';
 import 'device_state.dart';
 import 'errors.dart';
 import 'events.dart';
 import 'frame.dart';
+import 'opcodes.dart';
 import 'transport.dart';
 
 enum Sh2Traffic { command, reply, event }
@@ -32,6 +34,9 @@ class Sh2Session {
   final _upSlots = List<Uint8List?>.filled(4, null);
   final _events = StreamController<Uint8List>.broadcast();
   Completer<Uint8List>? _pending;
+
+  /// The reply of a command that timed out, which may still come.
+  Completer<Uint8List>? _stale;
   Future<void> _queue = Future.value();
   LinkKeys? _keys;
   bool _closed = false;
@@ -81,7 +86,7 @@ class Sh2Session {
 
   void _onClosed() {
     _closed = true;
-    _pending?.completeError(Sh2Exception('The connection to the device was lost'));
+    _pending?.completeError(Sh2LinkException(Sh2LinkException.lostMessage));
     _pending = null;
     _events.close();
   }
@@ -93,7 +98,8 @@ class Sh2Session {
   }
 
   /// Sends one command and returns the reply, return code included. Commands run one at a time.
-  /// [encrypted] defaults to whether the link keys are set.
+  /// [encrypted] defaults to whether the link keys are set. After a timeout, the next command
+  /// first waits up to [replyTimeout] for the late reply, so that it is not mistaken for its own.
   Future<Uint8List> transceive(Uint8List command, {bool? encrypted, String step = 'command'}) {
     final result = _queue.then((_) => _transceive(command, encrypted ?? _keys != null, step));
     _queue = result.then<void>((_) {}, onError: (_) {});
@@ -101,12 +107,17 @@ class Sh2Session {
   }
 
   Future<Uint8List> _transceive(Uint8List command, bool encrypted, String step) async {
-    if (_closed) throw Sh2Exception('The connection to the device was lost');
-    if (encrypted && _keys == null) throw Sh2Exception('$step needs the handshake first');
+    await _dropStaleReply();
+    if (_closed) throw Sh2LinkException(Sh2LinkException.lostMessage);
+    if (encrypted && _keys == null) throw Sh2ProtocolException('$step needs the handshake first');
     final frame = Sh2Frame.encode(command, encrypted ? _keys : null);
-    final secret = command.length > 2 && command[0] == 0 && (command[1] == 3 || command[1] == 4);
+    final secret =
+        command.length > 2 &&
+        command[0] == Sh2Service.auth &&
+        (command[1] == Sh2AuthOp.authenticate || command[1] == Sh2AuthOp.setPassword);
     onTraffic?.call(Sh2Traffic.command, secret ? command.sublist(0, 2) : command);
     final pending = _pending = Completer<Uint8List>();
+    var timedOut = false;
     _downSlots.fillRange(0, 4, null);
     try {
       for (var i = 0; i < frame.chunks.length; i++) {
@@ -115,13 +126,36 @@ class Sh2Session {
       await _transport.write(Sh2Frame.downControl, frame.control);
       final reply = await pending.future.timeout(
         replyTimeout,
-        onTimeout: () => throw Sh2TimeoutException(step),
+        onTimeout: () {
+          timedOut = true;
+          throw Sh2TimeoutException(step);
+        },
       );
-      if (reply.isEmpty) throw Sh2Exception('$step: empty reply');
+      if (reply.isEmpty) throw Sh2ProtocolException('$step: empty reply');
       return reply;
     } finally {
-      if (identical(_pending, pending)) _pending = null;
+      if (identical(_pending, pending)) {
+        if (timedOut) {
+          _stale = pending;
+        } else {
+          _pending = null;
+        }
+      }
     }
+  }
+
+  /// The protocol has no request ids, so a reply that comes after its timeout would be taken for
+  /// the reply to the next command. Waits up to [replyTimeout] for it and drops it.
+  Future<void> _dropStaleReply() async {
+    final stale = _stale;
+    if (stale == null) return;
+    _stale = null;
+    try {
+      await stale.future.timeout(replyTimeout);
+    } on Object {
+      // No reply at all, a broken one, or a lost link: nothing to drop.
+    }
+    if (identical(_pending, stale)) _pending = null;
   }
 
   /// Sends an encrypted command and throws [Sh2CommandException] unless the device answers OK.
@@ -139,7 +173,7 @@ class Sh2Session {
       step: 'getPeripheralPublicKey',
     );
     if (r[0] != ReturnCode.ok) throw Sh2CommandException('getPeripheralPublicKey', r[0]);
-    if (r.length < 69) throw Sh2Exception('getPeripheralPublicKey: reply too short');
+    if (r.length < 69) throw Sh2ProtocolException('getPeripheralPublicKey: reply too short');
     final pair = Sh2Crypto.generateKeyPair();
     // The device encrypts its reply to setCentralPublicKey already, so the keys go in first;
     // the request itself is cleartext.
@@ -172,10 +206,10 @@ class Sh2Session {
   /// [establishLink]. The old password keeps working until the device reboots; after the reboot
   /// the device accepts the empty password.
   Future<void> resetPassword() async {
-    if (_keys != null) throw Sh2Exception('resetPassword must run before the handshake');
+    if (_keys != null) throw Sh2ProtocolException('resetPassword must run before the handshake');
     final r = await transceive(Sh2Commands.getSeed(), encrypted: false, step: 'getSeed');
     if (r[0] != ReturnCode.ok) throw Sh2CommandException('getSeed', r[0]);
-    if (r.length < 5) throw Sh2Exception('getSeed: reply too short');
+    if (r.length < 5) throw Sh2ProtocolException('getSeed: reply too short');
     // The seed changes on every getSeed, so the challenge uses this one.
     final challenge = Sh2Crypto.resetChallenge(r.sublist(1, 5));
     final r2 = await transceive(
@@ -189,13 +223,13 @@ class Sh2Session {
   /// Firmware and bootloader versions, such as "2.2.5.0".
   Future<({String firmware, String bootloader})> getVersions() async {
     final r = await send(Sh2Commands.getVersions(), step: 'getVersions');
-    if (r.length < 9) throw Sh2Exception('getVersions: reply too short');
+    if (r.length < 9) throw Sh2ProtocolException('getVersions: reply too short');
     return (firmware: r.sublist(1, 5).join('.'), bootloader: r.sublist(5, 9).join('.'));
   }
 
   Future<DeviceState> getState() async {
     final r = await send(Sh2Commands.getState(), step: 'getState');
-    return DeviceState.parse(r) ?? (throw Sh2Exception('getState: reply too short'));
+    return DeviceState.parse(r) ?? (throw Sh2ProtocolException('getState: reply too short'));
   }
 
   /// Stores the alarm configuration; see [Sh2Commands.alarmConfigure].
@@ -205,7 +239,7 @@ class Sh2Session {
     bool vigilant = false,
   }) async {
     final r = await send(Sh2Commands.alarmGetSeed(), step: 'alarmGetSeed');
-    if (r.length < 5) throw Sh2Exception('alarmGetSeed: reply too short');
+    if (r.length < 5) throw Sh2ProtocolException('alarmGetSeed: reply too short');
     await send(
       Sh2Commands.alarmConfigure(
         seed: r.sublist(1, 5),
@@ -220,7 +254,7 @@ class Sh2Session {
   /// Reads how often the alarm went off; the device then starts counting again from zero.
   Future<AlarmReport> getAlarmReport() async {
     final r = await send(Sh2Commands.alarmReport(), step: 'alarmReport');
-    return AlarmReport.parse(r) ?? (throw Sh2Exception('alarmReport: reply too short'));
+    return AlarmReport.parse(r) ?? (throw Sh2ProtocolException('alarmReport: reply too short'));
   }
 
   /// The serial number as text; empty when the device has none.

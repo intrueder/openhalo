@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:test/test.dart';
 
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 void main() {
   final password = 'A' * 32;
@@ -102,6 +102,18 @@ void main() {
     device.silent = true;
     await expectLater(session.getState(), throwsA(isA<Sh2TimeoutException>()));
     device.silent = false;
+    expect((await session.getState()).batteryPercent, 87);
+  });
+
+  test('a reply that comes after its timeout is not taken for the next reply', () async {
+    final device = MockDevice();
+    final session = Sh2Session(device, replyTimeout: const Duration(milliseconds: 100));
+    await session.establishLink();
+    await session.authenticate(const []);
+    device.replyDelay = const Duration(milliseconds: 150);
+    await expectLater(session.getVersions(), throwsA(isA<Sh2TimeoutException>()));
+    // The versions reply arrives while getState waits for its own.
+    device.replyDelay = const Duration(milliseconds: 80);
     expect((await session.getState()).batteryPercent, 87);
   });
 

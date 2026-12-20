@@ -7,7 +7,7 @@ import 'package:openhalo/halo_controller.dart';
 import 'package:openhalo/halo_link.dart';
 import 'package:openhalo/halo_store.dart';
 import 'package:sh2_core/sh2_core.dart';
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 import 'support/fakes.dart';
 
@@ -250,7 +250,7 @@ void main() {
   test('a connection failure keeps the phase and shows the reason', () async {
     controller = HaloController(
       store: store,
-      connector: (id) async => throw Sh2Exception('out of range'),
+      connector: (id) async => throw Sh2LinkException('out of range'),
     );
     await controller.load();
     await controller.connect(id: 'AA:BB');
@@ -458,7 +458,7 @@ void main() {
   test('the demo mode runs on a simulated device and stores nothing', () async {
     controller = HaloController(
       store: store,
-      connector: (id) async => throw Sh2Exception('no Bluetooth'),
+      connector: (id) async => throw Sh2LinkException('no Bluetooth'),
     );
     await controller.load();
     await controller.startDemo();

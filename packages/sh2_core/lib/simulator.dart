@@ -15,6 +15,9 @@ class MockDevice implements Sh2Transport {
   final commands = <List<int>>[];
   bool silent = false;
 
+  /// When set, each reply comes this long after its command.
+  Duration? replyDelay;
+
   /// What the simulated device reports; tests and the demo mode change these freely.
   int battery = 87;
   int temperature = -5;
@@ -59,10 +62,18 @@ class MockDevice implements Sh2Transport {
       final request = Sh2Frame.decode(value, _slots, _keys);
       _slots.fillRange(0, 4, null);
       commands.add(request);
-      if (!silent) _emit(_process(request), Sh2Frame.downPayload, Sh2Frame.downControl);
+      if (!silent) _reply(_process(request));
     } else {
       throw StateError('unexpected characteristic $characteristic');
     }
+  }
+
+  void _reply(List<int> message) {
+    final delay = replyDelay;
+    if (delay == null) return _emit(message, Sh2Frame.downPayload, Sh2Frame.downControl);
+    unawaited(
+      Future<void>.delayed(delay, () => _emit(message, Sh2Frame.downPayload, Sh2Frame.downControl)),
+    );
   }
 
   void _emit(List<int> message, List<String> payload, String control) {
@@ -76,47 +87,47 @@ class MockDevice implements Sh2Transport {
   List<int> _process(Uint8List r) {
     final args = r.sublist(2);
     switch ((r[0], r[1])) {
-      case (0, 0):
+      case (Sh2Service.auth, Sh2AuthOp.getVersions):
         return [ReturnCode.ok, 2, 2, 5, 0, 1, 0, 0, 3];
-      case (0, 1):
+      case (Sh2Service.auth, Sh2AuthOp.getPeripheralPublicKey):
         return [ReturnCode.ok, ..._pair.publicXY, ..._seed];
-      case (0, 2):
+      case (Sh2Service.auth, Sh2AuthOp.setCentralPublicKey):
         _keys = Sh2Crypto.deriveKeys(_pair, args, _seed);
         return [ReturnCode.ok];
-      case (0, 3):
+      case (Sh2Service.auth, Sh2AuthOp.authenticate):
         final ok = _equal(args, ramPassword);
         if (ok) _authenticated = true;
         return [ok ? ReturnCode.ok : ReturnCode.fail];
-      case (0, 4):
+      case (Sh2Service.auth, Sh2AuthOp.setPassword):
         if (!_authenticated) return [ReturnCode.denied];
         ramPassword = flashPassword = args;
         return [ReturnCode.ok];
-      case (0, 5):
+      case (Sh2Service.auth, Sh2AuthOp.getSerial):
         if (!_authenticated) return [ReturnCode.denied];
         return [ReturnCode.ok, ...serial.codeUnits];
-      case (0, 6):
+      case (Sh2Service.auth, Sh2AuthOp.getSeed):
         _seed = Sh2Crypto.randomBytes(4);
         return [ReturnCode.ok, ..._seed];
-      case (0, 7):
+      case (Sh2Service.auth, Sh2AuthOp.resetPassword):
         if (!_equal(args, Sh2Crypto.resetChallenge(_seed))) return [ReturnCode.fail];
         flashPassword = const []; // RAM keeps the old one until the next boot
         return [ReturnCode.ok];
     }
-    if (r[0] >= 1 && r[0] <= 4) {
+    if (r[0] >= Sh2Service.display && r[0] <= Sh2Service.device) {
       if (!_authenticated) return [ReturnCode.denied];
       switch ((r[0], r[1])) {
-        case (1, 4) when args.isNotEmpty:
+        case (Sh2Service.display, Sh2DisplayOp.frontLight) when args.isNotEmpty:
           lightOn = args[0] != 0;
-        case (3, 0):
+        case (Sh2Service.alarm, Sh2AlarmOp.report):
           final count = alarmTriggers;
           alarmTriggers = 0;
           return [ReturnCode.ok, alarmArmed ? 1 : 0, count, alarmVigilant ? 1 : 0, 0];
-        case (3, 1):
+        case (Sh2Service.alarm, Sh2AlarmOp.getSeed):
           return [ReturnCode.ok, 9, 8, 7, 6];
-        case (3, 3) when args.length >= 8:
+        case (Sh2Service.alarm, Sh2AlarmOp.configure) when args.length >= 8:
           alarmArmed = args[6] != 0;
           alarmVigilant = args[7] != 0;
-        case (4, 1):
+        case (Sh2Service.device, Sh2DeviceOp.getState):
           return [
             ReturnCode.ok,
             battery,

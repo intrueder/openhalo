@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../command_types.dart';
 import '../commands.dart';
 import 'geo.dart';
 import 'guidance.dart';

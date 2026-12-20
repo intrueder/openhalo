@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 import 'battery.dart';
 import 'halo_link.dart';
@@ -831,22 +831,14 @@ class HaloController extends ChangeNotifier {
     final current = _state;
     switch (DeviceEvent.parse(raw)) {
       case BatteryEvent e when current != null:
-        _state = DeviceState(
+        _state = current.copyWith(
           batteryPercent: e.percent,
-          charging: current.charging,
-          lightOn: current.lightOn,
           temperatureCelsius: e.temperatureCelsius,
           pluggedIn: e.pluggedIn,
         );
         notifyListeners();
       case LightEvent e when current != null:
-        _state = DeviceState(
-          batteryPercent: current.batteryPercent,
-          charging: current.charging,
-          lightOn: e.on,
-          temperatureCelsius: current.temperatureCelsius,
-          pluggedIn: current.pluggedIn,
-        );
+        _state = current.copyWith(lightOn: e.on);
         notifyListeners();
       case TapEvent e:
         _taps.add(e);

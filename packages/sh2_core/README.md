@@ -15,4 +15,4 @@ if (await session.authenticate(savedPassword.codeUnits)) {
 }
 ```
 
-`package:sh2_core/testing.dart` has `MockDevice`, a simulated SmartHalo 2 for tests.
+`package:sh2_core/simulator.dart` has `MockDevice`, a simulated SmartHalo 2 for tests.

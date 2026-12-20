@@ -3,7 +3,7 @@ import 'package:openhalo/halo_link.dart';
 import 'package:openhalo/halo_scan.dart';
 import 'package:openhalo/permissions.dart';
 import 'package:sh2_core/sh2_core.dart';
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 /// A link to a simulated device.
 class MockLink implements HaloLink {

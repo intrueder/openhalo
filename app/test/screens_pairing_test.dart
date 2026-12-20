@@ -15,7 +15,7 @@ import 'package:openhalo/ui/halo.dart';
 import 'package:openhalo/ui/tokens.dart';
 import 'package:openhalo/ui/widgets.dart';
 import 'package:sh2_core/sh2_core.dart';
-import 'package:sh2_core/testing.dart';
+import 'package:sh2_core/simulator.dart';
 
 import 'support/goldens.dart';
 import 'support/harness.dart';
@@ -430,7 +430,7 @@ void main() {
       ..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
     final halo = HaloController(
       store: store,
-      connector: (id) async => throw Sh2Exception('out of range'),
+      connector: (id) async => throw Sh2LinkException('out of range'),
     );
     addTearDown(halo.dispose);
     await halo.load();
@@ -476,7 +476,7 @@ void main() {
       ..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
     final halo = HaloController(
       store: store,
-      connector: (id) async => throw Sh2Exception('out of range'),
+      connector: (id) async => throw Sh2LinkException('out of range'),
       autoReconnect: true,
       // The quiet attempts of the launch go by at once; the one after them waits.
       retryDelays: const [Duration.zero, Duration.zero, Duration.zero, Duration(hours: 1)],
@@ -549,7 +549,7 @@ void main() {
   testWidgets('nothing overflows at 200 % text size', (tester) async {
     final halo = HaloController(
       store: TransientHaloStore(),
-      connector: (id) async => throw Sh2Exception('no'),
+      connector: (id) async => throw Sh2LinkException('no'),
     );
     addTearDown(halo.dispose);
     final scanner = FakeHaloScanner();

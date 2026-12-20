@@ -7,9 +7,16 @@ import 'errors.dart';
 
 /// AES key and IV of one BLE connection.
 class LinkKeys {
-  LinkKeys(this.key, this.iv) : assert(key.length == 16), assert(iv.length == 16);
+  /// Copies [key] and [iv], each 16 bytes.
+  LinkKeys(Uint8List key, Uint8List iv) : key = _frozen16(key, 'key'), iv = _frozen16(iv, 'iv');
+
   final Uint8List key;
   final Uint8List iv;
+
+  static Uint8List _frozen16(Uint8List bytes, String name) {
+    if (bytes.length != 16) throw ArgumentError.value(bytes.length, name, 'must be 16 bytes');
+    return Uint8List.fromList(bytes).asUnmodifiableView();
+  }
 }
 
 /// Our ephemeral P-256 key pair for one handshake.
@@ -28,7 +35,7 @@ abstract final class Sh2Crypto {
   static final Uint8List resetSalt = Uint8List.fromList(const [
     0x70, 0x5f, 0x71, 0xc5, 0x90, 0x61, 0x9e, 0x0c, //
     0xb9, 0x9d, 0x34, 0x70, 0x7d, 0x23, 0x60, 0xd8,
-  ]);
+  ]).asUnmodifiableView();
 
   static final ECDomainParameters _curve = ECCurve_secp256r1();
   static final Random _random = Random.secure();
@@ -50,7 +57,7 @@ abstract final class Sh2Crypto {
     final xy = Uint8List(64)
       ..setRange(0, 32, _to32(q.x!.toBigInteger()!))
       ..setRange(32, 64, _to32(q.y!.toBigInteger()!));
-    return CentralKeyPair._(ECPrivateKey(d, _curve), xy);
+    return CentralKeyPair._(ECPrivateKey(d, _curve), xy.asUnmodifiableView());
   }
 
   /// Derives the link keys: the 32-byte ECDH secret with bytes 16..19 replaced by the device's
@@ -65,7 +72,7 @@ abstract final class Sh2Crypto {
     final fy = curve.fromBigInteger(y);
     // A point off the curve would leak bits of our private key through the shared secret.
     if (fy * fy != fx * fx * fx + curve.a! * fx + curve.b!) {
-      throw Sh2Exception('The device sent an invalid public key');
+      throw Sh2ProtocolException('The device sent an invalid public key');
     }
     final agreement = ECDHBasicAgreement()..init(central._private);
     final shared = agreement.calculateAgreement(ECPublicKey(curve.createPoint(x, y), _curve));
@@ -77,7 +84,7 @@ abstract final class Sh2Crypto {
 
   static Uint8List decrypt(LinkKeys keys, Uint8List ciphertext) {
     if (ciphertext.isEmpty || ciphertext.length % 16 != 0) {
-      throw Sh2Exception('Encrypted message has an invalid length (${ciphertext.length})');
+      throw Sh2ProtocolException('Encrypted message has an invalid length (${ciphertext.length})');
     }
     try {
       return _aes(false, keys, ciphertext);
@@ -85,7 +92,7 @@ abstract final class Sh2Crypto {
       rethrow;
     } catch (_) {
       // Wrong keys show up as invalid padding.
-      throw Sh2Exception('Could not decrypt the message from the device');
+      throw Sh2ProtocolException('Could not decrypt the message from the device');
     }
   }
 

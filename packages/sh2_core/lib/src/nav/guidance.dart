@@ -92,6 +92,31 @@ class GuidanceUpdate {
 
   /// When riding the wrong way: metres ridden back along the route.
   final double backtracked;
+
+  /// A copy with the given fields replaced. [next] and [pointerAngle] cannot be set to null here.
+  GuidanceUpdate copyWith({
+    List<Uint8List>? commands,
+    GuidanceStatus? status,
+    double? remaining,
+    double? along,
+    Maneuver? next,
+    double? distanceToNext,
+    double? offRouteDistance,
+    int? pointerAngle,
+    bool? rerouteAdvised,
+    double? backtracked,
+  }) => GuidanceUpdate(
+    commands: commands ?? this.commands,
+    status: status ?? this.status,
+    remaining: remaining ?? this.remaining,
+    along: along ?? this.along,
+    next: next ?? this.next,
+    distanceToNext: distanceToNext ?? this.distanceToNext,
+    offRouteDistance: offRouteDistance ?? this.offRouteDistance,
+    pointerAngle: pointerAngle ?? this.pointerAngle,
+    rerouteAdvised: rerouteAdvised ?? this.rerouteAdvised,
+    backtracked: backtracked ?? this.backtracked,
+  );
 }
 
 enum _Display { none, turn, destination, pointer, turnAround }
