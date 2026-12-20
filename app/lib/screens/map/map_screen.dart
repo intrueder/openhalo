@@ -63,7 +63,7 @@ class _MapScreenState extends State<MapScreen> {
                 OhSegments<MapLook>(
                   options: const {MapLook.dim: 'Dim', MapLook.standard: 'Standard'},
                   value: settings.mapLook,
-                  onChanged: (look) => settings.mapLook = look,
+                  onChanged: settings.setMapLook,
                 ),
               ],
             );
@@ -136,7 +136,7 @@ class _MapScreenState extends State<MapScreen> {
                                     label: 'Map direction: $direction. Tap to switch.',
                                     excludeSemantics: true,
                                     child: Press(
-                                      onTap: () => settings.mapHeadingUp = !headingUp,
+                                      onTap: () => settings.setMapHeadingUp(!headingUp),
                                       child: Container(
                                         padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
                                         decoration: _floating(oh, BorderRadius.circular(36)),

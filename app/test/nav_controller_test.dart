@@ -469,7 +469,7 @@ void main() {
       await startTo(bakery);
       await fix(450, 0);
       expect(halo.sent.last[14] & 0x80, 0);
-      settings.metric = false;
+      await settings.setMetric(false);
       await fix(460, 0);
       final turn = halo.sent.last;
       expect((turn[0], turn[1]), (1, 17));

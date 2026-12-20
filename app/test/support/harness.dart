@@ -6,28 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/app_scope.dart';
 import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_link.dart';
 import 'package:openhalo/halo_scan.dart';
 import 'package:openhalo/halo_store.dart';
-import 'package:openhalo/permissions.dart';
 import 'package:openhalo/settings.dart';
 import 'package:openhalo/ui/halo.dart';
 import 'package:openhalo/ui/tokens.dart';
-import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/testing.dart';
 
+import 'fakes.dart';
 import 'goldens.dart';
 
-class MockLink implements HaloLink {
-  MockLink(this.device);
-  final MockDevice device;
-
-  @override
-  Sh2Transport get transport => device;
-
-  @override
-  Future<void> disconnect() => device.reboot(keepPower: true);
-}
+export 'fakes.dart';
 
 /// Loads the app's two typefaces, so text renders as on a phone instead of as boxes.
 Future<void> loadAppFonts() async {

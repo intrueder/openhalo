@@ -15,7 +15,6 @@ import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../home/home_parts.dart';
-import '../settings/settings_screen.dart' show turnVibrationKey;
 import 'ride_parts.dart';
 import 'ride_summary_screen.dart';
 
@@ -87,7 +86,7 @@ class _RideScreenState extends State<RideScreen> {
       _nav,
       _mode,
       rain: _nav.phase == NavPhase.riding && _alerts?.rain != null,
-      turnVibration: _settings.getBool(turnVibrationKey, fallback: true),
+      turnVibration: _settings.turnVibration,
     );
   }
 

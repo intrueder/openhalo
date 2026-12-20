@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 
+import '../battery.dart' as battery;
 import '../settings.dart';
 import 'alerts_platform.dart';
 import 'rain.dart';
@@ -74,7 +75,7 @@ class AlertsController extends ChangeNotifier {
 
   /// A forecast older than this says nothing about the next hour.
   static const rainForecastLife = Duration(minutes: 30);
-  static const lowBatteryPercent = 20;
+  static const lowBatteryPercent = battery.lowBatteryPercent;
   static const veryLowBatteryPercent = 10;
 
   /// The battery has to rise above this before the next low-battery warning.
@@ -250,14 +251,10 @@ class AlertsController extends ChangeNotifier {
 
   bool get _rainWanted => device.connected && rainEnabled;
 
-  bool _flag(String key, bool fallback) => switch (store.read(key)) {
-    '1' => true,
-    '0' => false,
-    _ => fallback,
-  };
+  bool _flag(String key, bool fallback) => store.readBool(key, fallback: fallback);
 
   Future<void> _setFlag(String key, bool on) async {
-    await store.write(key, on ? '1' : '0');
+    await store.writeBool(key, on);
     _changed();
   }
 

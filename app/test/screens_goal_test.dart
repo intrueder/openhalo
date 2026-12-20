@@ -91,7 +91,7 @@ void main() {
     await tap(tester, h, find.bySemanticsLabel('Lower the goal'));
     expect(goal.metres, 19000);
 
-    h.settings.metric = false;
+    await h.settings.setMetric(false);
     await h.settle(tester, const Duration(milliseconds: 200));
     expect(rich('11.8 mi a day'), findsOneWidget);
     expect(rich('7.7 mi'), findsOneWidget);

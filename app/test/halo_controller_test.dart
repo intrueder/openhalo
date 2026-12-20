@@ -9,24 +9,7 @@ import 'package:openhalo/halo_store.dart';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/testing.dart';
 
-class MemoryStore implements HaloStore {
-  SavedHalo? halo;
-  @override
-  Future<SavedHalo?> load() async => halo;
-  @override
-  Future<void> save(SavedHalo h) async => halo = h;
-  @override
-  Future<void> clear() async => halo = null;
-}
-
-class MockLink implements HaloLink {
-  MockLink(this.device);
-  final MockDevice device;
-  @override
-  Sh2Transport get transport => device;
-  @override
-  Future<void> disconnect() => device.reboot(keepPower: true);
-}
+import 'support/fakes.dart';
 
 /// A link whose closing fails, as Bluetooth can when the device is already gone.
 class StuckLink extends MockLink {
@@ -46,21 +29,21 @@ class FailingDevice extends MockDevice {
 }
 
 /// Secure storage that cannot decrypt what it holds, as after a restore onto another phone.
-class BrokenStore extends MemoryStore {
+class BrokenStore extends TransientHaloStore {
   @override
   Future<SavedHalo?> load() async => throw StateError('could not decrypt');
 }
 
 void main() {
   late MockDevice device;
-  late MemoryStore store;
+  late TransientHaloStore store;
   late HaloController controller;
 
   HaloController create() =>
       HaloController(store: store, connector: (id) async => MockLink(device));
 
   setUp(() {
-    store = MemoryStore();
+    store = TransientHaloStore();
   });
 
   test('pairs an un-paired device and stores the password before sending it', () async {

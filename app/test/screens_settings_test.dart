@@ -97,7 +97,7 @@ void main() {
         await press(tester, h, find.text('Imperial · mi'));
         expect(h.settings.metric, isFalse);
         await press(tester, h, find.text('Vibrate before each turn'));
-        expect(h.settings.getBool(turnVibrationKey, fallback: true), isFalse);
+        expect(h.settings.turnVibration, isFalse);
         await press(tester, h, find.text('24-hour clock'));
         expect(h.settings.is24h, isFalse);
 

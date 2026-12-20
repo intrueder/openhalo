@@ -34,7 +34,7 @@ class _AboutScreenState extends State<AboutScreen> {
     if (_taps < 5) return;
     _taps = 0;
     final settings = AppScope.of(context).settings;
-    settings.developerTools = !settings.developerTools;
+    unawaited(settings.setDeveloperTools(!settings.developerTools));
     unawaited(HapticFeedback.mediumImpact());
   }
 

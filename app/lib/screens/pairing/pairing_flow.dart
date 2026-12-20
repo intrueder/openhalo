@@ -244,7 +244,7 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
     for (final permission in _walkthrough) {
       if (!await scope.permissions.has(permission)) pending.add(permission);
     }
-    scope.settings.onboarded = true;
+    unawaited(scope.settings.setOnboarded(true));
     if (!mounted) return;
     _welcomed = true;
     _steps = pending;

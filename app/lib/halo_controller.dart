@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/testing.dart';
 
+import 'battery.dart';
 import 'halo_link.dart';
 import 'halo_store.dart';
 import 'settings.dart';
@@ -27,13 +28,93 @@ enum HaloPhase {
 /// What a tap pattern on the device does.
 enum HaloAction { none, horn, clock, battery, light }
 
+/// A command of the controller to the device, as named in the live log and on a refusal.
+enum HaloCommand {
+  /// Turns the front light on or off.
+  light('light'),
+
+  /// Changes how the front light shines.
+  lightSettings('light settings'),
+
+  /// Arms, disarms or sets up the alarm.
+  alarm('alarm'),
+
+  /// Plays a state of the alarm.
+  alarmDemo('alarm demo'),
+
+  /// Sounds the horn.
+  horn('horn'),
+
+  /// Plays a sound.
+  sound('sound'),
+
+  /// Shows a short text.
+  message('message'),
+
+  /// Shows or sets the clock.
+  clock('clock'),
+
+  /// Shows the logo.
+  logo('logo'),
+
+  /// Shows the battery level on the ring.
+  battery('battery'),
+
+  /// Fills the ring to a percentage.
+  progress('progress'),
+
+  /// Plays the touch tutorial.
+  tutorial('tutorial'),
+
+  /// Turns the touch sounds on or off.
+  touchSounds('touch sounds'),
+
+  /// Renames the device.
+  rename('rename'),
+
+  /// Sets the device up after connecting.
+  setup('setup'),
+
+  /// Reads battery, light and temperature.
+  state('state'),
+
+  /// Turns the device off.
+  shutdown('shutdown'),
+
+  /// Clears the device password.
+  unpair('unpair');
+
+  const HaloCommand(this.label);
+
+  /// How the live log names it.
+  final String label;
+}
+
+/// Who speaks in a line of the live log.
+enum LogKind {
+  /// A command the app sent to the device.
+  command('tx'),
+
+  /// The device's reply to a command.
+  reply('rx'),
+
+  /// A message the device sent unasked.
+  event('ev'),
+
+  /// A note of the app itself: a change of phase, a failure.
+  app('app');
+
+  const LogKind(this.tag);
+
+  /// The short name of the kind in a copied log.
+  final String tag;
+}
+
 /// One line of the live log.
 class LogEntry {
   LogEntry(this.time, this.kind, this.text);
   final DateTime time;
-
-  /// "tx" for a command, "rx" for a reply, "ev" for an event, "app" for a note of the app.
-  final String kind;
+  final LogKind kind;
   final String text;
 }
 
@@ -92,9 +173,9 @@ class HaloController extends ChangeNotifier {
   String? get error => _error;
   String? _error;
 
-  /// Set when the device answered a command with a refusal; the name of that command.
-  String? get refused => _refused;
-  String? _refused;
+  /// Set when the device answered a command with a refusal: that command.
+  HaloCommand? get refused => _refused;
+  HaloCommand? _refused;
 
   DeviceState? get state => _state;
   DeviceState? _state;
@@ -133,7 +214,8 @@ class HaloController extends ChangeNotifier {
   LightMode get lightMode =>
       (_saved?.lightBlinking ?? false) ? LightMode.blinking : LightMode.steady;
   int get lightBrightness => _saved?.lightBrightness ?? 100;
-  bool get lowBattery => _state != null && _state!.batteryPercent <= 20 && !_state!.pluggedIn;
+  bool get lowBattery =>
+      _state != null && _state!.batteryPercent <= lowBatteryPercent && !_state!.pluggedIn;
 
   /// The app runs on a simulated device; nothing is real.
   bool get demo => _demoDevice != null;
@@ -283,7 +365,7 @@ class HaloController extends ChangeNotifier {
         return;
       }
       await _drop();
-      _note('app', 'connect failed: ${e is HaloLinkException ? e.detail : e}');
+      _note(LogKind.app, 'connect failed: ${e is HaloLinkException ? e.detail : e}');
       // A device out of range is the expected result of an automatic attempt: the screen says
       // so, without a banner. Only an attempt the user asked for explains what went wrong.
       if (!automatic) _error = _describe(e);
@@ -396,7 +478,10 @@ class HaloController extends ChangeNotifier {
   /// Forgets the device. With [unpair], also clears its password so another app can pair it.
   Future<void> forget({bool unpair = false}) async {
     if (unpair && _phase == HaloPhase.ready) {
-      await _run('unpair', (s) => s.send(Sh2Commands.setPassword(const []), step: 'setPassword'));
+      await _run(
+        HaloCommand.unpair,
+        (s) => s.send(Sh2Commands.setPassword(const []), step: 'setPassword'),
+      );
     }
     _abandon();
     _wanted = false;
@@ -460,7 +545,7 @@ class HaloController extends ChangeNotifier {
   Future<void> setLight(bool on) async {
     final auto = _saved?.lightAuto ?? false;
     if (await _run(
-      'light',
+      HaloCommand.light,
       (s) => s.send(
         Sh2Commands.frontLight(on: on, onlyWhileMoving: auto),
         step: 'frontLight',
@@ -493,7 +578,7 @@ class HaloController extends ChangeNotifier {
             mode: blinking ? LightMode.blinking : LightMode.steady,
             brightness: percent,
           );
-    if (await _run('light settings', (s) => s.send(command, step: 'frontLightSettings'))) {
+    if (await _run(HaloCommand.lightSettings, (s) => s.send(command, step: 'frontLightSettings'))) {
       _saved = halo.copyWith(
         lightBrightness: percent,
         lightBlinking: blinking,
@@ -504,27 +589,30 @@ class HaloController extends ChangeNotifier {
     }
   }
 
-  Future<void> horn() =>
-      _run('horn', (s) => s.send(Sh2Commands.playSound(Sh2Commands.hornTrack, volume: 100)));
+  Future<void> horn() => _run(
+    HaloCommand.horn,
+    (s) => s.send(Sh2Commands.playSound(Sh2Commands.hornTrack, volume: 100)),
+  );
 
   Future<void> chime() =>
-      _run('sound', (s) => s.send(Sh2Commands.playSound(Sh2Commands.infoTrack)));
+      _run(HaloCommand.sound, (s) => s.send(Sh2Commands.playSound(Sh2Commands.infoTrack)));
 
   Future<void> showMessage(String text, NotificationIcon icon) =>
-      _run('message', (s) => s.send(Sh2Commands.notification(icon: icon, text: text)));
+      _run(HaloCommand.message, (s) => s.send(Sh2Commands.notification(icon: icon, text: text)));
 
   Future<void> showClock() => _run(
-    'clock',
+    HaloCommand.clock,
     (s) => s.send(Sh2Commands.showClock(DateTime.now(), is24h: settings.is24h), step: 'clock'),
   );
 
-  Future<void> showLogo() => _run('logo', (s) => s.send(Sh2Commands.logo(), step: 'logo'));
+  Future<void> showLogo() =>
+      _run(HaloCommand.logo, (s) => s.send(Sh2Commands.logo(), step: 'logo'));
 
   Future<void> showBattery() =>
-      _run('battery', (s) => s.send(Sh2Commands.showBattery(), step: 'battery'));
+      _run(HaloCommand.battery, (s) => s.send(Sh2Commands.showBattery(), step: 'battery'));
 
   /// Shows a ring filled to [percent] for a few seconds.
-  Future<void> showProgress(int percent) => _run('progress', (s) async {
+  Future<void> showProgress(int percent) => _run(HaloCommand.progress, (s) async {
     await s.send(Sh2Commands.progress(percent), step: 'progress');
     _progressOff?.cancel();
     _progressOff = Timer(const Duration(seconds: 4), () {
@@ -534,13 +622,13 @@ class HaloController extends ChangeNotifier {
   });
 
   Future<void> touchTutorial() =>
-      _run('tutorial', (s) => s.send(Sh2Commands.touchTutorial(), step: 'tutorial'));
+      _run(HaloCommand.tutorial, (s) => s.send(Sh2Commands.touchTutorial(), step: 'tutorial'));
 
   Future<void> setTouchSounds(bool on) async {
     final halo = _saved;
     if (halo == null) return;
     if (await _run(
-      'touch sounds',
+      HaloCommand.touchSounds,
       (s) => s.send(Sh2Commands.touchSounds(on: on), step: 'touchSounds'),
     )) {
       _saved = halo.copyWith(touchSounds: on);
@@ -551,20 +639,23 @@ class HaloController extends ChangeNotifier {
 
   /// Sets the device's clock from the phone's.
   Future<bool> syncClock() => _run(
-    'clock',
+    HaloCommand.clock,
     (s) => s.send(Sh2Commands.localization(DateTime.now(), 'en'), step: 'localization'),
   );
 
   /// Turns the device off. It wakes when it is plugged in or tapped.
   Future<void> shutdown() async {
-    if (await _run('shutdown', (s) => s.transceive(Sh2Commands.shutdown(), step: 'shutdown'))) {
+    if (await _run(
+      HaloCommand.shutdown,
+      (s) => s.transceive(Sh2Commands.shutdown(), step: 'shutdown'),
+    )) {
       await disconnect();
     }
   }
 
   /// Plays one state of the device's own alarm demonstration.
   Future<void> alarmDemo(AlarmDemo state) => _run(
-    'alarm demo',
+    HaloCommand.alarmDemo,
     (s) => s.send(Sh2Commands.alarmDemo(state, progress: 30), step: 'alarmDemo'),
   );
 
@@ -576,7 +667,7 @@ class HaloController extends ChangeNotifier {
     final code = tapCode ?? halo.tapCode;
     final sensitive = vigilant ?? halo.alarmVigilant;
     final ok = await _run(
-      'alarm',
+      HaloCommand.alarm,
       (s) => s.configureAlarm(armed: armed, tapCode: TapCode.parse(code), vigilant: sensitive),
     );
     if (ok) {
@@ -589,7 +680,10 @@ class HaloController extends ChangeNotifier {
   Future<void> rename(String name) async {
     final halo = _saved;
     if (halo == null || name.trim().isEmpty) return;
-    if (await _run('rename', (s) => s.send(Sh2Commands.setName(name.trim()), step: 'setName'))) {
+    if (await _run(
+      HaloCommand.rename,
+      (s) => s.send(Sh2Commands.setName(name.trim()), step: 'setName'),
+    )) {
       _saved = halo.copyWith(name: name.trim());
       await _store.save(_saved!);
       notifyListeners();
@@ -628,12 +722,12 @@ class HaloController extends ChangeNotifier {
     } on Object catch (e) {
       // Callers send and move on (rides, alerts): the next position update sends the current
       // instruction again. A failed Bluetooth write is not an Sh2Exception, so catch everything.
-      if (e is! Sh2Exception) _note('app', 'display commands failed: $e');
+      if (e is! Sh2Exception) _note(LogKind.app, 'display commands failed: $e');
     }
   }
 
   Future<void> refresh() async {
-    await _run('state', (s) async {
+    await _run(HaloCommand.state, (s) async {
       _state = await s.getState();
       notifyListeners();
     });
@@ -667,7 +761,7 @@ class HaloController extends ChangeNotifier {
       await _drop();
     } on Object catch (e) {
       // The link is gone either way; the phase must still move on.
-      _note('app', 'closing the link failed: $e');
+      _note(LogKind.app, 'closing the link failed: $e');
     }
     if (_disposed) return;
     _setPhase(HaloPhase.disconnected);
@@ -687,7 +781,7 @@ class HaloController extends ChangeNotifier {
     _connectProgress = 1;
     _setPhase(HaloPhase.ready, clearError: true);
     // What the official app did on every connection: set the clock and re-send the alarm setup.
-    await _run('setup', (s) async {
+    await _run(HaloCommand.setup, (s) async {
       final versions = await s.getVersions();
       _firmware = versions.firmware;
       _bootloader = versions.bootloader;
@@ -766,13 +860,13 @@ class HaloController extends ChangeNotifier {
     if (kind == Sh2Traffic.event && message.isNotEmpty && message[0] == 5) return;
     final hex = message.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
     _note(switch (kind) {
-      Sh2Traffic.command => 'tx',
-      Sh2Traffic.reply => 'rx',
-      Sh2Traffic.event => 'ev',
+      Sh2Traffic.command => LogKind.command,
+      Sh2Traffic.reply => LogKind.reply,
+      Sh2Traffic.event => LogKind.event,
     }, hex);
   }
 
-  void _note(String kind, String text) {
+  void _note(LogKind kind, String text) {
     if (_disposed) return;
     log.add(LogEntry(DateTime.now(), kind, text));
     if (log.length > 400) log.removeRange(0, log.length - 400);
@@ -780,7 +874,7 @@ class HaloController extends ChangeNotifier {
   }
 
   /// Runs [action] on the open session. Failures land in [error]; returns whether it succeeded.
-  Future<bool> _run(String what, Future<void> Function(Sh2Session) action) async {
+  Future<bool> _run(HaloCommand what, Future<void> Function(Sh2Session) action) async {
     final session = _session;
     if (session == null || _phase != HaloPhase.ready) return false;
     try {
@@ -794,7 +888,7 @@ class HaloController extends ChangeNotifier {
     } on Object catch (e) {
       _error = _describe(e);
       _refused = e is Sh2CommandException ? what : null;
-      _note('app', '$what failed: $_error');
+      _note(LogKind.app, '${what.label} failed: $_error');
       notifyListeners();
       return false;
     }
@@ -821,7 +915,7 @@ class HaloController extends ChangeNotifier {
   }
 
   void _setPhase(HaloPhase phase, {bool clearError = false}) {
-    if (_phase != phase) _note('app', phase.name);
+    if (_phase != phase) _note(LogKind.app, phase.name);
     _phase = phase;
     if (clearError) {
       _error = null;

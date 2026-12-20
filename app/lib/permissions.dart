@@ -39,25 +39,3 @@ class SystemPermissionGate implements PermissionGate {
   @override
   Future<void> openSettings() => openAppSettings();
 }
-
-/// Grants what [granted] holds; for tests, screenshots and the demo mode.
-class FakePermissionGate implements PermissionGate {
-  FakePermissionGate([Set<AppPermission>? granted])
-    : granted = granted ?? AppPermission.values.toSet();
-  final Set<AppPermission> granted;
-
-  /// Whether [request] grants.
-  bool allow = true;
-
-  @override
-  Future<bool> has(AppPermission permission) async => granted.contains(permission);
-
-  @override
-  Future<bool> request(AppPermission permission) async {
-    if (allow) granted.add(permission);
-    return granted.contains(permission);
-  }
-
-  @override
-  Future<void> openSettings() async {}
-}

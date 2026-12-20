@@ -689,9 +689,8 @@ void main() {
       await h.shoot(tester, light ? 'ride_summary_light' : 'ride_summary');
 
       if (light) return;
-      h.settings
-        ..metric = false
-        ..is24h = false;
+      await h.settings.setMetric(false);
+      await h.settings.setIs24h(false);
       await h.settle(tester, const Duration(milliseconds: 200));
       expect(rich('7.7'), findsOneWidget);
       expect(find.text('Thursday 17 December · 6:04 pm to 6:42 pm'), findsOneWidget);

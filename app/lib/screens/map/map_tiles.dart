@@ -50,11 +50,11 @@ enum MapLook {
 /// The rider's choices for the map, kept with the app's settings.
 extension MapSettings on AppSettings {
   MapLook get mapLook => MapLook.values.asNameMap()[getString('map.look')] ?? MapLook.dim;
-  set mapLook(MapLook value) => setString('map.look', value.name);
+  Future<void> setMapLook(MapLook value) => setString('map.look', value.name);
 
   /// The map turns with the direction of travel instead of keeping north at the top.
   bool get mapHeadingUp => getBool('map.headingUp');
-  set mapHeadingUp(bool value) => setBool('map.headingUp', value);
+  Future<void> setMapHeadingUp(bool value) => setBool('map.headingUp', value);
 }
 
 /// The five flat tones of the dim map.

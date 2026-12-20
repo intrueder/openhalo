@@ -101,7 +101,7 @@ void main() {
       final clock = await ask(HaloCard.clock);
       expect(clock.sublist(0, 7), [1, 35, 6, 0xdd, 0x02, 0, 0]);
       expect((clock[7], clock[11], clock.last), (18, 42, 1));
-      settings.is24h = false;
+      await settings.setIs24h(false);
       expect((await ask(HaloCard.clock)).last, 0);
       expect(await ask(HaloCard.battery), [1, 35, 9, 0xdd, 0x02, 0, 0]);
     });
@@ -120,7 +120,7 @@ void main() {
       expect(average.sublist(7, 11), [0, 0, 0x54, 0x60], reason: '21 600 m/h');
       expect(average.sublist(11, 15), [0, 0, 0x54, 0x60]);
 
-      settings.metric = false;
+      await settings.setMetric(false);
       expect((await ask(HaloCard.speed)).sublist(7), [54, 13, 1]);
       final feet = await ask(HaloCard.distance);
       expect(feet[7], 0x80);

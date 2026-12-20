@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
@@ -11,7 +13,6 @@ import 'display_tools_screen.dart';
 import 'tap_shortcuts_screen.dart';
 
 /// Where the app keeps "Vibrate before each turn"; the riding screen reads it.
-const turnVibrationKey = 'turnVibration';
 
 /// Settings: the device, what it shows and does, and the choices for the app.
 class SettingsScreen extends StatelessWidget {
@@ -68,18 +69,18 @@ class SettingsScreen extends StatelessWidget {
               OhSegments<bool>(
                 options: const {true: 'Metric · km', false: 'Imperial · mi'},
                 value: settings.metric,
-                onChanged: (metric) => settings.metric = metric,
+                onChanged: settings.setMetric,
               ),
               const SizedBox(height: 8),
               OhRow.toggle(
                 title: 'Vibrate before each turn',
-                value: settings.getBool(turnVibrationKey, fallback: true),
-                onChanged: (value) => settings.setBool(turnVibrationKey, value),
+                value: settings.turnVibration,
+                onChanged: settings.setTurnVibration,
               ),
               OhRow.toggle(
                 title: '24-hour clock',
                 value: settings.is24h,
-                onChanged: (value) => settings.is24h = value,
+                onChanged: settings.setIs24h,
               ),
               OhRow(
                 title: 'Theme',
@@ -112,7 +113,7 @@ class SettingsScreen extends StatelessWidget {
                     ? OhIcon(OhIcons.check, color: oh.go, label: 'Chosen')
                     : const SizedBox(width: 24),
                 onTap: () {
-                  settings.themeMode = entry.key;
+                  unawaited(settings.setThemeMode(entry.key));
                   Navigator.of(sheet).pop();
                 },
               ),

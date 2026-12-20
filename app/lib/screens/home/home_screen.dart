@@ -28,7 +28,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   HaloController? _halo;
-  String? _lastRefused;
+  HaloCommand? _lastRefused;
 
   /// A sheet holds the halo; the numeral that belongs inside it here is hidden meanwhile.
   bool _sheetOpen = false;
@@ -403,16 +403,16 @@ class _RefusalState extends State<_Refusal> {
 
   String get _title => switch (widget.halo.refused) {
     null => "That didn't go through",
-    'light' => "The light didn't change",
-    'light settings' => "The light settings weren't changed",
-    'alarm' =>
+    HaloCommand.light => "The light didn't change",
+    HaloCommand.lightSettings => "The light settings weren't changed",
+    HaloCommand.alarm =>
       widget.halo.saved?.alarmArmed ?? false
           ? "The alarm wasn't changed"
           : "The alarm wasn't armed",
-    'alarm demo' => "The alarm didn't play",
-    'horn' => "The horn didn't sound",
-    'sound' => "The chime didn't play",
-    'message' => "The text wasn't shown",
+    HaloCommand.alarmDemo => "The alarm didn't play",
+    HaloCommand.horn => "The horn didn't sound",
+    HaloCommand.sound => "The chime didn't play",
+    HaloCommand.message => "The text wasn't shown",
     _ => 'The halo turned that down',
   };
 
@@ -420,7 +420,7 @@ class _RefusalState extends State<_Refusal> {
     final halo = widget.halo;
     final recent = halo.log.skip(halo.log.length > 20 ? halo.log.length - 20 : 0).map(logLine);
     await Clipboard.setData(
-      ClipboardData(text: '${halo.refused ?? 'error'}: ${halo.error}\n${recent.join('\n')}'),
+      ClipboardData(text: '${halo.refused?.label ?? 'error'}: ${halo.error}\n${recent.join('\n')}'),
     );
     if (mounted) setState(() => _copied = true);
   }

@@ -132,9 +132,8 @@ void main() {
   });
 
   testWidgets('the previews follow the units and the clock of the app', (tester) async {
-    h.settings
-      ..metric = false
-      ..is24h = false;
+    await h.settings.setMetric(false);
+    await h.settings.setIs24h(false);
     await open(tester);
 
     expect(preview(tester, 'Clock'), '6:42');

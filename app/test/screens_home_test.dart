@@ -27,7 +27,7 @@ class _RefusingHalo extends HaloController {
   }
 
   @override
-  String? get refused => _failing ? 'alarm' : super.refused;
+  HaloCommand? get refused => _failing ? HaloCommand.alarm : super.refused;
 
   @override
   String? get error => _failing ? 'alarmConfigure: device answered FAIL' : super.error;
