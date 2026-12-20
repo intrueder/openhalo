@@ -15,8 +15,9 @@ final slotZero = DateTime.fromMillisecondsSinceEpoch(1766000700 * 1000, isUtc: t
 
 /// A forecast whose slots end 5, 20, 35… minutes after [now].
 RainForecast forecast(DateTime now, List<double> millimetres) => RainForecast([
-      for (final (i, mm) in millimetres.indexed) (end: now.add(Duration(minutes: 5 + 15 * i)), millimetres: mm),
-    ]);
+  for (final (i, mm) in millimetres.indexed)
+    (end: now.add(Duration(minutes: 5 + 15 * i)), millimetres: mm),
+]);
 
 void main() {
   final now = slotZero.add(const Duration(minutes: 5));
@@ -29,7 +30,10 @@ void main() {
   });
 
   test('a reply that is not a forecast gives null', () {
-    expect(RainForecast.parse('{"error":true,"reason":"Latitude must be in range of -90 to 90"}'), isNull);
+    expect(
+      RainForecast.parse('{"error":true,"reason":"Latitude must be in range of -90 to 90"}'),
+      isNull,
+    );
     expect(RainForecast.parse('{"minutely_15":{"time":[],"precipitation":[]}}'), isNull);
     expect(RainForecast.parse('<html>'), isNull);
   });
@@ -84,10 +88,12 @@ void main() {
 
   test('asks Open-Meteo with the position rounded to two decimals', () async {
     late Uri asked;
-    final client = OpenMeteoClient(MockClient((request) async {
-      asked = request.url;
-      return http.Response(sample, 200);
-    }));
+    final client = OpenMeteoClient(
+      MockClient((request) async {
+        asked = request.url;
+        return http.Response(sample, 200);
+      }),
+    );
     final forecast = await client.forecast(latitude: 45.52319, longitude: -73.58172);
     expect(
       asked.toString(),

@@ -18,11 +18,7 @@ class _Welcome extends StatelessWidget {
         const SizedBox(height: 6),
         OhButton('Look around in demo mode', kind: OhButtonKind.quiet, onTap: onDemo),
         const SizedBox(height: 8),
-        Text(
-          'A free community app for SmartHalo 2.',
-          style: oh.fine,
-          textAlign: TextAlign.center,
-        ),
+        Text('A free community app for SmartHalo 2.', style: oh.fine, textAlign: TextAlign.center),
       ],
       children: const [
         _HaloBlock(size: 300, top: 72, scene: HaloScene.off()),
@@ -47,36 +43,36 @@ class _PermissionCopy {
   final String allow;
 
   static _PermissionCopy of(AppPermission permission) => switch (permission) {
-        AppPermission.bluetooth => const _PermissionCopy(
-            _iconBluetooth,
-            'Nearby devices',
-            'OpenHalo finds and talks to your halo over Bluetooth.',
-            'Without it you can still look around in demo mode.',
-            'Allow nearby devices',
-          ),
-        AppPermission.location => const _PermissionCopy(
-            _iconPin,
-            'Your location',
-            'Navigation needs your position to show the next turn on the ring.',
-            'Choose "all the time" to keep turns coming with the phone in your pocket. Without it, compass and '
-                'navigation stay off.',
-            'Allow location',
-          ),
-        AppPermission.notifications => const _PermissionCopy(
-            OhIcons.bell,
-            'Notifications',
-            'Shows the next turn on your lock screen, and tells you if the alarm went off.',
-            'Without it, open the app to see.',
-            'Allow notifications',
-          ),
-        AppPermission.phone => const _PermissionCopy(
-            OhIcons.phone,
-            'Phone calls',
-            'The ring can glow when someone calls you.',
-            'Without it calls stay on the phone only.',
-            'Allow phone state',
-          ),
-      };
+    AppPermission.bluetooth => const _PermissionCopy(
+      _iconBluetooth,
+      'Nearby devices',
+      'OpenHalo finds and talks to your halo over Bluetooth.',
+      'Without it you can still look around in demo mode.',
+      'Allow nearby devices',
+    ),
+    AppPermission.location => const _PermissionCopy(
+      _iconPin,
+      'Your location',
+      'Navigation needs your position to show the next turn on the ring.',
+      'Choose "all the time" to keep turns coming with the phone in your pocket. Without it, compass and '
+          'navigation stay off.',
+      'Allow location',
+    ),
+    AppPermission.notifications => const _PermissionCopy(
+      OhIcons.bell,
+      'Notifications',
+      'Shows the next turn on your lock screen, and tells you if the alarm went off.',
+      'Without it, open the app to see.',
+      'Allow notifications',
+    ),
+    AppPermission.phone => const _PermissionCopy(
+      OhIcons.phone,
+      'Phone calls',
+      'The ring can glow when someone calls you.',
+      'Without it calls stay on the phone only.',
+      'Allow phone state',
+    ),
+  };
 }
 
 /// One permission, with its reason, before Android's own dialog.
@@ -134,7 +130,12 @@ class _PermissionStep extends StatelessWidget {
 
 /// Bluetooth is switched off, or this phone has none.
 class _BluetoothOff extends StatelessWidget {
-  const _BluetoothOff({required this.unsupported, required this.onTurnOn, required this.onDemo, this.alert});
+  const _BluetoothOff({
+    required this.unsupported,
+    required this.onTurnOn,
+    required this.onDemo,
+    this.alert,
+  });
 
   final bool unsupported;
   final VoidCallback onTurnOn;
@@ -219,12 +220,12 @@ class _NotFound extends StatelessWidget {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     Widget number(String n) => Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: oh.raised, shape: BoxShape.circle),
-          child: Text(n, style: oh.num(18), textScaler: TextScaler.noScaling),
-        );
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: oh.raised, shape: BoxShape.circle),
+      child: Text(n, style: oh.num(18), textScaler: TextScaler.noScaling),
+    );
     return _FlowPage(
       alert: alert,
       actions: [
@@ -234,7 +235,9 @@ class _NotFound extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           child: Center(
             child: Text(
-              searching ? 'Still searching quietly in the background' : 'Searching again quietly in a moment',
+              searching
+                  ? 'Still searching quietly in the background'
+                  : 'Searching again quietly in a moment',
               style: oh.note.copyWith(color: oh.text3),
               textAlign: TextAlign.center,
             ),
@@ -259,7 +262,8 @@ class _NotFound extends StatelessWidget {
         _Point(
           mark: number('2'),
           title: 'The alarm is on standby',
-          text: 'An armed halo keeps quiet over Bluetooth. Give it a tap to wake it, then search again.',
+          text:
+              'An armed halo keeps quiet over Bluetooth. Give it a tap to wake it, then search again.',
         ),
       ],
     );
@@ -282,7 +286,18 @@ class _Found extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget? alert;
 
-  static const _counts = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+  static const _counts = [
+    'No',
+    'One',
+    'Two',
+    'Three',
+    'Four',
+    'Five',
+    'Six',
+    'Seven',
+    'Eight',
+    'Nine',
+  ];
 
   /// The name with the end of the address, which tells two halos apart: "SmartHalo 2 · A4:1F".
   static String label(FoundHalo halo) {
@@ -293,10 +308,10 @@ class _Found extends StatelessWidget {
   static String _distance(int rssi) => rssi >= -60
       ? 'Very close · strong signal'
       : rssi >= -72
-          ? 'Close · good signal'
-          : rssi >= -84
-              ? 'A few metres away · weaker signal'
-              : 'Far away · faint signal';
+      ? 'Close · good signal'
+      : rssi >= -84
+      ? 'A few metres away · weaker signal'
+      : 'Far away · faint signal';
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +342,9 @@ class _Found extends StatelessWidget {
         ),
         _Words(
           'There you are',
-          count == 1 ? 'One device is in range.' : '$words devices are in range. The closest is first.',
+          count == 1
+              ? 'One device is in range.'
+              : '$words devices are in range. The closest is first.',
           top: 40,
           gap: 12,
         ),
@@ -382,23 +399,25 @@ class _FoundRow extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
-            child: Row(children: [
-              SignalBars(rssi),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: oh.strong),
-                    const SizedBox(height: 3),
-                    Text(detail, style: oh.note.copyWith(height: 1.3)),
-                  ],
+            child: Row(
+              children: [
+                SignalBars(rssi),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: oh.strong),
+                      const SizedBox(height: 3),
+                      Text(detail, style: oh.note.copyWith(height: 1.3)),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
-            ]),
+                const SizedBox(width: 8),
+                OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
+              ],
+            ),
           ),
         ),
       ),
@@ -408,7 +427,12 @@ class _FoundRow extends StatelessWidget {
 
 /// The link is being set up; the ring fills as it gets further.
 class _Connecting extends StatelessWidget {
-  const _Connecting({required this.title, required this.text, required this.progress, this.onCancel});
+  const _Connecting({
+    required this.title,
+    required this.text,
+    required this.progress,
+    this.onCancel,
+  });
 
   final String title;
   final String text;
@@ -436,7 +460,12 @@ class _Connecting extends StatelessWidget {
 
 /// The device holds a password nobody has any more: explain, and ask before erasing it.
 class _Recover1 extends StatefulWidget {
-  const _Recover1({required this.onErase, required this.onPassword, required this.onLeave, this.alert});
+  const _Recover1({
+    required this.onErase,
+    required this.onPassword,
+    required this.onLeave,
+    this.alert,
+  });
 
   final VoidCallback onErase;
   final VoidCallback onPassword;
@@ -461,9 +490,7 @@ class _Recover1State extends State<_Recover1> {
           child: Text(n, style: oh.strong.copyWith(color: color)),
         ),
         const SizedBox(width: 14),
-        Expanded(
-          child: Text(what, style: now ? oh.button.copyWith(fontSize: 15) : oh.explain),
-        ),
+        Expanded(child: Text(what, style: now ? oh.button.copyWith(fontSize: 15) : oh.explain)),
         const SizedBox(width: 8),
         Text(howLong, style: oh.explain),
       ],
@@ -476,16 +503,34 @@ class _Recover1State extends State<_Recover1> {
     return _FlowPage(
       alert: widget.alert,
       actions: [
-        _Confirm('This is my own SmartHalo', value: _mine, onChanged: (value) => setState(() => _mine = value)),
+        _Confirm(
+          'This is my own SmartHalo',
+          value: _mine,
+          onChanged: (value) => setState(() => _mine = value),
+        ),
         const SizedBox(height: 14),
         _DangerPill('Erase the old pairing', onTap: _mine ? widget.onErase : null),
         const SizedBox(height: 14),
-        Text("This can't be undone, and it is the only way forward.", style: oh.fine, textAlign: TextAlign.center),
+        Text(
+          "This can't be undone, and it is the only way forward.",
+          style: oh.fine,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 4),
-        Row(children: [
-          Expanded(child: OhButton('I have the password', kind: OhButtonKind.quiet, onTap: widget.onPassword)),
-          Expanded(child: OhButton('Not now', kind: OhButtonKind.quiet, onTap: widget.onLeave)),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: OhButton(
+                'I have the password',
+                kind: OhButtonKind.quiet,
+                onTap: widget.onPassword,
+              ),
+            ),
+            Expanded(
+              child: OhButton('Not now', kind: OhButtonKind.quiet, onTap: widget.onLeave),
+            ),
+          ],
+        ),
       ],
       children: [
         const OhCaps('Recovery · step 1 of 3'),
@@ -527,14 +572,17 @@ class _Recover2 extends StatelessWidget {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     Widget icon(String markup) => Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: OhIcon(markup, size: 28, color: oh.text),
-        );
+      padding: const EdgeInsets.only(top: 2),
+      child: OhIcon(markup, size: 28, color: oh.text),
+    );
     return _FlowPage(
       alert: alert,
       actions: [
         if (watching)
-          const _StatusPanel(title: 'Watching for it', detail: 'You can close the app. Step 3 opens by itself.')
+          const _StatusPanel(
+            title: 'Watching for it',
+            detail: 'You can close the app. Step 3 opens by itself.',
+          )
         else
           const _StatusPanel(
             title: 'Waiting for the restart',
@@ -617,10 +665,16 @@ class _Recover3 extends StatelessWidget {
         OhButton('Finish pairing', height: 64, onTap: onFinish),
         const SizedBox(height: 14),
         const SizedBox(height: 4),
-        Row(children: [
-          Expanded(child: OhButton('How to restart it', kind: OhButtonKind.quiet, onTap: onBack)),
-          Expanded(child: OhButton('Stop the recovery', kind: OhButtonKind.quiet, onTap: onLeave)),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: OhButton('How to restart it', kind: OhButtonKind.quiet, onTap: onBack),
+            ),
+            Expanded(
+              child: OhButton('Stop the recovery', kind: OhButtonKind.quiet, onTap: onLeave),
+            ),
+          ],
+        ),
       ],
       children: [
         const OhCaps('Recovery · step 3 of 3'),
@@ -634,7 +688,8 @@ class _Recover3 extends StatelessWidget {
           'One step left.',
           'If $name has restarted, it is ready for a fresh pairing. Keep the phone next to it.',
           top: 48,
-          note: 'Nothing happens? The restart only counts once the device lost all power: every light dark, then '
+          note:
+              'Nothing happens? The restart only counts once the device lost all power: every light dark, then '
               'charged or plugged back in. A tap or a short charge does not restart it.',
         ),
       ],
@@ -657,7 +712,11 @@ class _RecoverNoticed extends StatelessWidget {
     return _FlowPage(
       alert: alert,
       actions: [
-        _StatusPanel(title: 'Restart noticed at $time', detail: 'Paired again with this phone', color: oh.go),
+        _StatusPanel(
+          title: 'Restart noticed at $time',
+          detail: 'Paired again with this phone',
+          color: oh.go,
+        ),
         const SizedBox(height: 6),
         OhButton('Go there now', kind: OhButtonKind.quiet, onTap: onContinue),
       ],
@@ -669,11 +728,7 @@ class _RecoverNoticed extends StatelessWidget {
           scene: HaloScene.progress(2 / 3, hue: HaloHue.beam),
           child: _Fraction(2, size: 80),
         ),
-        _Words(
-          'There it is.',
-          'Your halo restarted and is back in range.',
-          top: 48,
-        ),
+        _Words('There it is.', 'Your halo restarted and is back in range.', top: 48),
       ],
     );
   }
@@ -822,7 +877,9 @@ class _OutOfRange extends StatelessWidget {
     final reach = automatic
         ? 'It reconnects by itself once you are within a few metres.'
         : 'Bring the phone within a few metres and look again.';
-    final kept = alarmArmed ? 'Nothing was lost; the alarm stays armed on the device.' : 'Nothing was lost.';
+    final kept = alarmArmed
+        ? 'Nothing was lost; the alarm stays armed on the device.'
+        : 'Nothing was lost.';
     return _FlowPage(
       alert: alert,
       actions: [
@@ -849,15 +906,20 @@ class _OutOfRange extends StatelessWidget {
                 child: Text(name, style: oh.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(height: 2),
-              Row(children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: oh.text2, width: 1.5)),
-                ),
-                const SizedBox(width: 8),
-                Expanded(child: Text('Out of range', style: oh.small)),
-              ]),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: oh.text2, width: 1.5),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('Out of range', style: oh.small)),
+                ],
+              ),
             ],
           ),
         ),
@@ -869,7 +931,14 @@ class _OutOfRange extends StatelessWidget {
               ? OhIcon(_iconBluetoothOff, size: 72, stroke: 1.5, color: oh.text3)
               : OhNumeral('$battery', unit: '%', caption: 'Battery, last known', color: oh.text3),
         ),
-        _Words('Your halo is out of reach', '$reach $kept', top: 32, size: 24, gap: 10, centered: true),
+        _Words(
+          'Your halo is out of reach',
+          '$reach $kept',
+          top: 32,
+          size: 24,
+          gap: 10,
+          centered: true,
+        ),
       ],
     );
   }

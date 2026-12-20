@@ -72,19 +72,28 @@ class FakeNotifications implements NotificationPlatform {
   @override
   Future<void> openAccessSettings() async => opened++;
   @override
-  Future<List<InstalledApp>> launchableApps() async => const [InstalledApp(package: 'org.signal', label: 'Signal')];
+  Future<List<InstalledApp>> launchableApps() async => const [
+    InstalledApp(package: 'org.signal', label: 'Signal'),
+  ];
   @override
   Stream<PostedNotification> posted() => stream.stream;
 
-  void post(String package, String label, String title,
-          {bool ongoing = false, bool groupSummary = false, bool silent = false}) =>
-      stream.add(PostedNotification(
-        package: package,
-        appLabel: label,
-        ongoing: ongoing,
-        groupSummary: groupSummary,
-        silent: silent,
-      ));
+  void post(
+    String package,
+    String label,
+    String title, {
+    bool ongoing = false,
+    bool groupSummary = false,
+    bool silent = false,
+  }) => stream.add(
+    PostedNotification(
+      package: package,
+      appLabel: label,
+      ongoing: ongoing,
+      groupSummary: groupSummary,
+      silent: silent,
+    ),
+  );
 }
 
 class FakeNotifier implements LocalNotifier {
@@ -94,12 +103,16 @@ class FakeNotifier implements LocalNotifier {
   @override
   Future<void> init({required VoidCallback onToggleLight}) async => toggleLight = onToggleLight;
   @override
-  Future<void> showOngoing({required String title, required String body, required String actionLabel}) async =>
-      log.add('ongoing: $title | $body | $actionLabel');
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) async => log.add('ongoing: $title | $body | $actionLabel');
   @override
   Future<void> cancelOngoing() async => log.add('cancel ongoing');
   @override
-  Future<void> showLowBattery({required String title, required String body}) async => log.add('battery: $title');
+  Future<void> showLowBattery({required String title, required String body}) async =>
+      log.add('battery: $title');
   @override
   Future<void> cancelLowBattery() async => log.add('cancel battery');
 }
@@ -142,23 +155,24 @@ void main() {
   final turn = ValueNotifier<String?>(null);
 
   AlertsController create({DateTime Function()? clock}) => alerts = AlertsController(
-        device: device,
-        store: store,
-        phone: phone,
-        notifications: notifications,
-        notifier: notifier,
-        weather: weather,
-        permissions: permissions,
-        position: () async => (latitude: 45.52319, longitude: -73.58172),
-        turnSource: turn,
-        nextTurnLine: () => turn.value,
-        now: clock ?? () => now,
-      );
+    device: device,
+    store: store,
+    phone: phone,
+    notifications: notifications,
+    notifier: notifier,
+    weather: weather,
+    permissions: permissions,
+    position: () async => (latitude: 45.52319, longitude: -73.58172),
+    turnSource: turn,
+    nextTurnLine: () => turn.value,
+    now: clock ?? () => now,
+  );
 
   /// A forecast with rain in the slots that end 5 + 15 × index minutes after [from].
   RainForecast forecast(DateTime from, List<double> millimetres) => RainForecast([
-        for (final (i, mm) in millimetres.indexed) (end: from.add(Duration(minutes: 5 + 15 * i)), millimetres: mm),
-      ]);
+    for (final (i, mm) in millimetres.indexed)
+      (end: from.add(Duration(minutes: 5 + 15 * i)), millimetres: mm),
+  ]);
 
   setUp(() {
     device = FakeDevice();
@@ -260,7 +274,11 @@ void main() {
 
   test('everything that needs a permission or sends data away is off at first', () async {
     await create().start();
-    expect([alerts.callsEnabled, alerts.messagesEnabled, alerts.rainEnabled], everyElement(isFalse));
+    expect([
+      alerts.callsEnabled,
+      alerts.messagesEnabled,
+      alerts.rainEnabled,
+    ], everyElement(isFalse));
     expect([alerts.lowBatteryEnabled, alerts.ongoingEnabled], everyElement(isTrue));
     expect(alerts.allowedPackages, isEmpty);
     expect(phone.listens, 0);
@@ -269,7 +287,8 @@ void main() {
   });
 
   group('messages', () {
-    Uint8List message(String text) => Sh2Commands.notification(icon: NotificationIcon.message, text: text);
+    Uint8List message(String text) =>
+        Sh2Commands.notification(icon: NotificationIcon.message, text: text);
 
     setUp(() async {
       await store.write('alerts.messages', '1');
@@ -380,7 +399,10 @@ void main() {
       now = now.add(const Duration(minutes: 10));
       weather.reply = forecast(now, [0, 0, 0, 0.5]);
       await alerts.checkRain();
-      expect(device.sent, [Sh2Commands.rainAlert('Rain in 20 min'), Sh2Commands.rainAlert('Rain in 35 min')]);
+      expect(device.sent, [
+        Sh2Commands.rainAlert('Rain in 20 min'),
+        Sh2Commands.rainAlert('Rain in 35 min'),
+      ]);
     });
 
     test('says nothing when it rains already or stays dry', () async {
@@ -483,12 +505,17 @@ void main() {
       device.battery(9);
       device.battery(12);
       device.battery(4);
-      expect(notifier.log, ['battery: SmartHalo battery at 18 %', 'battery: SmartHalo battery at 10 %']);
+      expect(notifier.log, [
+        'battery: SmartHalo battery at 18 %',
+        'battery: SmartHalo battery at 10 %',
+      ]);
     });
 
     test('the polled state counts as well', () {
       device.update(() => device.batteryPercent = 15);
-      expect(notifier.log.where((entry) => entry.startsWith('battery')), ['battery: SmartHalo battery at 15 %']);
+      expect(notifier.log.where((entry) => entry.startsWith('battery')), [
+        'battery: SmartHalo battery at 15 %',
+      ]);
       expect(alerts.lowBattery, isTrue);
     });
 

@@ -9,13 +9,20 @@ import 'nav_test.dart' show at, isCommand;
 final t0 = DateTime(2026, 12, 17, 18, 4);
 
 /// A fix [seconds] after [t0].
-GpsFix fixAt(double east, double north, int seconds, {double accuracy = 5, double? altitude, double? speed}) => GpsFix(
-      at(east, north),
-      accuracy: accuracy,
-      altitude: altitude,
-      speed: speed,
-      time: t0.add(Duration(seconds: seconds)),
-    );
+GpsFix fixAt(
+  double east,
+  double north,
+  int seconds, {
+  double accuracy = 5,
+  double? altitude,
+  double? speed,
+}) => GpsFix(
+  at(east, north),
+  accuracy: accuracy,
+  altitude: altitude,
+  speed: speed,
+  time: t0.add(Duration(seconds: seconds)),
+);
 
 void main() {
   group('heading', () {
@@ -56,7 +63,8 @@ void main() {
     test('a rounded corner is one turn, a gentle bend is none', () {
       final corner = [
         at(0, 0), at(100, 0), at(190, 0), //
-        for (var a = 10; a <= 80; a += 10) at(190 + 10 * sin(a * pi / 180), 10 - 10 * cos(a * pi / 180)),
+        for (var a = 10; a <= 80; a += 10)
+          at(190 + 10 * sin(a * pi / 180), 10 - 10 * cos(a * pi / 180)),
         at(200, 10), at(200, 100), at(200, 200),
       ];
       final route = routeFromLine(corner, destination: 'x', tolerance: 0.5);
@@ -64,7 +72,12 @@ void main() {
       expect(route.maneuvers.single.angle, closeTo(-90, 10));
       expect(route.maneuvers.single.text, 'Turn left');
 
-      final bend = routeFromLine([at(0, 0), at(200, 0), at(400, 60), at(600, 60)], destination: 'x');
+      final bend = routeFromLine([
+        at(0, 0),
+        at(200, 0),
+        at(400, 60),
+        at(600, 60),
+      ], destination: 'x');
       expect(bend.maneuvers, isEmpty);
     });
 
@@ -117,10 +130,10 @@ void main() {
   group('wrong way', () {
     // 2 km east, then a right turn and 300 m south.
     NavRoute longRoute() => NavRoute(
-          points: [at(0, 0), at(1000, 0), at(2000, 0), at(2000, -300)],
-          maneuvers: const [Maneuver(pointIndex: 2, angle: 90, text: 'Station Road')],
-          destination: 'Home',
-        );
+      points: [at(0, 0), at(1000, 0), at(2000, 0), at(2000, -300)],
+      maneuvers: const [Maneuver(pointIndex: 2, angle: 90, text: 'Station Road')],
+      destination: 'Home',
+    );
 
     test('riding back along the route for 150 m asks to turn around, with one sound', () {
       final g = Guidance(longRoute());
@@ -202,7 +215,11 @@ void main() {
 
   group('carousel mask', () {
     test('the intro and the navigation card carry the mask of the ride', () {
-      final route = NavRoute(points: [at(0, 0), at(500, 0)], maneuvers: const [], destination: 'Home');
+      final route = NavRoute(
+        points: [at(0, 0), at(500, 0)],
+        maneuvers: const [],
+        destination: 'Home',
+      );
       final g = Guidance(route, cardMask: 0x0241);
       expect(g.start().last.sublist(0, 5), [1, 36, 0, 0x41, 0x02]);
       expect(g.navigationCard().sublist(0, 5), [1, 35, 0, 0x41, 0x02]);
@@ -256,8 +273,10 @@ void main() {
       }
       final random = Random(3);
       for (var s = 61; s <= 90; s++) {
-        ride.add(fixAt(300 + random.nextDouble() * 0.8, random.nextDouble() * 0.8, s, altitude: 420),
-            t0.add(Duration(seconds: s)));
+        ride.add(
+          fixAt(300 + random.nextDouble() * 0.8, random.nextDouble() * 0.8, s, altitude: 420),
+          t0.add(Duration(seconds: s)),
+        );
       }
       final m = ride.metrics(t0.add(const Duration(seconds: 90)));
       expect(m.distance, closeTo(300, 1));
@@ -293,7 +312,11 @@ void main() {
       for (var s = 0; s <= 100; s++) {
         ride.add(fixAt(6.0 * s, 0, s), t0.add(Duration(seconds: s)));
       }
-      final summary = ride.finish(t0.add(const Duration(seconds: 130)), title: 'Market', kind: RideKind.compass);
+      final summary = ride.finish(
+        t0.add(const Duration(seconds: 130)),
+        title: 'Market',
+        kind: RideKind.compass,
+      );
       expect(summary.metrics.elapsed, const Duration(seconds: 130));
       expect(summary.metrics.speed, 0);
       final copy = RideSummary.fromJson(summary.toJson());

@@ -75,16 +75,20 @@ class RingCards {
     return switch (card) {
       // Without guidance the frame is the bare header, which shows an empty card.
       HaloCard.navigation => switch (nav.navigationCard()) {
-          final content? => navCardWithMask(content, mask),
-          null => Sh2Commands.cardMask(mask),
-        },
+        final content? => navCardWithMask(content, mask),
+        null => Sh2Commands.cardMask(mask),
+      },
       HaloCard.clock => Sh2Commands.cardClock(mask, _clock(), is24h: settings.is24h),
       HaloCard.battery => Sh2Commands.cardBattery(mask),
       HaloCard.speed => Sh2Commands.cardSpeed(mask, m.speed * 3.6, metric: metric),
       HaloCard.distance => Sh2Commands.cardDistance(mask, m.distance.round(), metric: metric),
       HaloCard.time => Sh2Commands.cardTime(mask, m.elapsed),
-      HaloCard.averageSpeed => Sh2Commands.cardAverageSpeed(mask,
-          averageKmh: m.averageSpeed * 3.6, currentKmh: m.speed * 3.6, metric: metric),
+      HaloCard.averageSpeed => Sh2Commands.cardAverageSpeed(
+        mask,
+        averageKmh: m.averageSpeed * 3.6,
+        currentKmh: m.speed * 3.6,
+        metric: metric,
+      ),
       HaloCard.goal => Sh2Commands.cardGoal(mask, goal?.percent ?? 0),
       HaloCard.calories || HaloCard.co2 => null,
     };

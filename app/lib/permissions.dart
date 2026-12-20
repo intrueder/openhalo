@@ -16,11 +16,11 @@ abstract interface class PermissionGate {
 
 class SystemPermissionGate implements PermissionGate {
   static List<Permission> _of(AppPermission permission) => switch (permission) {
-        AppPermission.bluetooth => [Permission.bluetoothScan, Permission.bluetoothConnect],
-        AppPermission.location => [Permission.locationWhenInUse],
-        AppPermission.notifications => [Permission.notification],
-        AppPermission.phone => [Permission.phone],
-      };
+    AppPermission.bluetooth => [Permission.bluetoothScan, Permission.bluetoothConnect],
+    AppPermission.location => [Permission.locationWhenInUse],
+    AppPermission.notifications => [Permission.notification],
+    AppPermission.phone => [Permission.phone],
+  };
 
   @override
   Future<bool> has(AppPermission permission) async {
@@ -42,7 +42,8 @@ class SystemPermissionGate implements PermissionGate {
 
 /// Grants what [granted] holds; for tests, screenshots and the demo mode.
 class FakePermissionGate implements PermissionGate {
-  FakePermissionGate([Set<AppPermission>? granted]) : granted = granted ?? AppPermission.values.toSet();
+  FakePermissionGate([Set<AppPermission>? granted])
+    : granted = granted ?? AppPermission.values.toSet();
   final Set<AppPermission> granted;
 
   /// Whether [request] grants.

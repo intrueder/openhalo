@@ -14,46 +14,50 @@ import 'support/nav_fakes.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('the app shows Home while the device answers and falls back to pairing when it is gone',
-      (tester) async {
-    tester.view.physicalSize = const Size(824, 1830);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    final h = Harness.paired();
-    addTearDown(h.dispose);
-    final nav = NavController(
-      halo: ControllerPort(h.halo),
-      routing: FakeRouting(),
-      location: FakeLocation(),
-      settings: h.settings,
-    );
-    await h.run(tester, () => h.halo.load());
-    await tester.pumpWidget(OpenHaloApp(
-      services: AppServices(
-        halo: h.halo,
+  testWidgets(
+    'the app shows Home while the device answers and falls back to pairing when it is gone',
+    (tester) async {
+      tester.view.physicalSize = const Size(824, 1830);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final h = Harness.paired();
+      addTearDown(h.dispose);
+      final nav = NavController(
+        halo: ControllerPort(h.halo),
+        routing: FakeRouting(),
+        location: FakeLocation(),
         settings: h.settings,
-        scanner: h.scanner,
-        permissions: h.permissions,
-        nav: nav,
-        extras: {NavController: nav},
-      ),
-      links: const {},
-    ));
-    await h.settle(tester);
-    expect(find.byType(PairingFlow), findsOneWidget);
+      );
+      await h.run(tester, () => h.halo.load());
+      await tester.pumpWidget(
+        OpenHaloApp(
+          services: AppServices(
+            halo: h.halo,
+            settings: h.settings,
+            scanner: h.scanner,
+            permissions: h.permissions,
+            nav: nav,
+            extras: {NavController: nav},
+          ),
+          links: const {},
+        ),
+      );
+      await h.settle(tester);
+      expect(find.byType(PairingFlow), findsOneWidget);
 
-    await h.run(tester, () => h.halo.connect());
-    await h.settle(tester);
-    expect(h.halo.phase, HaloPhase.ready);
-    expect(find.byType(HomeScreen), findsOneWidget);
+      await h.run(tester, () => h.halo.connect());
+      await h.settle(tester);
+      expect(h.halo.phase, HaloPhase.ready);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
-    // A screen above Home closes when the device goes away.
-    await tester.tap(find.bySemanticsLabel('Settings'));
-    await h.settle(tester);
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    await h.run(tester, () => h.halo.disconnect());
-    await h.settle(tester);
-    expect(find.byType(SettingsScreen), findsNothing);
-    expect(find.byType(PairingFlow), findsOneWidget);
-  });
+      // A screen above Home closes when the device goes away.
+      await tester.tap(find.bySemanticsLabel('Settings'));
+      await h.settle(tester);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      await h.run(tester, () => h.halo.disconnect());
+      await h.settle(tester);
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(find.byType(PairingFlow), findsOneWidget);
+    },
+  );
 }

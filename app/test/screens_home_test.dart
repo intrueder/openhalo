@@ -16,7 +16,7 @@ import 'support/harness.dart';
 /// A controller whose last command was refused, which the simulated device cannot do.
 class _RefusingHalo extends HaloController {
   _RefusingHalo(Harness h)
-      : super(store: h.store, connector: (id) async => MockLink(h.device), settings: h.settings);
+    : super(store: h.store, connector: (id) async => MockLink(h.device), settings: h.settings);
 
   bool _failing = false;
   int cleared = 0;
@@ -52,7 +52,9 @@ void main() {
     bool destination = true,
   }) async {
     final h = harness ?? Harness.paired();
-    if (destination) h.links['destination'] = (_) => const OhPage(child: Text('Destination screen'));
+    if (destination) {
+      h.links['destination'] = (_) => const OhPage(child: Text('Destination screen'));
+    }
     await h.run(tester, () async {
       await h.halo.load();
       await h.halo.connect();
@@ -126,7 +128,9 @@ void main() {
   });
 
   for (final light in [false, true]) {
-    testWidgets('the light sheet sets mode, brightness and auto${light ? ', light theme' : ''}', (tester) async {
+    testWidgets('the light sheet sets mode, brightness and auto${light ? ', light theme' : ''}', (
+      tester,
+    ) async {
       final harness = Harness.paired()..device.lightOn = true;
       final h = await open(tester, harness: harness, light: light);
       await tester.longPress(find.text('Light'));
@@ -134,7 +138,9 @@ void main() {
       expect(find.text('Front light'), findsOneWidget);
       expect(find.text('On, steady'), findsOneWidget);
       final halos = tester
-          .widgetList<CustomPaint>(find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is HaloPainter))
+          .widgetList<CustomPaint>(
+            find.byWidgetPredicate((w) => w is CustomPaint && w.foregroundPainter is HaloPainter),
+          )
           .map((w) => (w.foregroundPainter! as HaloPainter).frame.rect.width);
       expect(halos, contains(closeTo(240, 1)), reason: 'the sheet has its own halo');
       await h.shoot(tester, light ? 'home_light_sheet_light' : 'home_light_sheet');
@@ -144,7 +150,11 @@ void main() {
       }
 
       await press(tester, h, find.text('Blinking'));
-      expect(h.device.commands, contains(equals([1, 16, 1, 100, 0])), reason: 'the form that lifts the blink lock');
+      expect(
+        h.device.commands,
+        contains(equals([1, 16, 1, 100, 0])),
+        reason: 'the form that lifts the blink lock',
+      );
       expect(h.halo.lightMode.name, 'blinking');
       expect(find.text('On, blinking'), findsOneWidget);
 
@@ -163,7 +173,9 @@ void main() {
     });
   }
 
-  testWidgets('the alarm sheet arms, sets the sensitivity and plays only the warning', (tester) async {
+  testWidgets('the alarm sheet arms, sets the sensitivity and plays only the warning', (
+    tester,
+  ) async {
     final h = await open(tester, harness: Harness.paired(alarmArmed: true, tapCode: 'SSLSL'));
     expect(h.device.alarmArmed, isTrue);
     await tester.tap(find.text('Alarm'));
@@ -177,7 +189,10 @@ void main() {
 
     await press(tester, h, find.text('Try the alarm'));
     expect(h.device.commands.last, [1, 25, 3, 30], reason: 'the warning, never the siren');
-    expect(h.device.commands.any((c) => c.length >= 3 && c[0] == 1 && c[1] == 25 && c[2] == 4), isFalse);
+    expect(
+      h.device.commands.any((c) => c.length >= 3 && c[0] == 1 && c[1] == 25 && c[2] == 4),
+      isFalse,
+    );
 
     await press(tester, h, find.text(armedText));
     expect(h.device.alarmArmed, isFalse);
@@ -199,51 +214,55 @@ void main() {
   });
 
   for (final light in [false, true]) {
-    testWidgets('a tap code tapped on the phone is saved and arms the alarm${light ? ', light theme' : ''}',
-        (tester) async {
-      final h = await open(tester, screen: const TapCodeScreen(arm: true), light: light);
-      final pad = find.text('Tap here');
-      Future<void> hold() async {
-        final gesture = await tester.startGesture(tester.getCenter(pad));
-        await tester.pump(const Duration(milliseconds: 400));
-        await gesture.up(timeStamp: const Duration(milliseconds: 400));
-        await tester.pump();
-      }
+    testWidgets(
+      'a tap code tapped on the phone is saved and arms the alarm${light ? ', light theme' : ''}',
+      (tester) async {
+        final h = await open(tester, screen: const TapCodeScreen(arm: true), light: light);
+        final pad = find.text('Tap here');
+        Future<void> hold() async {
+          final gesture = await tester.startGesture(tester.getCenter(pad));
+          await tester.pump(const Duration(milliseconds: 400));
+          await gesture.up(timeStamp: const Duration(milliseconds: 400));
+          await tester.pump();
+        }
 
-      await tester.tap(pad);
-      await tester.tap(pad);
-      await hold();
-      await h.settle(tester, const Duration(milliseconds: 300));
-      expect(find.text('3 of 5 · 2 more', findRichText: true), findsOneWidget);
-      await h.shoot(tester, light ? 'home_tap_record_light' : 'home_tap_record');
-      if (light) {
+        await tester.tap(pad);
+        await tester.tap(pad);
+        await hold();
+        await h.settle(tester, const Duration(milliseconds: 300));
+        expect(find.text('3 of 5 · 2 more', findRichText: true), findsOneWidget);
+        await h.shoot(tester, light ? 'home_tap_record_light' : 'home_tap_record');
+        if (light) {
+          h.dispose();
+          return;
+        }
+
+        await tester.tap(pad);
+        await hold();
+        await tester.tap(pad); // a sixth tap is ignored
+        await h.settle(tester, const Duration(milliseconds: 300));
+        expect(find.text('5 of 5 · that is your code', findRichText: true), findsOneWidget);
+
+        await press(tester, h, find.text('Save code'));
+        await h.settle(tester, const Duration(milliseconds: 1500));
+        expect(h.halo.saved!.tapCode, 'SSLSL');
+        expect(h.halo.saved!.alarmArmed, isTrue);
+        expect(h.device.alarmArmed, isTrue);
+        expect(find.byType(TapSavedScreen), findsOneWidget);
+        expect(find.text('Short, short, long, short, long'), findsOneWidget);
+        expect(find.textContaining('Playing · tap'), findsOneWidget);
+        await h.shoot(tester, 'home_tap_saved');
+        // The rhythm plays to its end before the test may finish.
+        await h.settle(tester, const Duration(seconds: 5));
+        expect(find.text('Your tap code'), findsOneWidget);
         h.dispose();
-        return;
-      }
-
-      await tester.tap(pad);
-      await hold();
-      await tester.tap(pad); // a sixth tap is ignored
-      await h.settle(tester, const Duration(milliseconds: 300));
-      expect(find.text('5 of 5 · that is your code', findRichText: true), findsOneWidget);
-
-      await press(tester, h, find.text('Save code'));
-      await h.settle(tester, const Duration(milliseconds: 1500));
-      expect(h.halo.saved!.tapCode, 'SSLSL');
-      expect(h.halo.saved!.alarmArmed, isTrue);
-      expect(h.device.alarmArmed, isTrue);
-      expect(find.byType(TapSavedScreen), findsOneWidget);
-      expect(find.text('Short, short, long, short, long'), findsOneWidget);
-      expect(find.textContaining('Playing · tap'), findsOneWidget);
-      await h.shoot(tester, 'home_tap_saved');
-      // The rhythm plays to its end before the test may finish.
-      await h.settle(tester, const Duration(seconds: 5));
-      expect(find.text('Your tap code'), findsOneWidget);
-      h.dispose();
-    });
+      },
+    );
   }
 
-  testWidgets('a tap code tapped on the device is captured, and shortcuts stay quiet meanwhile', (tester) async {
+  testWidgets('a tap code tapped on the device is captured, and shortcuts stay quiet meanwhile', (
+    tester,
+  ) async {
     final h = await open(tester, screen: const TapCodeScreen());
     expect(h.halo.captureTaps, isFalse);
     await tester.tap(find.text('On the device'));
@@ -307,7 +326,12 @@ void main() {
     await h.run(tester, h.halo.startDemo);
     await h.show(tester, const HomeScreen());
     expect(h.halo.demo, isTrue);
-    for (final text in ['DEMO · NO DEVICE CONNECTED', 'Demo Halo', 'Simulated', 'BATTERY, SIMULATED']) {
+    for (final text in [
+      'DEMO · NO DEVICE CONNECTED',
+      'Demo Halo',
+      'Simulated',
+      'BATTERY, SIMULATED',
+    ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Where to?'), findsNothing);
@@ -338,18 +362,20 @@ void main() {
     tester.view.physicalSize = const Size(824, 1830);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(AppScope(
-      halo: halo,
-      settings: h.settings,
-      scanner: h.scanner,
-      permissions: h.permissions,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ohTheme(Oh.dark),
-        builder: (context, child) => HaloStage(child: child!),
-        home: const HomeScreen(),
+    await tester.pumpWidget(
+      AppScope(
+        halo: halo,
+        settings: h.settings,
+        scanner: h.scanner,
+        permissions: h.permissions,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ohTheme(Oh.dark),
+          builder: (context, child) => HaloStage(child: child!),
+          home: const HomeScreen(),
+        ),
       ),
-    ));
+    );
     await h.settle(tester);
     expect(find.text('Ready to ride'), findsOneWidget);
 
@@ -369,7 +395,9 @@ void main() {
     h.dispose();
   });
 
-  testWidgets('a text for the display loses what the display cannot draw, then is sent', (tester) async {
+  testWidgets('a text for the display loses what the display cannot draw, then is sent', (
+    tester,
+  ) async {
     final h = await open(tester, screen: const HomeTextScreen());
     await tester.enterText(find.byType(TextField), 'Back in 5 min 😀Ж');
     await h.settle(tester, const Duration(milliseconds: 300));

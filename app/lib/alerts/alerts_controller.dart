@@ -250,7 +250,11 @@ class AlertsController extends ChangeNotifier {
 
   bool get _rainWanted => device.connected && rainEnabled;
 
-  bool _flag(String key, bool fallback) => switch (store.read(key)) { '1' => true, '0' => false, _ => fallback };
+  bool _flag(String key, bool fallback) => switch (store.read(key)) {
+    '1' => true,
+    '0' => false,
+    _ => fallback,
+  };
 
   Future<void> _setFlag(String key, bool on) async {
     await store.write(key, on ? '1' : '0');
@@ -269,13 +273,16 @@ class AlertsController extends ChangeNotifier {
 
     final wantCalls = connected && callsEnabled && _phoneGranted;
     if (wantCalls && _calls == null) {
-      _calls = phone.callStates().listen(_onCallState, onError: (Object _) {
-        // The permission was taken away.
-        _calls = null;
-        _phoneGranted = false;
-        _endCall();
-        notifyListeners();
-      });
+      _calls = phone.callStates().listen(
+        _onCallState,
+        onError: (Object _) {
+          // The permission was taken away.
+          _calls = null;
+          _phoneGranted = false;
+          _endCall();
+          notifyListeners();
+        },
+      );
     } else if (!wantCalls && _calls != null) {
       _calls!.cancel();
       _calls = null;
@@ -367,7 +374,10 @@ class AlertsController extends ChangeNotifier {
     }
     if (_batteryWarnings == before) return;
     if (_batteryWarnings > before && lowBatteryEnabled && _notificationsGranted) {
-      notifier.showLowBattery(title: 'SmartHalo battery at $percent %', body: 'Plug it in when you can.');
+      notifier.showLowBattery(
+        title: 'SmartHalo battery at $percent %',
+        body: 'Plug it in when you can.',
+      );
     }
     notifyListeners();
   }
@@ -379,7 +389,8 @@ class AlertsController extends ChangeNotifier {
     final content = show
         ? (
             title: battery == null ? device.name : '${device.name} · $battery%',
-            body: nextTurnLine?.call() ?? (light ? 'Connected. Light on.' : 'Connected. Light off.'),
+            body:
+                nextTurnLine?.call() ?? (light ? 'Connected. Light on.' : 'Connected. Light off.'),
             actionLabel: light ? 'Light off' : 'Light on',
           )
         : null;
@@ -388,7 +399,11 @@ class AlertsController extends ChangeNotifier {
     if (content == null) {
       notifier.cancelOngoing();
     } else {
-      notifier.showOngoing(title: content.title, body: content.body, actionLabel: content.actionLabel);
+      notifier.showOngoing(
+        title: content.title,
+        body: content.body,
+        actionLabel: content.actionLabel,
+      );
     }
   }
 

@@ -19,7 +19,10 @@ import 'package:sh2_core/sh2_core.dart';
 GeoPoint at(double east, double north) {
   const lat0 = 46.0, lon0 = 7.0;
   const metresPerDegree = 6371000 * pi / 180;
-  return GeoPoint(lat0 + north / metresPerDegree, lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)));
+  return GeoPoint(
+    lat0 + north / metresPerDegree,
+    lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)),
+  );
 }
 
 /// A device that records what it is sent.
@@ -87,7 +90,9 @@ class FakeRouting extends RoutingService {
   @override
   Future<List<Place>> search(String query, {GeoPoint? near}) async {
     _check();
-    return query == 'nowhere' ? const [] : [Place(name: 'Bakery', detail: 'Bern', position: at(500, -300))];
+    return query == 'nowhere'
+        ? const []
+        : [Place(name: 'Bakery', detail: 'Bern', position: at(500, -300))];
   }
 
   @override
@@ -154,7 +159,9 @@ void main() {
   /// A position reached at 5 m/s from the one before.
   Future<void> fix(double east, double north, {double? speed, double? course}) async {
     final to = at(east, north);
-    now = now.add(Duration(milliseconds: (Geo.distance(location.here.position, to) / 5 * 1000).round() + 1));
+    now = now.add(
+      Duration(milliseconds: (Geo.distance(location.here.position, to) / 5 * 1000).round() + 1),
+    );
     location.here = GpsFix(to, speed: speed, course: course);
     location.fixes.add(location.here);
     await pumpEventQueue();
@@ -166,20 +173,19 @@ void main() {
     RideStore? rides,
     DailyGoal? goal,
     CardSettings? cards,
-  }) =>
-      NavController(
-        halo: halo,
-        routing: routing,
-        location: location,
-        settings: settings,
-        recents: recents,
-        rides: rides,
-        goal: goal,
-        cards: cards,
-        arrivalHold: arrivalHold,
-        retryEvery: retryEvery,
-        clock: () => now,
-      );
+  }) => NavController(
+    halo: halo,
+    routing: routing,
+    location: location,
+    settings: settings,
+    recents: recents,
+    rides: rides,
+    goal: goal,
+    cards: cards,
+    arrivalHold: arrivalHold,
+    retryEvery: retryEvery,
+    clock: () => now,
+  );
 
   Future<void> startTo(Place place) async {
     await nav.choose(place);
@@ -384,24 +390,30 @@ void main() {
       expect(halo.sent.length, mark + 2, reason: 'the device is cleared once');
     });
 
-    test('riding away from the route computes a new one, with the search shown on the device', () async {
-      await nav.setStyle(RidingStyle.road);
-      await startTo(bakery);
-      expect(routing.requests.length, 1);
-      final mark = halo.sent.length;
-      for (var i = 1; i <= 8; i++) {
-        await fix(100, 20.0 * i);
-      }
-      expect(routing.requests.length, 2);
-      expect(routing.styles.last, RidingStyle.road);
-      expect(Geo.distance(routing.requests.last, at(100, 140)), lessThan(25));
-      expect(halo.since(mark), containsAllInOrder([(1, 22), (1, 2), (1, 23), (1, 3), (1, 32), (1, 36)]));
-      expect(nav.phase, NavPhase.riding);
-      expect(nav.rerouting, isFalse);
-      // On the new route the rider is on track again.
-      await fix(110, 160);
-      expect(nav.latest!.status, GuidanceStatus.onRoute);
-    });
+    test(
+      'riding away from the route computes a new one, with the search shown on the device',
+      () async {
+        await nav.setStyle(RidingStyle.road);
+        await startTo(bakery);
+        expect(routing.requests.length, 1);
+        final mark = halo.sent.length;
+        for (var i = 1; i <= 8; i++) {
+          await fix(100, 20.0 * i);
+        }
+        expect(routing.requests.length, 2);
+        expect(routing.styles.last, RidingStyle.road);
+        expect(Geo.distance(routing.requests.last, at(100, 140)), lessThan(25));
+        expect(
+          halo.since(mark),
+          containsAllInOrder([(1, 22), (1, 2), (1, 23), (1, 3), (1, 32), (1, 36)]),
+        );
+        expect(nav.phase, NavPhase.riding);
+        expect(nav.rerouting, isFalse);
+        // On the new route the rider is on track again.
+        await fix(110, 160);
+        expect(nav.latest!.status, GuidanceStatus.onRoute);
+      },
+    );
 
     test('a failed reroute keeps guiding on the old route', () async {
       await startTo(bakery);
@@ -439,16 +451,19 @@ void main() {
       expect(nav.summary, isNull);
     });
 
-    test('without a connected SmartHalo the phone still guides, and a late one gets the intro', () async {
-      halo.setReady(false);
-      await startTo(bakery);
-      await fix(450, 0);
-      expect(nav.latest!.next!.text, 'Mill Lane');
-      expect(halo.sent, isEmpty);
-      halo.setReady(true);
-      await pumpEventQueue();
-      expect(halo.since(0), [(1, 32), (1, 36)]);
-    });
+    test(
+      'without a connected SmartHalo the phone still guides, and a late one gets the intro',
+      () async {
+        halo.setReady(false);
+        await startTo(bakery);
+        await fix(450, 0);
+        expect(nav.latest!.next!.text, 'Mill Lane');
+        expect(halo.sent, isEmpty);
+        halo.setReady(true);
+        await pumpEventQueue();
+        expect(halo.since(0), [(1, 32), (1, 36)]);
+      },
+    );
 
     test('imperial units reach the device, also when changed during the ride', () async {
       await startTo(bakery);
@@ -503,7 +518,8 @@ void main() {
 
   group('a saved route', () {
     // 1 km east along y = 500, starting at x = 0.
-    NavRoute saved() => routeFromLine([at(0, 500), at(500, 500), at(1000, 500)], destination: 'Canal loop');
+    NavRoute saved() =>
+        routeFromLine([at(0, 500), at(500, 500), at(1000, 500)], destination: 'Canal loop');
 
     test('ride to the start: a route leads there, then the saved one takes over', () async {
       var mark = halo.sent.length;
@@ -560,7 +576,11 @@ void main() {
       await fix(300, 20);
       expect(nav.latest!.status, GuidanceStatus.offRoute);
       expect(nav.latest!.offRouteDistance, closeTo(480, 2));
-      expect(routing.requests, isEmpty, reason: 'a saved route is never replaced by a computed one');
+      expect(
+        routing.requests,
+        isEmpty,
+        reason: 'a saved route is never replaced by a computed one',
+      );
     });
 
     test('ridden backwards: turn around, reverse the route or ignore', () async {
@@ -571,7 +591,11 @@ void main() {
       }
       expect(nav.wrongWay, isTrue);
       expect(halo.sent.last.sublist(0, 7), [1, 1, ...HaloColor.red.bytes, 8, 0]);
-      expect(halo.sent.where((c) => c[0] == 2 && c.length == 12).length, 1, reason: 'one wrong-way sound');
+      expect(
+        halo.sent.where((c) => c[0] == 2 && c.length == 12).length,
+        1,
+        reason: 'one wrong-way sound',
+      );
 
       var mark = halo.sent.length;
       await nav.reverseRoute();

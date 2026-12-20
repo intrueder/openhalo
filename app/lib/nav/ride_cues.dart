@@ -22,7 +22,9 @@ double distanceAhead(NavController nav) {
   final latest = nav.latest!;
   final next = latest.next, route = nav.route;
   final madeUp = latest.commands.isEmpty && latest.distanceToNext == 0 && next != null;
-  if (!madeUp || route == null || next.pointIndex >= route.points.length) return latest.distanceToNext;
+  if (!madeUp || route == null || next.pointIndex >= route.points.length) {
+    return latest.distanceToNext;
+  }
   return math.max(0, route.along(next.pointIndex) - latest.along);
 }
 
@@ -37,7 +39,10 @@ RideMode rideModeOf(NavController nav) {
     return switch (latest.status) {
       GuidanceStatus.wrongWay => RideMode.wrongWay,
       GuidanceStatus.offRoute => RideMode.offRoute,
-      _ => latest.next != null && distanceAhead(nav) <= approachWithin ? RideMode.approach : RideMode.onRoute,
+      _ =>
+        latest.next != null && distanceAhead(nav) <= approachWithin
+            ? RideMode.approach
+            : RideMode.onRoute,
     };
   }
   if (nav.compass != null) return RideMode.compass;
@@ -80,7 +85,12 @@ class RideCues extends ChangeNotifier {
 
   /// Takes in the ride's state: [mode] is null once the ride is over. [turnVibration] is the
   /// rider's choice for the turn cues; leaving the route always vibrates.
-  void follow(NavController nav, RideMode? mode, {required bool rain, required bool turnVibration}) {
+  void follow(
+    NavController nav,
+    RideMode? mode, {
+    required bool rain,
+    required bool turnVibration,
+  }) {
     if (mode != _mode) {
       _mode = mode;
       switch (mode) {
@@ -115,7 +125,11 @@ class RideCues extends ChangeNotifier {
   }
 
   /// [count] pulses, [every] apart.
-  void _pulse(int count, Future<void> Function() pulse, [Duration every = const Duration(milliseconds: 160)]) {
+  void _pulse(
+    int count,
+    Future<void> Function() pulse, [
+    Duration every = const Duration(milliseconds: 160),
+  ]) {
     _pulses?.cancel();
     unawaited(pulse());
     var left = count - 1;

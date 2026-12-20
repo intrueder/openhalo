@@ -30,22 +30,27 @@ class GeolocatorSource implements LocationSource {
   }
 
   static GpsFix _fix(Position p) => GpsFix(
-        GeoPoint(p.latitude, p.longitude),
-        accuracy: p.accuracy,
-        // The plugin reports 0 for a height or a speed accuracy it does not have.
-        altitude: p.altitudeAccuracy > 0 || p.altitude != 0 ? p.altitude : null,
-        speed: p.speedAccuracy > 0 || p.speed > 0 ? p.speed : null,
-        course: p.heading,
-        time: p.timestamp,
-      );
+    GeoPoint(p.latitude, p.longitude),
+    accuracy: p.accuracy,
+    // The plugin reports 0 for a height or a speed accuracy it does not have.
+    altitude: p.altitudeAccuracy > 0 || p.altitude != 0 ? p.altitude : null,
+    speed: p.speedAccuracy > 0 || p.speed > 0 ? p.speed : null,
+    course: p.heading,
+    time: p.timestamp,
+  );
 
   @override
   Future<GpsFix> current() async {
     await _ensureAllowed();
     try {
-      return _fix(await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
-      ));
+      return _fix(
+        await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 20),
+          ),
+        ),
+      );
     } on Object {
       throw LocationException('Could not get a GPS position. Try again outdoors.');
     }

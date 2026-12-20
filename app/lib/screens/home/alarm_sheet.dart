@@ -18,7 +18,8 @@ class AlarmSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     final halo = AppScope.of(context).halo;
-    void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void open(Widget screen) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     return ListenableBuilder(
       listenable: halo,
       builder: (context, _) {
@@ -34,8 +35,8 @@ class AlarmSheet extends StatelessWidget {
               detail: armed
                   ? 'Armed. Tap your code on the device to disarm.'
                   : hasCode
-                      ? 'Off'
-                      : 'Off. Choose a tap code to arm it.',
+                  ? 'Off'
+                  : 'Off. Choose a tap code to arm it.',
               strong: true,
               value: armed,
               color: oh.stop,
@@ -56,8 +57,9 @@ class AlarmSheet extends StatelessWidget {
               child: OhSegments<bool>(
                 options: const {true: 'Vigilant', false: 'Lenient'},
                 value: saved?.alarmVigilant ?? false,
-                onChanged:
-                    hasCode ? (vigilant) => attempt(() => halo.setAlarm(armed: armed, vigilant: vigilant)) : null,
+                onChanged: hasCode
+                    ? (vigilant) => attempt(() => halo.setAlarm(armed: armed, vigilant: vigilant))
+                    : null,
               ),
             ),
             const SizedBox(height: 8),
@@ -67,14 +69,17 @@ class AlarmSheet extends StatelessWidget {
               title: 'Tap code',
               minHeight: 56,
               onTap: () => open(hasCode ? const TapSavedScreen() : const TapCodeScreen()),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (hasCode)
-                  TapMarks(code, color: oh.text2)
-                else
-                  Text('Not set', style: oh.body.copyWith(fontSize: 15, color: oh.text2)),
-                const SizedBox(width: 14),
-                OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
-              ]),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasCode)
+                    TapMarks(code, color: oh.text2)
+                  else
+                    Text('Not set', style: oh.body.copyWith(fontSize: 15, color: oh.text2)),
+                  const SizedBox(width: 14),
+                  OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
+                ],
+              ),
             ),
             const SizedBox(height: 4),
             OhButton(

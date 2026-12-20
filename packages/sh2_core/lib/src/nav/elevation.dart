@@ -15,9 +15,9 @@ class ElevationProfile {
 
   /// From `[distance, elevation, distance, elevation, ...]`, as [toJson] writes it.
   factory ElevationProfile.fromJson(List<dynamic> json) => ElevationProfile([
-        for (var i = 0; i + 1 < json.length; i += 2)
-          ElevationSample((json[i] as num).toDouble(), (json[i + 1] as num).toDouble()),
-      ]);
+    for (var i = 0; i + 1 < json.length; i += 2)
+      ElevationSample((json[i] as num).toDouble(), (json[i + 1] as num).toDouble()),
+  ]);
 
   final List<ElevationSample> samples;
 
@@ -35,8 +35,8 @@ class ElevationProfile {
   }
 
   List<num> toJson() => [
-        for (final s in samples) ...[s.distance.round(), (s.elevation * 10).round() / 10],
-      ];
+    for (final s in samples) ...[s.distance.round(), (s.elevation * 10).round() / 10],
+  ];
 
   /// The sum of the rises in [elevations]. A rise only counts once it exceeds [threshold]
   /// metres, so that the noise of a GPS or of a terrain model does not add up to a mountain.

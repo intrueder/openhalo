@@ -7,9 +7,7 @@ import 'errors.dart';
 
 /// AES key and IV of one BLE connection.
 class LinkKeys {
-  LinkKeys(this.key, this.iv)
-      : assert(key.length == 16),
-        assert(iv.length == 16);
+  LinkKeys(this.key, this.iv) : assert(key.length == 16), assert(iv.length == 16);
   final Uint8List key;
   final Uint8List iv;
 }
@@ -110,8 +108,12 @@ abstract final class Sh2Crypto {
   }
 
   /// A new 32-character device password, every character equally likely.
-  static String generatePassword() => String.fromCharCodes(List.generate(
-      32, (_) => _passwordAlphabet.codeUnitAt(_random.nextInt(_passwordAlphabet.length))));
+  static String generatePassword() => String.fromCharCodes(
+    List.generate(
+      32,
+      (_) => _passwordAlphabet.codeUnitAt(_random.nextInt(_passwordAlphabet.length)),
+    ),
+  );
 
   static BigInt _toBigInt(Uint8List bytes) =>
       bytes.fold(BigInt.zero, (value, byte) => (value << 8) | BigInt.from(byte));

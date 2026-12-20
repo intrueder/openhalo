@@ -86,7 +86,11 @@ abstract interface class LocalNotifier {
   Future<void> init({required VoidCallback onToggleLight});
 
   /// Shows or updates the one ongoing notification. [actionLabel] is its only button.
-  Future<void> showOngoing({required String title, required String body, required String actionLabel});
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required String actionLabel,
+  });
   Future<void> cancelOngoing();
   Future<void> showLowBattery({required String title, required String body});
   Future<void> cancelLowBattery();

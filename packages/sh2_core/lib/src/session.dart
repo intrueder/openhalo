@@ -113,8 +113,10 @@ class Sh2Session {
         await _transport.write(Sh2Frame.downPayload[i], frame.chunks[i]);
       }
       await _transport.write(Sh2Frame.downControl, frame.control);
-      final reply = await pending.future
-          .timeout(replyTimeout, onTimeout: () => throw Sh2TimeoutException(step));
+      final reply = await pending.future.timeout(
+        replyTimeout,
+        onTimeout: () => throw Sh2TimeoutException(step),
+      );
       if (reply.isEmpty) throw Sh2Exception('$step: empty reply');
       return reply;
     } finally {
@@ -131,8 +133,11 @@ class Sh2Session {
 
   /// Agrees on the link keys. Afterwards every frame is encrypted.
   Future<void> establishLink() async {
-    final r = await transceive(Sh2Commands.getPeripheralPublicKey(),
-        encrypted: false, step: 'getPeripheralPublicKey');
+    final r = await transceive(
+      Sh2Commands.getPeripheralPublicKey(),
+      encrypted: false,
+      step: 'getPeripheralPublicKey',
+    );
     if (r[0] != ReturnCode.ok) throw Sh2CommandException('getPeripheralPublicKey', r[0]);
     if (r.length < 69) throw Sh2Exception('getPeripheralPublicKey: reply too short');
     final pair = Sh2Crypto.generateKeyPair();
@@ -140,8 +145,11 @@ class Sh2Session {
     // the request itself is cleartext.
     _keys = Sh2Crypto.deriveKeys(pair, r.sublist(1, 65), r.sublist(65, 69));
     _authenticated = false;
-    final r2 = await transceive(Sh2Commands.setCentralPublicKey(pair.publicXY),
-        encrypted: false, step: 'setCentralPublicKey');
+    final r2 = await transceive(
+      Sh2Commands.setCentralPublicKey(pair.publicXY),
+      encrypted: false,
+      step: 'setCentralPublicKey',
+    );
     if (r2[0] != ReturnCode.ok) throw Sh2CommandException('setCentralPublicKey', r2[0]);
   }
 
@@ -170,8 +178,11 @@ class Sh2Session {
     if (r.length < 5) throw Sh2Exception('getSeed: reply too short');
     // The seed changes on every getSeed, so the challenge uses this one.
     final challenge = Sh2Crypto.resetChallenge(r.sublist(1, 5));
-    final r2 = await transceive(Sh2Commands.resetPassword(challenge),
-        encrypted: false, step: 'resetPassword');
+    final r2 = await transceive(
+      Sh2Commands.resetPassword(challenge),
+      encrypted: false,
+      step: 'resetPassword',
+    );
     if (r2[0] != ReturnCode.ok) throw Sh2CommandException('resetPassword', r2[0]);
   }
 
@@ -188,11 +199,20 @@ class Sh2Session {
   }
 
   /// Stores the alarm configuration; see [Sh2Commands.alarmConfigure].
-  Future<void> configureAlarm({required bool armed, required TapCode tapCode, bool vigilant = false}) async {
+  Future<void> configureAlarm({
+    required bool armed,
+    required TapCode tapCode,
+    bool vigilant = false,
+  }) async {
     final r = await send(Sh2Commands.alarmGetSeed(), step: 'alarmGetSeed');
     if (r.length < 5) throw Sh2Exception('alarmGetSeed: reply too short');
     await send(
-      Sh2Commands.alarmConfigure(seed: r.sublist(1, 5), tapCode: tapCode, armed: armed, vigilant: vigilant),
+      Sh2Commands.alarmConfigure(
+        seed: r.sublist(1, 5),
+        tapCode: tapCode,
+        armed: armed,
+        vigilant: vigilant,
+      ),
       step: 'alarmConfigure',
     );
   }

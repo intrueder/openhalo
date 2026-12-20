@@ -7,8 +7,8 @@ import 'package:sh2_core/sh2_core.dart';
 /// reset, including the firmware's habit of keeping the old password in RAM until a reboot.
 class MockDevice implements Sh2Transport {
   MockDevice({String password = ''})
-      : ramPassword = password.codeUnits,
-        flashPassword = password.codeUnits;
+    : ramPassword = password.codeUnits,
+      flashPassword = password.codeUnits;
 
   List<int> ramPassword;
   List<int> flashPassword;
@@ -117,7 +117,18 @@ class MockDevice implements Sh2Transport {
           alarmArmed = args[6] != 0;
           alarmVigilant = args[7] != 0;
         case (4, 1):
-          return [ReturnCode.ok, battery, pluggedIn ? 1 : 0, 0, 0, 1, lightOn ? 1 : 0, temperature & 0xff, pluggedIn ? 1 : 0, 0];
+          return [
+            ReturnCode.ok,
+            battery,
+            pluggedIn ? 1 : 0,
+            0,
+            0,
+            1,
+            lightOn ? 1 : 0,
+            temperature & 0xff,
+            pluggedIn ? 1 : 0,
+            0,
+          ];
       }
       return [ReturnCode.ok];
     }

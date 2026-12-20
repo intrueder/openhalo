@@ -19,14 +19,21 @@ Quantity formatDistance(double metres, {required bool metric}) {
   // Metres up to 1 km; feet up to a tenth of a mile, beyond which they stop meaning much.
   if (metric ? positive < 995 : large < 0.1) {
     final small = metric ? positive : positive * _feetPerMetre;
-    return Quantity('${small < 10 ? small.round() : (small / 10).round() * 10}', metric ? 'm' : 'ft');
+    return Quantity(
+      '${small < 10 ? small.round() : (small / 10).round() * 10}',
+      metric ? 'm' : 'ft',
+    );
   }
-  return Quantity(large < 99.95 ? large.toStringAsFixed(1) : '${large.round()}', metric ? 'km' : 'mi');
+  return Quantity(
+    large < 99.95 ? large.toStringAsFixed(1) : '${large.round()}',
+    metric ? 'km' : 'mi',
+  );
 }
 
 /// Kilometres or miles per hour with one decimal, from metres per second.
 Quantity formatSpeed(double metresPerSecond, {required bool metric}) {
-  final speed = (metresPerSecond < 0 ? 0 : metresPerSecond) * 3600 / (metric ? 1000 : _metresPerMile);
+  final speed =
+      (metresPerSecond < 0 ? 0 : metresPerSecond) * 3600 / (metric ? 1000 : _metresPerMile);
   return Quantity(speed.toStringAsFixed(1), metric ? 'km/h' : 'mph');
 }
 
@@ -45,7 +52,9 @@ String formatDuration(Duration duration) {
 /// A length of time to plan with: `16 min`, `1 h 05`. Anything under a minute is `1 min`.
 String formatMinutes(Duration duration) {
   final minutes = duration.inSeconds <= 60 ? 1 : (duration.inSeconds / 60).round();
-  return minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
+  return minutes < 60
+      ? '$minutes min'
+      : '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
 }
 
 /// The time of day: `18:42`, or `6:42 pm`.
@@ -57,6 +66,15 @@ String formatClock(DateTime time, {required bool is24h}) {
 
 /// The compass point of a bearing in degrees: `North-east` for 45.
 String compassPoint(double bearing) {
-  const points = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'];
+  const points = [
+    'North',
+    'North-east',
+    'East',
+    'South-east',
+    'South',
+    'South-west',
+    'West',
+    'North-west',
+  ];
   return points[((bearing % 360 + 360) % 360 / 45).round() % 8];
 }

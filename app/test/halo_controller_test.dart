@@ -95,14 +95,23 @@ void main() {
 
   test('reconnects with the saved password after an app restart', () async {
     device = MockDevice(password: 'p' * 32);
-    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32, alarmArmed: true, tapCode: 'SLSLS');
+    store.halo = SavedHalo(
+      id: 'AA:BB',
+      name: 'Halo',
+      password: 'p' * 32,
+      alarmArmed: true,
+      tapCode: 'SLSLS',
+    );
     controller = create();
     await controller.load();
     expect(controller.phase, HaloPhase.disconnected);
     await controller.connect();
     expect(controller.phase, HaloPhase.ready);
-    expect(device.commands.any((c) => c.length == 10 && c[0] == 3 && c[1] == 3 && c[8] == 1), isTrue,
-        reason: 'the alarm configuration is sent again on connection');
+    expect(
+      device.commands.any((c) => c.length == 10 && c[0] == 3 && c[1] == 3 && c[8] == 1),
+      isTrue,
+      reason: 'the alarm configuration is sent again on connection',
+    );
     controller.dispose();
   });
 
@@ -188,7 +197,10 @@ void main() {
   });
 
   test('a connection failure keeps the phase and shows the reason', () async {
-    controller = HaloController(store: store, connector: (id) async => throw Sh2Exception('out of range'));
+    controller = HaloController(
+      store: store,
+      connector: (id) async => throw Sh2Exception('out of range'),
+    );
     await controller.load();
     await controller.connect(id: 'AA:BB');
     expect(controller.phase, HaloPhase.unpaired);
@@ -204,7 +216,10 @@ void main() {
       store: store,
       connector: (id) async {
         if (calls++ < 2) {
-          throw HaloLinkException(HaloLinkException.unreachable, detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT');
+          throw HaloLinkException(
+            HaloLinkException.unreachable,
+            detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT',
+          );
         }
         return MockLink(device);
       },
@@ -222,29 +237,42 @@ void main() {
     expect(controller.phase, HaloPhase.ready);
     expect(phases, isNot(contains(HaloPhase.disconnected)));
     expect(errors.whereType<String>(), isEmpty);
-    expect(controller.log.map((e) => e.text), contains('connect failed: android-code: 147 | GATT_CONNECTION_TIMEOUT'));
+    expect(
+      controller.log.map((e) => e.text),
+      contains('connect failed: android-code: 147 | GATT_CONNECTION_TIMEOUT'),
+    );
     controller.dispose();
   });
 
-  test('after the quiet attempts it is out of range; a retry the user asks for explains why', () async {
-    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32);
-    controller = HaloController(
-      store: store,
-      connector: (id) async =>
-          throw HaloLinkException(HaloLinkException.unreachable, detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT'),
-      autoReconnect: true,
-      retryDelays: const [Duration(milliseconds: 5), Duration(milliseconds: 5), Duration(milliseconds: 5), Duration(hours: 1)],
-    );
-    await controller.load();
-    expect(controller.phase, HaloPhase.connecting);
-    await Future<void>.delayed(const Duration(milliseconds: 150));
-    expect(controller.phase, HaloPhase.disconnected);
-    expect(controller.error, isNull);
-    await controller.connect();
-    expect(controller.phase, HaloPhase.disconnected);
-    expect(controller.error, HaloLinkException.unreachable);
-    controller.dispose();
-  });
+  test(
+    'after the quiet attempts it is out of range; a retry the user asks for explains why',
+    () async {
+      store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32);
+      controller = HaloController(
+        store: store,
+        connector: (id) async => throw HaloLinkException(
+          HaloLinkException.unreachable,
+          detail: 'android-code: 147 | GATT_CONNECTION_TIMEOUT',
+        ),
+        autoReconnect: true,
+        retryDelays: const [
+          Duration(milliseconds: 5),
+          Duration(milliseconds: 5),
+          Duration(milliseconds: 5),
+          Duration(hours: 1),
+        ],
+      );
+      await controller.load();
+      expect(controller.phase, HaloPhase.connecting);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(controller.phase, HaloPhase.disconnected);
+      expect(controller.error, isNull);
+      await controller.connect();
+      expect(controller.phase, HaloPhase.disconnected);
+      expect(controller.error, HaloLinkException.unreachable);
+      controller.dispose();
+    },
+  );
 
   test('Bluetooth errors are put in words; the code stays for the log', () {
     HaloLinkException from(ErrorPlatform platform, int code, String text) =>
@@ -252,11 +280,18 @@ void main() {
     final timeout = from(ErrorPlatform.android, 147, 'GATT_CONNECTION_TIMEOUT');
     expect(timeout.message, HaloLinkException.unreachable);
     expect(timeout.detail, contains('147'));
-    expect(from(ErrorPlatform.android, 133, 'ANDROID_SPECIFIC_ERROR').message, HaloLinkException.unreachable);
-    expect(from(ErrorPlatform.fbp, FbpErrorCode.timeout.index, 'Timed out after 20s').message,
-        HaloLinkException.unreachable);
-    expect(from(ErrorPlatform.android, 19, 'GATT_CONN_TERMINATE_PEER_USER').message,
-        "Couldn't connect to your halo (Bluetooth error 19).");
+    expect(
+      from(ErrorPlatform.android, 133, 'ANDROID_SPECIFIC_ERROR').message,
+      HaloLinkException.unreachable,
+    );
+    expect(
+      from(ErrorPlatform.fbp, FbpErrorCode.timeout.index, 'Timed out after 20s').message,
+      HaloLinkException.unreachable,
+    );
+    expect(
+      from(ErrorPlatform.android, 19, 'GATT_CONN_TERMINATE_PEER_USER').message,
+      "Couldn't connect to your halo (Bluetooth error 19).",
+    );
   });
 
   test('connects again by itself after the link drops', () async {
@@ -276,7 +311,11 @@ void main() {
     expect(controller.phase, HaloPhase.ready);
     await controller.disconnect();
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(controller.phase, HaloPhase.disconnected, reason: 'a disconnect the user asked for stays');
+    expect(
+      controller.phase,
+      HaloPhase.disconnected,
+      reason: 'a disconnect the user asked for stays',
+    );
     controller.dispose();
   });
 
@@ -292,7 +331,11 @@ void main() {
     await controller.connect(id: 'AA:BB', name: 'Halo');
     await controller.resetLockedDevice();
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(controller.phase, HaloPhase.awaitingReboot, reason: 'the old password still works until the restart');
+    expect(
+      controller.phase,
+      HaloPhase.awaitingReboot,
+      reason: 'the old password still works until the restart',
+    );
     await device.reboot();
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(controller.phase, HaloPhase.ready);
@@ -340,7 +383,13 @@ void main() {
     device = MockDevice(password: 'p' * 32)
       ..alarmTriggers = 3
       ..lightOn = false;
-    store.halo = SavedHalo(id: 'AA:BB', name: 'Halo', password: 'p' * 32, alarmArmed: true, tapCode: 'SLSLS');
+    store.halo = SavedHalo(
+      id: 'AA:BB',
+      name: 'Halo',
+      password: 'p' * 32,
+      alarmArmed: true,
+      tapCode: 'SLSLS',
+    );
     controller = create();
     await controller.load();
     await controller.connect();
@@ -356,7 +405,10 @@ void main() {
   });
 
   test('the demo mode runs on a simulated device and stores nothing', () async {
-    controller = HaloController(store: store, connector: (id) async => throw Sh2Exception('no Bluetooth'));
+    controller = HaloController(
+      store: store,
+      connector: (id) async => throw Sh2Exception('no Bluetooth'),
+    );
     await controller.load();
     await controller.startDemo();
     expect(controller.phase, HaloPhase.ready);

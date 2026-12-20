@@ -14,7 +14,8 @@ String _time(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}
 /// The text of a log entry as it may be shown or copied. The two commands that carry the
 /// device's password (authenticate, 00 03, and set password, 00 04) lose their payload.
 String logText(LogEntry entry) {
-  final carriesPassword = entry.kind == 'tx' && (entry.text.startsWith('00 03') || entry.text.startsWith('00 04'));
+  final carriesPassword =
+      entry.kind == 'tx' && (entry.text.startsWith('00 03') || entry.text.startsWith('00 04'));
   return carriesPassword ? '${entry.text.substring(0, 5)} (password hidden)' : entry.text;
 }
 
@@ -107,77 +108,99 @@ class _LiveLogScreenState extends State<LiveLogScreen> {
       color: oh.soft,
     );
     return OhPage(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const OhBar(title: 'Live log'),
-        const SizedBox(height: 8),
-        Text(
-          'Traffic with the halo, newest last. The password is never shown.',
-          style: oh.bodyMuted.copyWith(fontSize: 14, height: 1.5),
-        ),
-        const SizedBox(height: 16),
-        OhSegments<bool>(
-          options: const {false: 'Everything', true: 'Problems only'},
-          value: _problemsOnly,
-          onChanged: (value) {
-            setState(() => _problemsOnly = value);
-            _toEnd();
-          },
-        ),
-        const SizedBox(height: 14),
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(color: oh.surface, borderRadius: BorderRadius.circular(20)),
-            clipBehavior: Clip.antiAlias,
-            child: lines.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(_problemsOnly ? 'No problems so far.' : 'Nothing yet.', style: oh.small),
-                    ),
-                  )
-                : NotificationListener<ScrollNotification>(
-                    onNotification: _onScroll,
-                    child: ListView.builder(
-                      controller: _scroll,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      itemCount: lines.length,
-                      itemBuilder: (context, i) {
-                        final entry = lines[i];
-                        final (icon, label) = switch (entry.kind) {
-                          'tx' => (_arrowOut, 'sent'),
-                          'rx' => (_arrowIn, 'received'),
-                          'ev' => (_arrowIn, 'event'),
-                          _ => (_dot, 'app'),
-                        };
-                        final color = _isProblem(entry) ? oh.stop : oh.soft;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4.5),
-                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(_time(entry.time), style: mono.copyWith(color: oh.text3)),
-                            const SizedBox(width: 10),
-                            OhIcon(icon, size: 16, grid: 16, stroke: 1.5, color: color, label: label),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text(logText(entry), style: mono.copyWith(color: color))),
-                          ]),
-                        );
-                      },
-                    ),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const OhBar(title: 'Live log'),
+          const SizedBox(height: 8),
+          Text(
+            'Traffic with the halo, newest last. The password is never shown.',
+            style: oh.bodyMuted.copyWith(fontSize: 14, height: 1.5),
           ),
-        ),
-        const SizedBox(height: 16),
-        ButtonPair(
-          OhButton(
-            _frozen == null ? 'Pause' : 'Resume',
-            kind: OhButtonKind.secondary,
-            onTap: () {
-              setState(() => _frozen = _frozen == null ? List.of(_halo!.log) : null);
+          const SizedBox(height: 16),
+          OhSegments<bool>(
+            options: const {false: 'Everything', true: 'Problems only'},
+            value: _problemsOnly,
+            onChanged: (value) {
+              setState(() => _problemsOnly = value);
               _toEnd();
             },
           ),
-          OhButton(_copied ? 'Copied' : 'Copy log', icon: OhIcons.copy, onTap: lines.isEmpty ? null : _copy),
-        ),
-      ]),
+          const SizedBox(height: 14),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(color: oh.surface, borderRadius: BorderRadius.circular(20)),
+              clipBehavior: Clip.antiAlias,
+              child: lines.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          _problemsOnly ? 'No problems so far.' : 'Nothing yet.',
+                          style: oh.small,
+                        ),
+                      ),
+                    )
+                  : NotificationListener<ScrollNotification>(
+                      onNotification: _onScroll,
+                      child: ListView.builder(
+                        controller: _scroll,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        itemCount: lines.length,
+                        itemBuilder: (context, i) {
+                          final entry = lines[i];
+                          final (icon, label) = switch (entry.kind) {
+                            'tx' => (_arrowOut, 'sent'),
+                            'rx' => (_arrowIn, 'received'),
+                            'ev' => (_arrowIn, 'event'),
+                            _ => (_dot, 'app'),
+                          };
+                          final color = _isProblem(entry) ? oh.stop : oh.soft;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.5),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(_time(entry.time), style: mono.copyWith(color: oh.text3)),
+                                const SizedBox(width: 10),
+                                OhIcon(
+                                  icon,
+                                  size: 16,
+                                  grid: 16,
+                                  stroke: 1.5,
+                                  color: color,
+                                  label: label,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(logText(entry), style: mono.copyWith(color: color)),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ButtonPair(
+            OhButton(
+              _frozen == null ? 'Pause' : 'Resume',
+              kind: OhButtonKind.secondary,
+              onTap: () {
+                setState(() => _frozen = _frozen == null ? List.of(_halo!.log) : null);
+                _toEnd();
+              },
+            ),
+            OhButton(
+              _copied ? 'Copied' : 'Copy log',
+              icon: OhIcons.copy,
+              onTap: lines.isEmpty ? null : _copy,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

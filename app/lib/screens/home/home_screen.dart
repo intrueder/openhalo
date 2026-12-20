@@ -65,7 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => _sheetOpen = false);
   }
 
-  void _push(WidgetBuilder builder) => Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+  void _push(WidgetBuilder builder) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
 
   @override
   Widget build(BuildContext context) {
@@ -87,26 +88,29 @@ class _HomeScreenState extends State<HomeScreen> {
         final scene = recap
             ? const HaloScene(HaloKind.arc, hue: HaloHue.stop)
             : halo.refused != null
-                ? const HaloScene.refused()
-                : demo
-                    ? const HaloScene.demo()
-                    : on
-                        ? HaloScene.light(blinking: blinking)
-                        : low
-                            ? const HaloScene.lowBattery()
-                            : const HaloScene.idle();
+            ? const HaloScene.refused()
+            : demo
+            ? const HaloScene.demo()
+            : on
+            ? HaloScene.light(blinking: blinking)
+            : low
+            ? const HaloScene.lowBattery()
+            : const HaloScene.idle();
         // Size of the halo, its distance from the header and the numeral in it, per state.
         final (double size, double top, double numeral) = recap
             ? (280, 28, 120)
             : failed
-                ? (240, 20, 80)
-                : demo
-                    ? (300, 24, 96)
-                    : (320, 36, 104);
+            ? (240, 20, 80)
+            : demo
+            ? (300, 24, 96)
+            : (320, 36, 104);
         final battery = halo.state?.batteryPercent;
         final face = recap
-            ? HaloNumeral('$triggers',
-                size: numeral * k, caption: triggers == 1 ? 'Alarm while away' : 'Alarms while away')
+            ? HaloNumeral(
+                '$triggers',
+                size: numeral * k,
+                caption: triggers == 1 ? 'Alarm while away' : 'Alarms while away',
+              )
             : HaloNumeral(
                 battery == null ? '–' : '$battery',
                 unit: battery == null ? null : '%',
@@ -114,83 +118,107 @@ class _HomeScreenState extends State<HomeScreen> {
                 caption: demo
                     ? 'Battery, simulated'
                     : low
-                        ? 'Battery low'
-                        : 'Battery',
+                    ? 'Battery low'
+                    : 'Battery',
                 captionColor: low && !demo ? oh.stray : null,
               );
 
         return OhPage(
           scroll: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (demo) ...[const Center(child: _DemoMarker()), const SizedBox(height: 12)],
-            HomeHeader(
-              name: halo.saved?.name ?? 'SmartHalo',
-              status: demo
-                  ? 'Simulated'
-                  : low
-                      ? 'Connected · battery low'
-                      : 'Connected',
-              dot: demo
-                  ? oh.text3
-                  : low
-                      ? oh.stray
-                      : oh.go,
-              glow: !demo,
-              onSettings: () => _push((_) => const SettingsScreen()),
-            ),
-            SizedBox(height: top),
-            Center(
-              // While a sheet is open its own halo takes over, so this one fades out whole.
-              child: AnimatedOpacity(
-                opacity: _sheetOpen ? 0 : 1,
-                duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 200),
-                child: HaloSlot(size: size * k, scene: scene, child: HaloFace(size: size * k, child: face)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (demo) ...[const Center(child: _DemoMarker()), const SizedBox(height: 12)],
+              HomeHeader(
+                name: halo.saved?.name ?? 'SmartHalo',
+                status: demo
+                    ? 'Simulated'
+                    : low
+                    ? 'Connected · battery low'
+                    : 'Connected',
+                dot: demo
+                    ? oh.text3
+                    : low
+                    ? oh.stray
+                    : oh.go,
+                glow: !demo,
+                onSettings: () => _push((_) => const SettingsScreen()),
               ),
-            ),
-            if (recap)
-              ..._recap(oh, halo, triggers)
-            else ...[
-              if (failed) ...[
-                const SizedBox(height: 28),
-                _Refusal(halo: halo),
-              ] else if (demo) ...[
+              SizedBox(height: top),
+              Center(
+                // While a sheet is open its own halo takes over, so this one fades out whole.
+                child: AnimatedOpacity(
+                  opacity: _sheetOpen ? 0 : 1,
+                  duration: Duration(
+                    milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 200,
+                  ),
+                  child: HaloSlot(
+                    size: size * k,
+                    scene: scene,
+                    child: HaloFace(size: size * k, child: face),
+                  ),
+                ),
+              ),
+              if (recap)
+                ..._recap(oh, halo, triggers)
+              else ...[
+                if (failed) ...[
+                  const SizedBox(height: 28),
+                  _Refusal(halo: halo),
+                ] else if (demo) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'A simulated halo. Nothing is sent to a device.',
+                    textAlign: TextAlign.center,
+                    style: oh.lead.copyWith(fontSize: 15, height: 1.5),
+                  ),
+                ] else if (low && !on) ...[
+                  const SizedBox(height: 28),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Time to plug it in',
+                      textAlign: TextAlign.center,
+                      style: oh.headline(24),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Everything still works for now.',
+                    textAlign: TextAlign.center,
+                    style: oh.lead,
+                  ),
+                ] else ...[
+                  const SizedBox(height: 28),
+                  Text(
+                    on
+                        ? (blinking ? 'Front light on, blinking' : 'Front light on, steady')
+                        : 'Ready to ride',
+                    textAlign: TextAlign.center,
+                    style: oh.bodyMuted.copyWith(fontSize: 15),
+                  ),
+                ],
                 const SizedBox(height: 24),
-                Text(
-                  'A simulated halo. Nothing is sent to a device.',
-                  textAlign: TextAlign.center,
-                  style: oh.lead.copyWith(fontSize: 15, height: 1.5),
-                ),
-              ] else if (low && !on) ...[
-                const SizedBox(height: 28),
-                Semantics(
-                  header: true,
-                  child: Text('Time to plug it in', textAlign: TextAlign.center, style: oh.headline(24)),
-                ),
-                const SizedBox(height: 10),
-                Text('Everything still works for now.', textAlign: TextAlign.center, style: oh.lead),
-              ] else ...[
-                const SizedBox(height: 28),
-                Text(
-                  on ? (blinking ? 'Front light on, blinking' : 'Front light on, steady') : 'Ready to ride',
-                  textAlign: TextAlign.center,
-                  style: oh.bodyMuted.copyWith(fontSize: 15),
-                ),
-              ],
-              const SizedBox(height: 24),
-              const Spacer(),
-              _controls(oh, halo),
-              if (demo) ...[
-                const SizedBox(height: 28),
-                ButtonPair(
-                  OhButton('Leave demo', kind: OhButtonKind.secondary, height: 68, onTap: halo.exitDemo),
-                  OhButton('Find my halo', height: 68, onTap: halo.exitDemo),
-                ),
-              ] else if (scope.hasLink('destination')) ...[
-                const SizedBox(height: 28),
-                _WhereTo(onTap: () => _push(scope.links['destination']!)),
+                const Spacer(),
+                _controls(oh, halo),
+                if (demo) ...[
+                  const SizedBox(height: 28),
+                  ButtonPair(
+                    OhButton(
+                      'Leave demo',
+                      kind: OhButtonKind.secondary,
+                      height: 68,
+                      onTap: halo.exitDemo,
+                    ),
+                    OhButton('Find my halo', height: 68, onTap: halo.exitDemo),
+                  ),
+                ] else if (scope.hasLink('destination')) ...[
+                  const SizedBox(height: 28),
+                  _WhereTo(onTap: () => _push(scope.links['destination']!)),
+                ],
               ],
             ],
-          ]),
+          ),
         );
       },
     );
@@ -199,28 +227,28 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The alarm recap under the halo: how often the alarm went off. The device reports the count,
   /// not the times.
   List<Widget> _recap(Oh oh, HaloController halo, int triggers) => [
-        const SizedBox(height: 32),
-        Semantics(
-          header: true,
-          child: Text(
-            triggers == 1
-                ? 'The alarm went off once while you were away'
-                : 'The alarm went off $triggers times while you were away',
-            textAlign: TextAlign.center,
-            style: oh.headline(26),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '${triggers == 1 ? 'It stopped by itself.' : 'It stopped by itself each time.'}'
-          '${halo.saved?.alarmArmed ?? false ? ' Your halo is still armed.' : ''}',
-          textAlign: TextAlign.center,
-          style: oh.lead,
-        ),
-        const SizedBox(height: 24),
-        const Spacer(),
-        OhButton('Got it', height: 64, onTap: halo.dismissAlarmRecap),
-      ];
+    const SizedBox(height: 32),
+    Semantics(
+      header: true,
+      child: Text(
+        triggers == 1
+            ? 'The alarm went off once while you were away'
+            : 'The alarm went off $triggers times while you were away',
+        textAlign: TextAlign.center,
+        style: oh.headline(26),
+      ),
+    ),
+    const SizedBox(height: 12),
+    Text(
+      '${triggers == 1 ? 'It stopped by itself.' : 'It stopped by itself each time.'}'
+      '${halo.saved?.alarmArmed ?? false ? ' Your halo is still armed.' : ''}',
+      textAlign: TextAlign.center,
+      style: oh.lead,
+    ),
+    const SizedBox(height: 24),
+    const Spacer(),
+    OhButton('Got it', height: 64, onTap: halo.dismissAlarmRecap),
+  ];
 
   Widget _controls(Oh oh, HaloController halo) {
     return Center(
@@ -290,25 +318,31 @@ class _DemoMarker extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: oh.text2, width: 1.5),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: oh.text2, width: 1.5)),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              'DEMO · NO DEVICE CONNECTED',
-              style: oh.label.copyWith(
-                fontWeight: FontWeight.w600,
-                fontVariations: const [FontVariation('wght', 600)],
-                letterSpacing: 0.78,
-                color: oh.text2,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: oh.text2, width: 1.5),
               ),
             ),
-          ),
-        ]),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                'DEMO · NO DEVICE CONNECTED',
+                style: oh.label.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  letterSpacing: 0.78,
+                  color: oh.text2,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -332,20 +366,22 @@ class _WhereTo extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
-          child: Row(children: [
-            OhIcon(OhIcons.pin, color: oh.go, stroke: 2),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                'Where to?',
-                style: oh.body.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  fontVariations: const [FontVariation('wght', 500)],
+          child: Row(
+            children: [
+              OhIcon(OhIcons.pin, color: oh.go, stroke: 2),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  'Where to?',
+                  style: oh.body.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -366,21 +402,26 @@ class _RefusalState extends State<_Refusal> {
   bool _copied = false;
 
   String get _title => switch (widget.halo.refused) {
-        null => "That didn't go through",
-        'light' => "The light didn't change",
-        'light settings' => "The light settings weren't changed",
-        'alarm' => widget.halo.saved?.alarmArmed ?? false ? "The alarm wasn't changed" : "The alarm wasn't armed",
-        'alarm demo' => "The alarm didn't play",
-        'horn' => "The horn didn't sound",
-        'sound' => "The chime didn't play",
-        'message' => "The text wasn't shown",
-        _ => 'The halo turned that down',
-      };
+    null => "That didn't go through",
+    'light' => "The light didn't change",
+    'light settings' => "The light settings weren't changed",
+    'alarm' =>
+      widget.halo.saved?.alarmArmed ?? false
+          ? "The alarm wasn't changed"
+          : "The alarm wasn't armed",
+    'alarm demo' => "The alarm didn't play",
+    'horn' => "The horn didn't sound",
+    'sound' => "The chime didn't play",
+    'message' => "The text wasn't shown",
+    _ => 'The halo turned that down',
+  };
 
   Future<void> _copy() async {
     final halo = widget.halo;
     final recent = halo.log.skip(halo.log.length > 20 ? halo.log.length - 20 : 0).map(logLine);
-    await Clipboard.setData(ClipboardData(text: '${halo.refused ?? 'error'}: ${halo.error}\n${recent.join('\n')}'));
+    await Clipboard.setData(
+      ClipboardData(text: '${halo.refused ?? 'error'}: ${halo.error}\n${recent.join('\n')}'),
+    );
     if (mounted) setState(() => _copied = true);
   }
 
@@ -398,45 +439,61 @@ class _RefusalState extends State<_Refusal> {
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: oh.stop, width: 2),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: OhIcon(OhIcons.warning, size: 26, stroke: 2, color: oh.stop),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(_title, style: oh.heading),
-                const SizedBox(height: 6),
-                Text(
-                  halo.refused != null
-                      ? 'The halo turned the command down. That usually means it is still starting up. '
-                          'Give it a few seconds and try again.'
-                      : halo.error ?? '',
-                  style: oh.lead.copyWith(fontSize: 15, height: 1.45),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: OhIcon(OhIcons.warning, size: 26, stroke: 2, color: oh.stop),
                 ),
-              ]),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_title, style: oh.heading),
+                      const SizedBox(height: 6),
+                      Text(
+                        halo.refused != null
+                            ? 'The halo turned the command down. That usually means it is still starting up. '
+                                  'Give it a few seconds and try again.'
+                            : halo.error ?? '',
+                        style: oh.lead.copyWith(fontSize: 15, height: 1.45),
+                      ),
+                    ],
+                  ),
+                ),
+                // Tucked into the corner, so that the message can be put away without taking room.
+                Transform.translate(
+                  offset: const Offset(12, -12),
+                  child: OhIconButton(OhIcons.close, label: 'Dismiss', onTap: halo.clearError),
+                ),
+              ],
             ),
-            // Tucked into the corner, so that the message can be put away without taking room.
-            Transform.translate(
-              offset: const Offset(12, -12),
-              child: OhIconButton(OhIcons.close, label: 'Dismiss', onTap: halo.clearError),
+            const SizedBox(height: 14),
+            ButtonPair(
+              OhButton(
+                'Try again',
+                height: 56,
+                onTap: () {
+                  halo.clearError();
+                  retryLastAttempt();
+                },
+              ),
+              OhButton(
+                _copied ? 'Copied' : 'Copy details',
+                kind: OhButtonKind.secondary,
+                height: 56,
+                onTap: _copy,
+              ),
             ),
-          ]),
-          const SizedBox(height: 14),
-          ButtonPair(
-            OhButton(
-              'Try again',
-              height: 56,
-              onTap: () {
-                halo.clearError();
-                retryLastAttempt();
-              },
-            ),
-            OhButton(_copied ? 'Copied' : 'Copy details', kind: OhButtonKind.secondary, height: 56, onTap: _copy),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }

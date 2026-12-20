@@ -59,21 +59,31 @@ class CompassGuidance {
   int? _angle;
 
   /// Commands that announce the target on the device.
-  List<Uint8List> start() => [Sh2Commands.navIntro(title), Sh2Commands.carouselPosition(0, cardMask)];
+  List<Uint8List> start() => [
+    Sh2Commands.navIntro(title),
+    Sh2Commands.carouselPosition(0, cardMask),
+  ];
 
   /// Commands that clear the pointer from the device.
   List<Uint8List> stop() => [Sh2Commands.navPointerOff(), Sh2Commands.navOff()];
 
   /// Content for the carousel's navigation card.
   Uint8List navigationCard() => navCardWithMask(
-        Sh2Commands.navCard(distance: _distance.round(), angle: _angle ?? 0, text: title, metric: metric),
-        cardMask,
-      );
+    Sh2Commands.navCard(
+      distance: _distance.round(),
+      angle: _angle ?? 0,
+      text: title,
+      metric: metric,
+    ),
+    cardMask,
+  );
 
   CompassUpdate update(GpsFix fix) {
     final distance = _distance = Geo.distance(fix.position, target);
     final bearing = Geo.bearing(fix.position, target);
-    if (_arrived) return CompassUpdate(commands: const [], distance: distance, bearing: bearing, arrived: true);
+    if (_arrived) {
+      return CompassUpdate(commands: const [], distance: distance, bearing: bearing, arrived: true);
+    }
     _heading.add(fix);
     if (distance < arrivalRadius && fix.accuracy < 35) {
       _arrived = true;
@@ -95,7 +105,12 @@ class CompassGuidance {
         angle == null
             ? Sh2Commands.navPointerStandby(distance: distance.round(), text: title, metric: metric)
             : Sh2Commands.navPointer(
-                angle: angle, distance: distance.round(), text: title, metric: metric, color: color),
+                angle: angle,
+                distance: distance.round(),
+                text: title,
+                metric: metric,
+                color: color,
+              ),
       ],
       distance: distance,
       bearing: bearing,

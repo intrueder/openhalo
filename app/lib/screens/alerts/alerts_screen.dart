@@ -19,8 +19,10 @@ const _iconMessage = '<path d="M4 5h16v11H9l-5 4z"/>';
 /// The type sizes of the alert screens that the shared styles do not name.
 extension _AlertsType on Oh {
   /// The typeface is a variable font: the axis has to follow the weight.
-  TextStyle _semibold(TextStyle style) =>
-      style.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
+  TextStyle _semibold(TextStyle style) => style.copyWith(
+    fontWeight: FontWeight.w600,
+    fontVariations: const [FontVariation('wght', 600)],
+  );
 
   TextStyle get rowStrong => _semibold(rowTitle);
   TextStyle get rowDetail => small.copyWith(height: 1.35);
@@ -77,17 +79,23 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
     super.dispose();
   }
 
-  Future<T?> _push<T>(Widget screen) => Navigator.of(context).push(MaterialPageRoute<T>(builder: (_) => screen));
+  Future<T?> _push<T>(Widget screen) =>
+      Navigator.of(context).push(MaterialPageRoute<T>(builder: (_) => screen));
 
   Future<void> _setCalls(bool on) async {
     final alerts = _alerts!;
-    if (on && !alerts.phoneGranted && await _push<bool>(_PhonePermissionScreen(alerts: alerts)) != true) return;
+    if (on &&
+        !alerts.phoneGranted &&
+        await _push<bool>(_PhonePermissionScreen(alerts: alerts)) != true) {
+      return;
+    }
     await alerts.setCallsEnabled(on);
   }
 
   Future<void> _chooseApps() async {
     final alerts = _alerts!;
-    if (!alerts.notificationAccessGranted && await _push<bool>(_AccessPermissionScreen(alerts: alerts)) != true) {
+    if (!alerts.notificationAccessGranted &&
+        await _push<bool>(_AccessPermissionScreen(alerts: alerts)) != true) {
       return;
     }
     if (mounted) await _push<void>(_AppsScreen(alerts: alerts));
@@ -107,7 +115,9 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
   String? _messagesStatus(AlertsController alerts) {
     final apps = alerts.allowedPackages.length;
     if (!alerts.messagesEnabled || apps == 0) return null;
-    if (!alerts.notificationAccessGranted) return 'Notification access is off, so message alerts are paused.';
+    if (!alerts.notificationAccessGranted) {
+      return 'Notification access is off, so message alerts are paused.';
+    }
     return apps == 1 ? 'On for 1 app.' : 'On for $apps apps.';
   }
 
@@ -122,92 +132,117 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
         final status = _messagesStatus(alerts);
         return OhPage(
           scroll: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const OhBar(title: 'Alerts'),
-            const SizedBox(height: 12),
-            _AlertToggle(
-              icon: _iconPhone,
-              color: oh.call,
-              title: 'Incoming calls',
-              detail: 'Tap the device once to silence it.',
-              // A permission taken away in Android's settings leaves the flag behind.
-              value: alerts.callsEnabled && alerts.phoneGranted,
-              onChanged: _setCalls,
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: oh.surface,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: oh.light ? const [] : [BoxShadow(color: oh.beam.withValues(alpha: 0.07), blurRadius: 44)],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const OhBar(title: 'Alerts'),
+              const SizedBox(height: 12),
+              _AlertToggle(
+                icon: _iconPhone,
+                color: oh.call,
+                title: 'Incoming calls',
+                detail: 'Tap the device once to silence it.',
+                // A permission taken away in Android's settings leaves the flag behind.
+                value: alerts.callsEnabled && alerts.phoneGranted,
+                onChanged: _setCalls,
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  OhIcon(_iconMessage, size: 26, color: oh.text),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Semantics(header: true, child: Text('Messages and apps', style: oh.rowStrong)),
-                      const SizedBox(height: 4),
-                      Text(
-                        "A pulse for each message from the apps you pick. Only the app's name is read.",
-                        style: oh.cardText,
-                      ),
-                      if (status != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          status,
-                          style: oh.cardText.copyWith(color: alerts.notificationAccessGranted ? oh.text2 : oh.stray),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: oh.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: oh.light
+                      ? const []
+                      : [BoxShadow(color: oh.beam.withValues(alpha: 0.07), blurRadius: 44)],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        OhIcon(_iconMessage, size: 26, color: oh.text),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text('Messages and apps', style: oh.rowStrong),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                "A pulse for each message from the apps you pick. Only the app's name is read.",
+                                style: oh.cardText,
+                              ),
+                              if (status != null) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  status,
+                                  style: oh.cardText.copyWith(
+                                    color: alerts.notificationAccessGranted ? oh.text2 : oh.stray,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ],
-                    ]),
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                OhButton('Choose apps', kind: OhButtonKind.secondary, height: 56, onTap: _chooseApps),
-              ]),
-            ),
-            const SizedBox(height: 12),
-            _AlertToggle(
-              icon: OhIcons.rain,
-              color: oh.rain,
-              title: 'Rain ahead',
-              detail: 'About 15 minutes before rain reaches you. Needs the internet.',
-              value: alerts.rainEnabled,
-              onChanged: alerts.setRainEnabled,
-              minHeight: 92,
-            ),
-            const SizedBox(height: 20),
-            const OhCaps('In the notification shade'),
-            const SizedBox(height: 4),
-            _AlertToggle(
-              icon: OhIcons.bell,
-              color: oh.beam,
-              iconColor: oh.text,
-              title: 'Halo status',
-              detail: 'A notification while connected.',
-              value: alerts.ongoingEnabled && canPost,
-              onChanged: (on) => _setPosted(alerts.setOngoingEnabled, on),
-            ),
-            _AlertToggle(
-              icon: OhIcons.battery,
-              color: oh.stray,
-              title: 'Low battery',
-              detail: "When the halo's battery is down to ${AlertsController.lowBatteryPercent}%.",
-              value: alerts.lowBatteryEnabled && canPost,
-              onChanged: (on) => _setPosted(alerts.setLowBatteryEnabled, on),
-            ),
-            if (_notificationsRefused && !canPost)
-              Padding(
-                padding: const EdgeInsets.only(left: 40, top: 4),
-                child: Text(
-                  "Android keeps OpenHalo's notifications off. Allow them in Android's settings for this app.",
-                  style: oh.rowDetail.copyWith(color: oh.stray),
+                    ),
+                    const SizedBox(height: 12),
+                    OhButton(
+                      'Choose apps',
+                      kind: OhButtonKind.secondary,
+                      height: 56,
+                      onTap: _chooseApps,
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 16),
-          ]),
+              const SizedBox(height: 12),
+              _AlertToggle(
+                icon: OhIcons.rain,
+                color: oh.rain,
+                title: 'Rain ahead',
+                detail: 'About 15 minutes before rain reaches you. Needs the internet.',
+                value: alerts.rainEnabled,
+                onChanged: alerts.setRainEnabled,
+                minHeight: 92,
+              ),
+              const SizedBox(height: 20),
+              const OhCaps('In the notification shade'),
+              const SizedBox(height: 4),
+              _AlertToggle(
+                icon: OhIcons.bell,
+                color: oh.beam,
+                iconColor: oh.text,
+                title: 'Halo status',
+                detail: 'A notification while connected.',
+                value: alerts.ongoingEnabled && canPost,
+                onChanged: (on) => _setPosted(alerts.setOngoingEnabled, on),
+              ),
+              _AlertToggle(
+                icon: OhIcons.battery,
+                color: oh.stray,
+                title: 'Low battery',
+                detail:
+                    "When the halo's battery is down to ${AlertsController.lowBatteryPercent}%.",
+                value: alerts.lowBatteryEnabled && canPost,
+                onChanged: (on) => _setPosted(alerts.setLowBatteryEnabled, on),
+              ),
+              if (_notificationsRefused && !canPost)
+                Padding(
+                  padding: const EdgeInsets.only(left: 40, top: 4),
+                  child: Text(
+                    "Android keeps OpenHalo's notifications off. Allow them in Android's settings for this app.",
+                    style: oh.rowDetail.copyWith(color: oh.stray),
+                  ),
+                ),
+              const SizedBox(height: 16),
+            ],
+          ),
         );
       },
     );
@@ -250,7 +285,9 @@ class _AlertToggle extends StatelessWidget {
     const gap = SizedBox(width: 14);
     // The whole row is the control.
     final toggle = ExcludeSemantics(
-      child: IgnorePointer(child: OhSwitch(value: value, onChanged: onChanged)),
+      child: IgnorePointer(
+        child: OhSwitch(value: value, onChanged: onChanged),
+      ),
     );
     return MergeSemantics(
       child: Semantics(
@@ -266,24 +303,38 @@ class _AlertToggle extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: roomy
-                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Row(children: [symbol, const SizedBox(width: 14), Expanded(child: name), gap, toggle]),
-                      const SizedBox(height: 4),
-                      about,
-                    ])
-                  : Row(children: [
-                      symbol,
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [name, const SizedBox(height: 2), about],
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            symbol,
+                            const SizedBox(width: 14),
+                            Expanded(child: name),
+                            gap,
+                            toggle,
+                          ],
                         ),
-                      ),
-                      gap,
-                      toggle,
-                    ]),
+                        const SizedBox(height: 4),
+                        about,
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        symbol,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [name, const SizedBox(height: 2), about],
+                          ),
+                        ),
+                        gap,
+                        toggle,
+                      ],
+                    ),
             ),
           ),
         ),

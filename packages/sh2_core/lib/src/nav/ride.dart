@@ -31,7 +31,8 @@ class RideMetrics {
   final double climb;
 
   /// Over the time spent moving, so that a red light does not slow the ride down.
-  double get averageSpeed => moving.inMilliseconds < 1000 ? 0 : distance / (moving.inMilliseconds / 1000);
+  double get averageSpeed =>
+      moving.inMilliseconds < 1000 ? 0 : distance / (moving.inMilliseconds / 1000);
 }
 
 /// A finished ride.
@@ -59,7 +60,10 @@ class RideSummary {
         maxSpeed: (json['maxSpeed'] as num).toDouble(),
         climb: (json['climb'] as num).toDouble(),
       ),
-      trace: [for (var i = 0; i + 1 < trace.length; i += 2) GeoPoint(trace[i].toDouble(), trace[i + 1].toDouble())],
+      trace: [
+        for (var i = 0; i + 1 < trace.length; i += 2)
+          GeoPoint(trace[i].toDouble(), trace[i + 1].toDouble()),
+      ],
     );
   }
 
@@ -76,19 +80,19 @@ class RideSummary {
   final List<GeoPoint> trace;
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'kind': kind.name,
-        'start': start.toIso8601String(),
-        'end': end.toIso8601String(),
-        'distance': metrics.distance.round(),
-        'elapsed': metrics.elapsed.inSeconds,
-        'moving': metrics.moving.inSeconds,
-        'maxSpeed': (metrics.maxSpeed * 100).round() / 100,
-        'climb': metrics.climb.round(),
-        'trace': [
-          for (final p in trace) ...[_round6(p.latitude), _round6(p.longitude)],
-        ],
-      };
+    'title': title,
+    'kind': kind.name,
+    'start': start.toIso8601String(),
+    'end': end.toIso8601String(),
+    'distance': metrics.distance.round(),
+    'elapsed': metrics.elapsed.inSeconds,
+    'moving': metrics.moving.inSeconds,
+    'maxSpeed': (metrics.maxSpeed * 100).round() / 100,
+    'climb': metrics.climb.round(),
+    'trace': [
+      for (final p in trace) ...[_round6(p.latitude), _round6(p.longitude)],
+    ],
+  };
 
   static double _round6(double v) => (v * 1e6).round() / 1e6;
 }
@@ -181,16 +185,22 @@ class RideRecorder {
       start: start,
       end: end,
       metrics: RideMetrics(
-          distance: m.distance, elapsed: m.elapsed, moving: m.moving, maxSpeed: m.maxSpeed, climb: m.climb),
-      trace: [..._trace, if (last != null && Geo.distance(_trace.last, last.position) > 1) last.position],
+        distance: m.distance,
+        elapsed: m.elapsed,
+        moving: m.moving,
+        maxSpeed: m.maxSpeed,
+        climb: m.climb,
+      ),
+      trace: [
+        ..._trace,
+        if (last != null && Geo.distance(_trace.last, last.position) > 1) last.position,
+      ],
     );
   }
 
   /// A very long ride keeps every other point, and from then on one every twice as far.
   void _thinTrace() {
-    final kept = [
-      for (var i = 0; i < _trace.length; i += 2) _trace[i],
-    ];
+    final kept = [for (var i = 0; i < _trace.length; i += 2) _trace[i]];
     _trace
       ..clear()
       ..addAll(kept);

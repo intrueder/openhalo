@@ -30,31 +30,41 @@ class _PermissionPage extends StatelessWidget {
     final oh = Oh.of(context);
     return OhPage(
       scroll: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        OhCaps(caption),
-        const SizedBox(height: 56),
-        Center(
-          child: HaloSlot(
-            size: 240,
-            scene: const HaloScene.progress(0, hue: HaloHue.beam),
-            child: OhIcon(icon, size: 64, stroke: 1.5, color: oh.text),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OhCaps(caption),
+          const SizedBox(height: 56),
+          Center(
+            child: HaloSlot(
+              size: 240,
+              scene: const HaloScene.progress(0, hue: HaloHue.beam),
+              child: OhIcon(icon, size: 64, stroke: 1.5, color: oh.text),
+            ),
           ),
-        ),
-        const SizedBox(height: 48),
-        Semantics(header: true, child: Text(title, style: oh.display)),
-        const SizedBox(height: 14),
-        Text(reason, style: oh.lead),
-        const SizedBox(height: 14),
-        Semantics(
-          liveRegion: problem != null,
-          child: Text(problem ?? note, style: oh.note.copyWith(color: problem == null ? null : oh.stray)),
-        ),
-        const Spacer(),
-        const SizedBox(height: 16),
-        OhButton(allowLabel, height: 64, onTap: onAllow),
-        const SizedBox(height: 6),
-        OhButton('Not now', kind: OhButtonKind.quiet, onTap: () => Navigator.of(context).pop(false)),
-      ]),
+          const SizedBox(height: 48),
+          Semantics(header: true, child: Text(title, style: oh.display)),
+          const SizedBox(height: 14),
+          Text(reason, style: oh.lead),
+          const SizedBox(height: 14),
+          Semantics(
+            liveRegion: problem != null,
+            child: Text(
+              problem ?? note,
+              style: oh.note.copyWith(color: problem == null ? null : oh.stray),
+            ),
+          ),
+          const Spacer(),
+          const SizedBox(height: 16),
+          OhButton(allowLabel, height: 64, onTap: onAllow),
+          const SizedBox(height: 6),
+          OhButton(
+            'Not now',
+            kind: OhButtonKind.quiet,
+            onTap: () => Navigator.of(context).pop(false),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -85,9 +95,12 @@ class _PhonePermissionScreenState extends State<_PhonePermissionScreen> {
       caption: 'Asked when you turn on call alerts',
       icon: _iconPhone,
       title: 'Phone calls',
-      reason: 'So the ring can pulse when your phone rings. OpenHalo learns only that a call is coming in.',
+      reason:
+          'So the ring can pulse when your phone rings. OpenHalo learns only that a call is coming in.',
       note: 'Without it, call alerts stay off.',
-      problem: _refused ? "Android did not allow it. You can allow Phone for OpenHalo in Android's settings." : null,
+      problem: _refused
+          ? "Android did not allow it. You can allow Phone for OpenHalo in Android's settings."
+          : null,
       allowLabel: 'Allow phone state',
       onAllow: _allow,
     );
@@ -131,7 +144,8 @@ class _AccessPermissionScreenState extends State<_AccessPermissionScreen> {
       caption: 'Asked when you turn on message alerts',
       icon: _iconMessage,
       title: 'Notification access',
-      reason: 'So the ring can pulse when a message arrives from the apps you pick. Nothing is stored or sent.',
+      reason:
+          'So the ring can pulse when a message arrives from the apps you pick. Nothing is stored or sent.',
       note: 'Switch OpenHalo on in the Android page that opens, then come back.',
       allowLabel: 'Open Android settings',
       onAllow: widget.alerts.openNotificationAccessSettings,

@@ -7,22 +7,29 @@ import '../../ui/widgets.dart';
 
 /// Heavy shapes of the ride screen that [OhIcons] lacks: a 100 grid, 12 stroke.
 abstract final class RideIcons {
-  static const gps = '<circle cx="50" cy="50" r="12"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14"/>';
+  static const gps =
+      '<circle cx="50" cy="50" r="12"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14"/>';
   static const reroute = '<path d="M80 50a30 30 0 11-10-22M82 14v16H66"/>';
   static const arrived = '<path d="M22 52l20 20 38-42"/>';
 }
 
 /// Instrument Sans at a size and weight the tokens have no name for. The typeface is a variable
 /// font, so the axis is set along with the weight.
-TextStyle rideSans(Oh oh, double size, int weight, {double height = 1.2, Color? color, double spacing = 0}) =>
-    oh.body.copyWith(
-      fontSize: size,
-      height: height,
-      fontWeight: FontWeight.values[weight ~/ 100 - 1],
-      fontVariations: [FontVariation('wght', weight.toDouble())],
-      letterSpacing: spacing * size,
-      color: color ?? oh.text,
-    );
+TextStyle rideSans(
+  Oh oh,
+  double size,
+  int weight, {
+  double height = 1.2,
+  Color? color,
+  double spacing = 0,
+}) => oh.body.copyWith(
+  fontSize: size,
+  height: height,
+  fontWeight: FontWeight.values[weight ~/ 100 - 1],
+  fontVariations: [FontVariation('wght', weight.toDouble())],
+  letterSpacing: spacing * size,
+  color: color ?? oh.text,
+);
 
 /// How a turn of [angle] degrees (positive is right) is drawn, said, and shown on the ring.
 ({String icon, String phrase, double ring}) turnShape(int angle) {
@@ -90,7 +97,9 @@ class _RidePillState extends State<RidePill> {
         },
         child: AnimatedScale(
           scale: _down ? 0.97 : 1,
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 140),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -107,8 +116,12 @@ class _RidePillState extends State<RidePill> {
                   child: Text(
                     widget.label,
                     textAlign: TextAlign.center,
-                    style: rideSans(oh, widget.fontSize, widget.strong ? 600 : 500,
-                        color: widget.primary ? oh.voidColor : oh.text),
+                    style: rideSans(
+                      oh,
+                      widget.fontSize,
+                      widget.strong ? 600 : 500,
+                      color: widget.primary ? oh.voidColor : oh.text,
+                    ),
                   ),
                 ),
               ),
@@ -122,7 +135,13 @@ class _RidePillState extends State<RidePill> {
 
 /// A notice above the halo that does not take the turn away: rain ahead, the device out of reach.
 class RideBanner extends StatelessWidget {
-  const RideBanner({super.key, required this.icon, required this.color, required this.text, this.iconSize = 24});
+  const RideBanner({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.text,
+    this.iconSize = 24,
+  });
 
   final String icon;
   final Color color;
@@ -143,11 +162,13 @@ class RideBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: color, width: 2),
         ),
-        child: Row(children: [
-          OhIcon(icon, size: iconSize, stroke: 2, color: color),
-          const SizedBox(width: 12),
-          Expanded(child: Text.rich(text)),
-        ]),
+        child: Row(
+          children: [
+            OhIcon(icon, size: iconSize, stroke: 2, color: color),
+            const SizedBox(width: 12),
+            Expanded(child: Text.rich(text)),
+          ],
+        ),
       ),
     );
   }
@@ -156,7 +177,14 @@ class RideBanner extends StatelessWidget {
 /// A distance in the numeral face with its unit a third as large, or a word such as "Arrived".
 /// It shrinks to the width it is given and follows the system text size only up to 1.3.
 class RideNumeral extends StatelessWidget {
-  const RideNumeral(this.value, {super.key, this.unit, required this.size, this.gap = 8, this.height = 0.92});
+  const RideNumeral(
+    this.value, {
+    super.key,
+    this.unit,
+    required this.size,
+    this.gap = 8,
+    this.height = 0.92,
+  });
 
   final String value;
   final String? unit;
@@ -172,12 +200,19 @@ class RideNumeral extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Text.rich(
-        TextSpan(text: value, style: oh.num(size).copyWith(height: height), children: [
-          if (unit != null) ...[
-            WidgetSpan(child: SizedBox(width: gap)),
-            TextSpan(text: unit, style: oh.num(size / 3, color: oh.text2).copyWith(letterSpacing: 0)),
+        TextSpan(
+          text: value,
+          style: oh.num(size).copyWith(height: height),
+          children: [
+            if (unit != null) ...[
+              WidgetSpan(child: SizedBox(width: gap)),
+              TextSpan(
+                text: unit,
+                style: oh.num(size / 3, color: oh.text2).copyWith(letterSpacing: 0),
+              ),
+            ],
           ],
-        ]),
+        ),
         maxLines: 1,
         softWrap: false,
         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
@@ -200,16 +235,27 @@ class RideStat extends StatelessWidget {
     return Semantics(
       label: '$name: $value $unit',
       excludeSemantics: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text.rich(
-          TextSpan(text: value, style: oh.num(34).copyWith(height: 1, letterSpacing: 0), children: [
-            if (unit.isNotEmpty)
-              TextSpan(text: ' $unit', style: oh.num(16, color: oh.text2).copyWith(letterSpacing: 0)),
-          ]),
-        ),
-        const SizedBox(height: 2),
-        Text(name, style: oh.small),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text.rich(
+            TextSpan(
+              text: value,
+              style: oh.num(34).copyWith(height: 1, letterSpacing: 0),
+              children: [
+                if (unit.isNotEmpty)
+                  TextSpan(
+                    text: ' $unit',
+                    style: oh.num(16, color: oh.text2).copyWith(letterSpacing: 0),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(name, style: oh.small),
+        ],
+      ),
     );
   }
 }
@@ -226,10 +272,16 @@ class RideFigures extends StatelessWidget {
     final oh = Oh.of(context);
     final figure = oh.num(26, weight: 500).copyWith(height: 1.15, letterSpacing: 0);
     return Text.rich(
-      TextSpan(style: figure, children: [
-        for (final (i, part) in parts.indexed)
-          TextSpan(text: part, style: i.isOdd ? figure.copyWith(fontSize: 16, color: oh.text2) : null),
-      ]),
+      TextSpan(
+        style: figure,
+        children: [
+          for (final (i, part) in parts.indexed)
+            TextSpan(
+              text: part,
+              style: i.isOdd ? figure.copyWith(fontSize: 16, color: oh.text2) : null,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -256,9 +308,11 @@ class _TurnedState extends State<Turned> {
 
   @override
   Widget build(BuildContext context) => AnimatedRotation(
-        turns: _turns,
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        child: widget.child,
-      );
+    turns: _turns,
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 300),
+    curve: Curves.easeOutCubic,
+    child: widget.child,
+  );
 }

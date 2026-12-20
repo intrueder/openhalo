@@ -24,7 +24,8 @@ class Recents extends ChangeNotifier {
   late List<Place> _places;
 
   /// Puts [place] first; an earlier entry for the same place goes.
-  Future<void> add(Place place) => _save([place, ..._places.where((p) => !p.sameAs(place))].take(limit).toList());
+  Future<void> add(Place place) =>
+      _save([place, ..._places.where((p) => !p.sameAs(place))].take(limit).toList());
 
   Future<void> remove(Place place) => _save(_places.where((p) => !p.sameAs(place)).toList());
 

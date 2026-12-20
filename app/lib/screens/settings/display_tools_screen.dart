@@ -44,7 +44,12 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
         final tools = <(String, String, List<String>, Future<void> Function())>[
           ('Clock', OhIcons.clock, [_clock(scope.settings.is24h), 'clock'], halo.showClock),
           ('Logo', HomeIcons.logo, ['SmartHalo', 'logo'], halo.showLogo),
-          ('Battery', OhIcons.battery, [battery == null ? '–' : '$battery%', 'battery'], halo.showBattery),
+          (
+            'Battery',
+            OhIcons.battery,
+            [battery == null ? '–' : '$battery%', 'battery'],
+            halo.showBattery,
+          ),
           (
             'Progress ring',
             OhIcons.compass,
@@ -64,11 +69,18 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
               onTap: () => _show(halo, lines, send),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 68),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  OhIcon(icon, size: 26),
-                  const SizedBox(height: 8),
-                  Text(label, textAlign: TextAlign.center, style: oh.body.copyWith(fontSize: 14, height: 18 / 14)),
-                ]),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OhIcon(icon, size: 26),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: oh.body.copyWith(fontSize: 14, height: 18 / 14),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -76,48 +88,51 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
 
         return OhPage(
           scroll: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const OhBar(title: 'Display tools'),
-            const SizedBox(height: 28),
-            Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(color: oh.line),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const OhBar(title: 'Display tools'),
+              const SizedBox(height: 28),
+              Center(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(color: oh.line),
+                  ),
+                  child: OledPreview(width: 256 * screenScale(context), lines: _shown),
                 ),
-                child: OledPreview(width: 256 * screenScale(context), lines: _shown),
               ),
-            ),
-            const SizedBox(height: 10),
-            FinePrint(
-              _shown.isEmpty ? 'Nothing sent yet' : 'Last sent',
-              center: true,
-            ),
-            const SizedBox(height: 32),
-            const OhCaps('Show on the device'),
-            const SizedBox(height: 12),
-            for (var row = 0; row < tools.length; row += 3) ...[
-              if (row > 0) const SizedBox(height: 8),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                for (var i = row; i < row + 3; i++) ...[
-                  if (i > row) const SizedBox(width: 8),
-                  Expanded(child: tile(i)),
-                ],
-              ]),
-            ],
-            const SizedBox(height: 24),
-            OhRow.toggle(
-              title: 'Touch sounds',
-              detail: 'A soft click when the device feels a tap.',
-              value: halo.saved?.touchSounds ?? true,
-              onChanged: halo.setTouchSounds,
-            ),
-            if (halo.error != null) ...[
+              const SizedBox(height: 10),
+              FinePrint(_shown.isEmpty ? 'Nothing sent yet' : 'Last sent', center: true),
+              const SizedBox(height: 32),
+              const OhCaps('Show on the device'),
               const SizedBox(height: 12),
-              FinePrint(halo.error!, center: true, color: oh.stop),
+              for (var row = 0; row < tools.length; row += 3) ...[
+                if (row > 0) const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = row; i < row + 3; i++) ...[
+                      if (i > row) const SizedBox(width: 8),
+                      Expanded(child: tile(i)),
+                    ],
+                  ],
+                ),
+              ],
+              const SizedBox(height: 24),
+              OhRow.toggle(
+                title: 'Touch sounds',
+                detail: 'A soft click when the device feels a tap.',
+                value: halo.saved?.touchSounds ?? true,
+                onChanged: halo.setTouchSounds,
+              ),
+              if (halo.error != null) ...[
+                const SizedBox(height: 12),
+                FinePrint(halo.error!, center: true, color: oh.stop),
+              ],
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: 24),
-          ]),
+          ),
         );
       },
     );

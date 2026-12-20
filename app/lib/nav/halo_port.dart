@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../halo_controller.dart';

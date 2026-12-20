@@ -71,19 +71,24 @@ class FakeNotifier implements LocalNotifier {
   @override
   Future<void> init({required VoidCallback onToggleLight}) async {}
   @override
-  Future<void> showOngoing({required String title, required String body, required String actionLabel}) async =>
-      log.add('ongoing: $title | $body | $actionLabel');
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) async => log.add('ongoing: $title | $body | $actionLabel');
   @override
   Future<void> cancelOngoing() async => log.add('cancel ongoing');
   @override
-  Future<void> showLowBattery({required String title, required String body}) async => log.add('battery: $title');
+  Future<void> showLowBattery({required String title, required String body}) async =>
+      log.add('battery: $title');
   @override
   Future<void> cancelLowBattery() async => log.add('cancel battery');
 }
 
 class FakeWeather implements WeatherClient {
   @override
-  Future<RainForecast?> forecast({required double latitude, required double longitude}) async => null;
+  Future<RainForecast?> forecast({required double latitude, required double longitude}) async =>
+      null;
 }
 
 class FakePermissions implements AlertPermissions {

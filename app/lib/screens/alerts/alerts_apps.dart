@@ -33,10 +33,10 @@ class _AppsScreenState extends State<_AppsScreen> {
           final message = snapshot.hasError
               ? 'Android did not give the list of apps.'
               : !snapshot.hasData
-                  ? 'Looking for your apps…'
-                  : apps.isEmpty
-                      ? 'No apps found on this phone.'
-                      : null;
+              ? 'Looking for your apps…'
+              : apps.isEmpty
+              ? 'No apps found on this phone.'
+              : null;
           return ListenableBuilder(
             listenable: widget.alerts,
             builder: (context, _) {
@@ -54,17 +54,23 @@ class _AppsScreenState extends State<_AppsScreen> {
                       onChanged: (on) => _setAllowed(app, on),
                     );
                   }
-                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const OhBar(title: 'Choose apps'),
-                    const SizedBox(height: 8),
-                    Text(
-                      "Only the app's name is read.",
-                      style: oh.lead.copyWith(fontSize: 15, height: 1.5),
-                    ),
-                    const SizedBox(height: 16),
-                    if (message != null)
-                      Padding(padding: const EdgeInsets.only(top: 24), child: Text(message, style: oh.note)),
-                  ]);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const OhBar(title: 'Choose apps'),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Only the app's name is read.",
+                        style: oh.lead.copyWith(fontSize: 15, height: 1.5),
+                      ),
+                      const SizedBox(height: 16),
+                      if (message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 24),
+                          child: Text(message, style: oh.note),
+                        ),
+                    ],
+                  );
                 },
               );
             },
@@ -99,26 +105,32 @@ class _AppRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 64),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(children: [
-                // Android's icon for the app does not reach Flutter; its initial stands in.
-                ExcludeSemantics(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: oh.raised),
-                    child: Text(
-                      label.isEmpty ? '' : String.fromCharCode(label.runes.first).toUpperCase(),
-                      textScaler: TextScaler.noScaling,
-                      style: oh.rowStrong.copyWith(color: allowed ? oh.text : oh.text2),
+              child: Row(
+                children: [
+                  // Android's icon for the app does not reach Flutter; its initial stands in.
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: oh.raised),
+                      child: Text(
+                        label.isEmpty ? '' : String.fromCharCode(label.runes.first).toUpperCase(),
+                        textScaler: TextScaler.noScaling,
+                        style: oh.rowStrong.copyWith(color: allowed ? oh.text : oh.text2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Text(label.isEmpty ? app.package : label, style: oh.rowTitle)),
-                const SizedBox(width: 14),
-                ExcludeSemantics(child: IgnorePointer(child: OhSwitch(value: allowed, onChanged: onChanged))),
-              ]),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(label.isEmpty ? app.package : label, style: oh.rowTitle)),
+                  const SizedBox(width: 14),
+                  ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: OhSwitch(value: allowed, onChanged: onChanged),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

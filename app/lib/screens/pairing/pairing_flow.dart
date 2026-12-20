@@ -30,7 +30,11 @@ class PairingFlow extends StatefulWidget {
 }
 
 class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
-  static const _walkthrough = [AppPermission.bluetooth, AppPermission.location, AppPermission.notifications];
+  static const _walkthrough = [
+    AppPermission.bluetooth,
+    AppPermission.location,
+    AppPermission.notifications,
+  ];
 
   /// How long "nothing nearby" waits before it searches again by itself.
   static const _quietPause = Duration(seconds: 12);
@@ -111,7 +115,9 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Back from the system settings, where the permission may have been granted.
-    if (state == AppLifecycleState.resumed && _bluetoothGranted == false) unawaited(_checkBluetooth());
+    if (state == AppLifecycleState.resumed && _bluetoothGranted == false) {
+      unawaited(_checkBluetooth());
+    }
   }
 
   @override
@@ -145,7 +151,9 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
       }
       if (phase == HaloPhase.connecting) _cancelled = false;
       if (phase != HaloPhase.connecting) _erasing = false;
-      if (phase == HaloPhase.unpaired || phase == HaloPhase.ready || phase == HaloPhase.disconnected) {
+      if (phase == HaloPhase.unpaired ||
+          phase == HaloPhase.ready ||
+          phase == HaloPhase.disconnected) {
         _typing = false;
         _stuck = false;
         _notYet = false;
@@ -317,7 +325,8 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
   }) async {
     final yes = await showOhSheet<bool>(
       context,
-      builder: (context) => _ConfirmSheet(title: title, text: text, confirm: confirm, cancel: cancel),
+      builder: (context) =>
+          _ConfirmSheet(title: title, text: text, confirm: confirm, cancel: cancel),
     );
     if (yes == true) await then();
   }
@@ -325,7 +334,8 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
   void _stopRecovery() {
     _confirm(
       title: 'Stop the recovery?',
-      text: 'The old pairing is already erased on the device, and that takes effect at its next restart. '
+      text:
+          'The old pairing is already erased on the device, and that takes effect at its next restart. '
           'After that you can pair it like a new one, from the search.',
       confirm: 'Stop the recovery',
       cancel: 'Keep going',
@@ -337,7 +347,8 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
     final name = _halo.saved?.name ?? 'this halo';
     _confirm(
       title: 'Forget $name?',
-      text: 'This phone drops the pairing and the password it keeps for the device. The device keeps that '
+      text:
+          'This phone drops the pairing and the password it keeps for the device. The device keeps that '
           'password, so pairing it again means going through the recovery.',
       confirm: 'Forget this halo',
       cancel: 'Keep it',
@@ -534,8 +545,13 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
       );
     }
     final looking = !_scanRequested || (scanner.scanning && !_help);
-    if (looking) return ('searching', _Searching(alert: alert, onHelp: () => setState(() => _help = true)));
-    return ('notFound', _NotFound(alert: alert, searching: scanner.scanning, onRetry: _searchAgain));
+    if (looking) {
+      return ('searching', _Searching(alert: alert, onHelp: () => setState(() => _help = true)));
+    }
+    return (
+      'notFound',
+      _NotFound(alert: alert, searching: scanner.scanning, onRetry: _searchAgain),
+    );
   }
 
   @override
@@ -558,12 +574,12 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
   /// What the system Back does here, or null where it should leave the app. The flow is one
   /// route, so without this Back would close the app from every step.
   VoidCallback? _backStep() => switch (_halo.phase) {
-        HaloPhase.unpaired when _welcomed => _backToWelcome,
-        HaloPhase.connecting when !_erasing => _cancelConnecting,
-        HaloPhase.locked when _typing => () => setState(() => _typing = false),
-        HaloPhase.awaitingReboot when _stuck => () => setState(() => _stuck = false),
-        _ => null,
-      };
+    HaloPhase.unpaired when _welcomed => _backToWelcome,
+    HaloPhase.connecting when !_erasing => _cancelConnecting,
+    HaloPhase.locked when _typing => () => setState(() => _typing = false),
+    HaloPhase.awaitingReboot when _stuck => () => setState(() => _stuck = false),
+    _ => null,
+  };
 
   /// Back to Welcome, where demo mode is offered; the search starts again from its button.
   void _backToWelcome() {

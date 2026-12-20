@@ -8,15 +8,21 @@ import 'gpx.dart';
 
 /// A route of the library, as its list shows it.
 class SavedRoute {
-  const SavedRoute({required this.id, required this.name, required this.distance, this.climb, required this.added});
+  const SavedRoute({
+    required this.id,
+    required this.name,
+    required this.distance,
+    this.climb,
+    required this.added,
+  });
 
   factory SavedRoute.fromJson(Map<String, dynamic> json) => SavedRoute(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        distance: (json['distance'] as num).toDouble(),
-        climb: (json['climb'] as num?)?.toDouble(),
-        added: DateTime.parse(json['added'] as String),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    distance: (json['distance'] as num).toDouble(),
+    climb: (json['climb'] as num?)?.toDouble(),
+    added: DateTime.parse(json['added'] as String),
+  );
 
   final String id;
   final String name;
@@ -28,15 +34,16 @@ class SavedRoute {
   final double? climb;
   final DateTime added;
 
-  SavedRoute renamed(String name) => SavedRoute(id: id, name: name, distance: distance, climb: climb, added: added);
+  SavedRoute renamed(String name) =>
+      SavedRoute(id: id, name: name, distance: distance, climb: climb, added: added);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'distance': distance.round(),
-        'climb': climb?.round(),
-        'added': added.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'distance': distance.round(),
+    'climb': climb?.round(),
+    'added': added.toIso8601String(),
+  };
 }
 
 /// A route of the library, opened: what its page shows and what a ride follows.
@@ -83,7 +90,10 @@ class RouteLibrary extends ChangeNotifier {
   /// Adds the GPX file [text]. [fileName] names a route that the file does not name. Throws a
   /// [GpxException] when there is no route in it.
   Future<SavedRoute> importGpx(String text, {String? fileName}) async {
-    final fallback = (fileName ?? 'Route').replaceFirst(RegExp(r'\.gpx$', caseSensitive: false), '');
+    final fallback = (fileName ?? 'Route').replaceFirst(
+      RegExp(r'\.gpx$', caseSensitive: false),
+      '',
+    );
     final track = parseGpx(text, fallbackName: fallback);
     final now = _clock();
     var id = now.microsecondsSinceEpoch.toRadixString(36);
@@ -106,7 +116,10 @@ class RouteLibrary extends ChangeNotifier {
 
   /// The route [id] with its line and heights.
   Future<RouteDetail> open(String id) async {
-    final info = _routes.firstWhere((r) => r.id == id, orElse: () => throw GpxException('This route is gone.'));
+    final info = _routes.firstWhere(
+      (r) => r.id == id,
+      orElse: () => throw GpxException('This route is gone.'),
+    );
     final String text;
     try {
       text = await _file(id).readAsString();

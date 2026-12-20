@@ -15,7 +15,8 @@ class RideStore extends ChangeNotifier {
   List<RideSummary> get rides => List.unmodifiable(_rides);
   var _rides = <RideSummary>[];
 
-  File _file(RideSummary ride) => File('${directory.path}/${ride.start.millisecondsSinceEpoch}.json');
+  File _file(RideSummary ride) =>
+      File('${directory.path}/${ride.start.millisecondsSinceEpoch}.json');
 
   /// Reads all rides. A file that cannot be read is skipped.
   Future<void> load() async {
@@ -24,7 +25,9 @@ class RideStore extends ChangeNotifier {
       await for (final entry in directory.list()) {
         if (entry is! File || !entry.path.endsWith('.json')) continue;
         try {
-          rides.add(RideSummary.fromJson(jsonDecode(await entry.readAsString()) as Map<String, dynamic>));
+          rides.add(
+            RideSummary.fromJson(jsonDecode(await entry.readAsString()) as Map<String, dynamic>),
+          );
         } on Object {
           continue;
         }
@@ -35,7 +38,8 @@ class RideStore extends ChangeNotifier {
   }
 
   Future<void> save(RideSummary ride) async {
-    _rides = [ride, ..._rides.where((r) => r.start != ride.start)]..sort((a, b) => b.start.compareTo(a.start));
+    _rides = [ride, ..._rides.where((r) => r.start != ride.start)]
+      ..sort((a, b) => b.start.compareTo(a.start));
     notifyListeners();
     await directory.create(recursive: true);
     await _file(ride).writeAsString(jsonEncode(ride.toJson()));

@@ -75,7 +75,12 @@ class HaloController extends ChangeNotifier {
 
   /// Tap patterns that can carry a shortcut. Two short taps belong to the firmware.
   static const tapPatterns = ['s', 'l', 'sl', 'ls', 'll', 'sss', 'lll'];
-  static const _defaultShortcuts = {'l': HaloAction.light, 'sl': HaloAction.horn, 'ls': HaloAction.clock, 'll': HaloAction.battery};
+  static const _defaultShortcuts = {
+    'l': HaloAction.light,
+    'sl': HaloAction.horn,
+    'ls': HaloAction.clock,
+    'll': HaloAction.battery,
+  };
 
   HaloPhase get phase => _phase;
   HaloPhase _phase = HaloPhase.unpaired;
@@ -125,7 +130,8 @@ class HaloController extends ChangeNotifier {
   int _alarmTriggers = 0;
 
   bool get lightOn => _state?.lightOn ?? false;
-  LightMode get lightMode => (_saved?.lightBlinking ?? false) ? LightMode.blinking : LightMode.steady;
+  LightMode get lightMode =>
+      (_saved?.lightBlinking ?? false) ? LightMode.blinking : LightMode.steady;
   int get lightBrightness => _saved?.lightBrightness ?? 100;
   bool get lowBattery => _state != null && _state!.batteryPercent <= 20 && !_state!.pluggedIn;
 
@@ -237,10 +243,17 @@ class HaloController extends ChangeNotifier {
       _progress(2 / 3);
       final saved = _saved?.id == target ? _saved : null;
       if (saved != null && await session.authenticate(saved.password.codeUnits)) {
-        await _saveAndFinish(saved.copyWith(awaitingReboot: false), recovered: saved.awaitingReboot);
+        await _saveAndFinish(
+          saved.copyWith(awaitingReboot: false),
+          recovered: saved.awaitingReboot,
+        );
       } else if (typed != null && typed.isNotEmpty && await session.authenticate(typed.codeUnits)) {
         await _saveAndFinish(
-          SavedHalo(id: target, name: saved?.name ?? _candidate?.name ?? 'SmartHalo', password: typed),
+          SavedHalo(
+            id: target,
+            name: saved?.name ?? _candidate?.name ?? 'SmartHalo',
+            password: typed,
+          ),
           paired: true,
         );
       } else if (await session.authenticate(const [])) {
@@ -273,11 +286,13 @@ class HaloController extends ChangeNotifier {
       if (!automatic) _error = _describe(e);
       final quiet = automatic && previous == HaloPhase.connecting && _quietAttempts > 0;
       if (quiet) _quietAttempts--;
-      _setPhase(quiet
-          ? HaloPhase.connecting
-          : previous == HaloPhase.ready || previous == HaloPhase.connecting
-              ? HaloPhase.disconnected
-              : previous);
+      _setPhase(
+        quiet
+            ? HaloPhase.connecting
+            : previous == HaloPhase.ready || previous == HaloPhase.connecting
+            ? HaloPhase.disconnected
+            : previous,
+      );
     } finally {
       if (attempt == _abandoned) {
         _busy = false;
@@ -435,7 +450,13 @@ class HaloController extends ChangeNotifier {
 
   Future<void> setLight(bool on) async {
     final auto = _saved?.lightAuto ?? false;
-    if (await _run('light', (s) => s.send(Sh2Commands.frontLight(on: on, onlyWhileMoving: auto), step: 'frontLight'))) {
+    if (await _run(
+      'light',
+      (s) => s.send(
+        Sh2Commands.frontLight(on: on, onlyWhileMoving: auto),
+        step: 'frontLight',
+      ),
+    )) {
       await refresh();
     }
   }
@@ -459,43 +480,58 @@ class HaloController extends ChangeNotifier {
     final unlock = blinking && !halo.blinkUnlocked;
     final command = unlock
         ? Sh2Commands.frontLightUnlockBlinking(mode: LightMode.blinking, brightness: percent)
-        : Sh2Commands.frontLightSettings(mode: blinking ? LightMode.blinking : LightMode.steady, brightness: percent);
+        : Sh2Commands.frontLightSettings(
+            mode: blinking ? LightMode.blinking : LightMode.steady,
+            brightness: percent,
+          );
     if (await _run('light settings', (s) => s.send(command, step: 'frontLightSettings'))) {
       _saved = halo.copyWith(
-          lightBrightness: percent, lightBlinking: blinking, blinkUnlocked: halo.blinkUnlocked || unlock);
+        lightBrightness: percent,
+        lightBlinking: blinking,
+        blinkUnlocked: halo.blinkUnlocked || unlock,
+      );
       await _store.save(_saved!);
       notifyListeners();
     }
   }
 
-  Future<void> horn() => _run('horn', (s) => s.send(Sh2Commands.playSound(Sh2Commands.hornTrack, volume: 100)));
+  Future<void> horn() =>
+      _run('horn', (s) => s.send(Sh2Commands.playSound(Sh2Commands.hornTrack, volume: 100)));
 
-  Future<void> chime() => _run('sound', (s) => s.send(Sh2Commands.playSound(Sh2Commands.infoTrack)));
+  Future<void> chime() =>
+      _run('sound', (s) => s.send(Sh2Commands.playSound(Sh2Commands.infoTrack)));
 
   Future<void> showMessage(String text, NotificationIcon icon) =>
       _run('message', (s) => s.send(Sh2Commands.notification(icon: icon, text: text)));
 
-  Future<void> showClock() =>
-      _run('clock', (s) => s.send(Sh2Commands.showClock(DateTime.now(), is24h: settings.is24h), step: 'clock'));
+  Future<void> showClock() => _run(
+    'clock',
+    (s) => s.send(Sh2Commands.showClock(DateTime.now(), is24h: settings.is24h), step: 'clock'),
+  );
 
   Future<void> showLogo() => _run('logo', (s) => s.send(Sh2Commands.logo(), step: 'logo'));
 
-  Future<void> showBattery() => _run('battery', (s) => s.send(Sh2Commands.showBattery(), step: 'battery'));
+  Future<void> showBattery() =>
+      _run('battery', (s) => s.send(Sh2Commands.showBattery(), step: 'battery'));
 
   /// Shows a ring filled to [percent] for a few seconds.
   Future<void> showProgress(int percent) => _run('progress', (s) async {
-        await s.send(Sh2Commands.progress(percent), step: 'progress');
-        Timer(const Duration(seconds: 4), () {
-          if (identical(_session, s)) s.transceive(Sh2Commands.progressOff()).ignore();
-        });
-      });
+    await s.send(Sh2Commands.progress(percent), step: 'progress');
+    Timer(const Duration(seconds: 4), () {
+      if (identical(_session, s)) s.transceive(Sh2Commands.progressOff()).ignore();
+    });
+  });
 
-  Future<void> touchTutorial() => _run('tutorial', (s) => s.send(Sh2Commands.touchTutorial(), step: 'tutorial'));
+  Future<void> touchTutorial() =>
+      _run('tutorial', (s) => s.send(Sh2Commands.touchTutorial(), step: 'tutorial'));
 
   Future<void> setTouchSounds(bool on) async {
     final halo = _saved;
     if (halo == null) return;
-    if (await _run('touch sounds', (s) => s.send(Sh2Commands.touchSounds(on: on), step: 'touchSounds'))) {
+    if (await _run(
+      'touch sounds',
+      (s) => s.send(Sh2Commands.touchSounds(on: on), step: 'touchSounds'),
+    )) {
       _saved = halo.copyWith(touchSounds: on);
       await _store.save(_saved!);
       notifyListeners();
@@ -503,8 +539,10 @@ class HaloController extends ChangeNotifier {
   }
 
   /// Sets the device's clock from the phone's.
-  Future<bool> syncClock() =>
-      _run('clock', (s) => s.send(Sh2Commands.localization(DateTime.now(), 'en'), step: 'localization'));
+  Future<bool> syncClock() => _run(
+    'clock',
+    (s) => s.send(Sh2Commands.localization(DateTime.now(), 'en'), step: 'localization'),
+  );
 
   /// Turns the device off. It wakes when it is plugged in or tapped.
   Future<void> shutdown() async {
@@ -514,8 +552,10 @@ class HaloController extends ChangeNotifier {
   }
 
   /// Plays one state of the device's own alarm demonstration.
-  Future<void> alarmDemo(AlarmDemo state) =>
-      _run('alarm demo', (s) => s.send(Sh2Commands.alarmDemo(state, progress: 30), step: 'alarmDemo'));
+  Future<void> alarmDemo(AlarmDemo state) => _run(
+    'alarm demo',
+    (s) => s.send(Sh2Commands.alarmDemo(state, progress: 30), step: 'alarmDemo'),
+  );
 
   /// Arms or disarms the alarm. Armed, the device arms itself whenever this phone is not
   /// connected and it is not charging; the tap code disarms it by hand.
@@ -525,7 +565,9 @@ class HaloController extends ChangeNotifier {
     final code = tapCode ?? halo.tapCode;
     final sensitive = vigilant ?? halo.alarmVigilant;
     final ok = await _run(
-        'alarm', (s) => s.configureAlarm(armed: armed, tapCode: TapCode.parse(code), vigilant: sensitive));
+      'alarm',
+      (s) => s.configureAlarm(armed: armed, tapCode: TapCode.parse(code), vigilant: sensitive),
+    );
     if (ok) {
       _saved = halo.copyWith(alarmArmed: armed, tapCode: code, alarmVigilant: sensitive);
       await _store.save(_saved!);
@@ -545,7 +587,9 @@ class HaloController extends ChangeNotifier {
 
   HaloAction shortcut(String pattern) {
     final stored = settings.getString('tap.$pattern');
-    return HaloAction.values.where((a) => a.name == stored).firstOrNull ?? _defaultShortcuts[pattern] ?? HaloAction.none;
+    return HaloAction.values.where((a) => a.name == stored).firstOrNull ??
+        _defaultShortcuts[pattern] ??
+        HaloAction.none;
   }
 
   Future<void> setShortcut(String pattern, HaloAction action) async {
@@ -554,12 +598,12 @@ class HaloController extends ChangeNotifier {
   }
 
   Future<void> perform(HaloAction action) => switch (action) {
-        HaloAction.none => Future.value(),
-        HaloAction.horn => horn(),
-        HaloAction.clock => showClock(),
-        HaloAction.battery => showBattery(),
-        HaloAction.light => setLight(!lightOn),
-      };
+    HaloAction.none => Future.value(),
+    HaloAction.horn => horn(),
+    HaloAction.clock => showClock(),
+    HaloAction.battery => showBattery(),
+    HaloAction.light => setLight(!lightOn),
+  };
 
   /// Sends display commands in order, for navigation. Does nothing while not connected; a
   /// command the device refuses is skipped.
@@ -593,16 +637,19 @@ class HaloController extends ChangeNotifier {
     }
     _link = link;
     final session = _session = Sh2Session(link.transport, onTraffic: _onTraffic);
-    _events = session.events.listen(_onEvent, onDone: () {
-      if (identical(_session, session) && _phase == HaloPhase.ready) {
-        _error = 'The SmartHalo disconnected';
-        _drop().then((_) {
-          _setPhase(HaloPhase.disconnected);
-          _attempt = 0;
-          _scheduleRetry();
-        });
-      }
-    });
+    _events = session.events.listen(
+      _onEvent,
+      onDone: () {
+        if (identical(_session, session) && _phase == HaloPhase.ready) {
+          _error = 'The SmartHalo disconnected';
+          _drop().then((_) {
+            _setPhase(HaloPhase.disconnected);
+            _attempt = 0;
+            _scheduleRetry();
+          });
+        }
+      },
+    );
   }
 
   Future<void> _saveAndFinish(SavedHalo halo, {bool paired = false, bool recovered = false}) async {
@@ -623,23 +670,31 @@ class HaloController extends ChangeNotifier {
       _bootloader = versions.bootloader;
       await s.transceive(Sh2Commands.localization(DateTime.now(), 'en'), step: 'localization');
       // Read before the configuration is sent again: reading resets the device's counter.
-      final report = AlarmReport.parse(await s.transceive(Sh2Commands.alarmReport(), step: 'alarmReport'));
+      final report = AlarmReport.parse(
+        await s.transceive(Sh2Commands.alarmReport(), step: 'alarmReport'),
+      );
       if (report != null && halo.tapCode.isNotEmpty) _alarmTriggers += report.triggerCount;
       if (halo.tapCode.isNotEmpty) {
         await s.configureAlarm(
-            armed: halo.alarmArmed, tapCode: TapCode.parse(halo.tapCode), vigilant: halo.alarmVigilant);
+          armed: halo.alarmArmed,
+          tapCode: TapCode.parse(halo.tapCode),
+          vigilant: halo.alarmVigilant,
+        );
       }
       // The device keeps the light settings in memory only.
       if (halo.blinkUnlocked || halo.lightBrightness != 100) {
         await s.transceive(
           Sh2Commands.frontLightSettings(
-              mode: halo.lightBlinking ? LightMode.blinking : LightMode.steady,
-              brightness: halo.lightBrightness,
-              silent: true),
+            mode: halo.lightBlinking ? LightMode.blinking : LightMode.steady,
+            brightness: halo.lightBrightness,
+            silent: true,
+          ),
           step: 'frontLightSettings',
         );
       }
-      if (!halo.touchSounds) await s.transceive(Sh2Commands.touchSounds(on: false), step: 'touchSounds');
+      if (!halo.touchSounds) {
+        await s.transceive(Sh2Commands.touchSounds(on: false), step: 'touchSounds');
+      }
       try {
         _serial = await s.getSerial();
       } on Sh2Exception {
@@ -687,7 +742,11 @@ class HaloController extends ChangeNotifier {
     // The card requests arrive every second and would drown everything else.
     if (kind == Sh2Traffic.event && message.isNotEmpty && message[0] == 5) return;
     final hex = message.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
-    _note(switch (kind) { Sh2Traffic.command => 'tx', Sh2Traffic.reply => 'rx', Sh2Traffic.event => 'ev' }, hex);
+    _note(switch (kind) {
+      Sh2Traffic.command => 'tx',
+      Sh2Traffic.reply => 'rx',
+      Sh2Traffic.event => 'ev',
+    }, hex);
   }
 
   void _note(String kind, String text) {
@@ -752,10 +811,10 @@ class HaloController extends ChangeNotifier {
   }
 
   static String _describe(Object e) => switch (e) {
-        Sh2Exception() => e.message,
-        TimeoutException() => 'The SmartHalo did not answer. Is it nearby and awake?',
-        _ => e.toString(),
-      };
+    Sh2Exception() => e.message,
+    TimeoutException() => 'The SmartHalo did not answer. Is it nearby and awake?',
+    _ => e.toString(),
+  };
 
   @override
   void dispose() {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:sh2_core/sh2_core.dart';
 
@@ -132,7 +131,8 @@ class _RideScreenState extends State<RideScreen> {
               mode: _mode,
               metric: _settings.metric,
               haloReady: _halo.phase == HaloPhase.ready,
-              haloLost: _halo.phase == HaloPhase.disconnected || _halo.phase == HaloPhase.connecting,
+              haloLost:
+                  _halo.phase == HaloPhase.disconnected || _halo.phase == HaloPhase.connecting,
               rain: _nav.phase == NavPhase.riding ? _alerts?.rain : null,
               rainOnRing: _cues.rainOnRing,
               onEnd: _end,
@@ -364,13 +364,16 @@ class _RideView extends StatelessWidget {
       scroll: true,
       child: Padding(
         padding: const EdgeInsets.all(Space.screen),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ?banner,
-          if (dial)
-            ..._dial(context, oh, halo, top: banner == null ? 0 : 12)
-          else
-            ..._turns(context, oh, halo, top: banner == null ? 28 : 12),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?banner,
+            if (dial)
+              ..._dial(context, oh, halo, top: banner == null ? 0 : 12)
+            else
+              ..._turns(context, oh, halo, top: banner == null ? 28 : 12),
+          ],
+        ),
       ),
     );
   }
@@ -384,11 +387,19 @@ class _RideView extends StatelessWidget {
     final time = nav.remainingTime;
     final figures = mode == RideMode.arrived
         ? (summary == null
-            ? const <String>[]
-            : ['${_distance(summary.metrics.distance)}', ' in ', formatMinutes(summary.metrics.moving)])
+              ? const <String>[]
+              : [
+                  '${_distance(summary.metrics.distance)}',
+                  ' in ',
+                  formatMinutes(summary.metrics.moving),
+                ])
         : (left == null
-            ? const <String>[]
-            : ['${_distance(left)}', time == null ? ' left' : ' left · ', if (time != null) formatMinutes(time)]);
+              ? const <String>[]
+              : [
+                  '${_distance(left)}',
+                  time == null ? ' left' : ' left · ',
+                  if (time != null) formatMinutes(time),
+                ]);
 
     return [
       SizedBox(height: top),
@@ -427,24 +438,30 @@ class _RideView extends StatelessWidget {
           offset: Offset(0, 12 * (1 - t)),
           child: Opacity(
             opacity: t,
-            child: Column(children: [
-              Text(guide.label, textAlign: TextAlign.center, style: rideSans(oh, 18, 500, color: oh.text2)),
-              const SizedBox(height: 4),
-              Semantics(
-                header: true,
-                child: RideNumeral(guide.value, unit: guide.unit, size: guide.size),
-              ),
-              if (guide.line.isNotEmpty) ...[
-                const SizedBox(height: 10),
+            child: Column(
+              children: [
                 Text(
-                  guide.line,
+                  guide.label,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: rideSans(oh, 28, 600, height: 1.15, spacing: -0.01),
+                  style: rideSans(oh, 18, 500, color: oh.text2),
                 ),
+                const SizedBox(height: 4),
+                Semantics(
+                  header: true,
+                  child: RideNumeral(guide.value, unit: guide.unit, size: guide.size),
+                ),
+                if (guide.line.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    guide.line,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: rideSans(oh, 28, 600, height: 1.15, spacing: -0.01),
+                  ),
+                ],
               ],
-            ]),
+            ),
           ),
         ),
       ),
@@ -460,21 +477,29 @@ class _RideView extends StatelessWidget {
   /// Carry on, or follow the route the other way. A route to a place cannot be reversed: it
   /// would lead away from it, so the second button ends the ride instead.
   List<Widget> _wrongWayActions(Oh oh) => [
-        ButtonPair(
-          RidePill('Ignore', strong: false, fontSize: 17, inset: 20, onTap: nav.ignoreWrongWay),
-          nav.canReverse
-              ? RidePill('Reverse route', primary: true, fontSize: 17, inset: 20, onTap: nav.reverseRoute)
-              : RidePill('End ride', fontSize: 17, inset: 20, onTap: onEnd),
-        ),
-      ];
+    ButtonPair(
+      RidePill('Ignore', strong: false, fontSize: 17, inset: 20, onTap: nav.ignoreWrongWay),
+      nav.canReverse
+          ? RidePill(
+              'Reverse route',
+              primary: true,
+              fontSize: 17,
+              inset: 20,
+              onTap: nav.reverseRoute,
+            )
+          : RidePill('End ride', fontSize: 17, inset: 20, onTap: onEnd),
+    ),
+  ];
 
-  Widget _footer(List<String> figures, String action, double minWidth) => Row(children: [
-        Expanded(
-          child: Padding(padding: const EdgeInsets.only(left: 8), child: RideFigures(figures)),
-        ),
-        const SizedBox(width: 12),
-        RidePill(action, minWidth: minWidth, onTap: onEnd),
-      ]);
+  Widget _footer(List<String> figures, String action, double minWidth) => Row(
+    children: [
+      Expanded(
+        child: Padding(padding: const EdgeInsets.only(left: 8), child: RideFigures(figures)),
+      ),
+      const SizedBox(width: 12),
+      RidePill(action, minWidth: minWidth, onTap: onEnd),
+    ],
+  );
 
   /// A ride without a route: a figure inside the ring. In compass mode a pointer shows
   /// where the place is; on a free ride the ring rests, as the device shows its own cards.
@@ -485,7 +510,9 @@ class _RideView extends StatelessWidget {
     final angle = compass?.pointerAngle;
     final scene = compass == null
         ? const HaloScene.idle()
-        : (angle == null ? const HaloScene.searching() : HaloScene.compass((angle % 360).toDouble()));
+        : (angle == null
+              ? const HaloScene.searching()
+              : HaloScene.compass((angle % 360).toDouble()));
     final speed = formatSpeed(metrics.speed, metric: metric);
     final average = formatSpeed(metrics.averageSpeed, metric: metric);
 
@@ -499,30 +526,39 @@ class _RideView extends StatelessWidget {
           scene: _ring(scene),
           child: HaloFace(
             size: halo,
-            child: Stack(alignment: Alignment.center, children: [
-              SizedBox.square(dimension: halo),
-              if (angle != null)
-                Positioned.fill(
-                  child: Padding(
-                    padding: EdgeInsets.all(halo * 44 / 364),
-                    child: Turned(
-                      degrees: (angle % 360).toDouble(),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: CustomPaint(size: const Size(28, 20), painter: _PointerPainter(oh.beam)),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.square(dimension: halo),
+                if (angle != null)
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsets.all(halo * 44 / 364),
+                      child: Turned(
+                        degrees: (angle % 360).toDouble(),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: CustomPaint(
+                            size: const Size(28, 20),
+                            painter: _PointerPainter(oh.beam),
+                          ),
+                        ),
                       ),
                     ),
                   ),
+                SizedBox(
+                  width: halo * 0.6,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      RideNumeral(figure.value, unit: figure.unit, size: 128, gap: 6, height: 0.9),
+                      const SizedBox(height: 2),
+                      OhCaps(compass == null ? 'ridden' : 'in a straight line'),
+                    ],
+                  ),
                 ),
-              SizedBox(
-                width: halo * 0.6,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  RideNumeral(figure.value, unit: figure.unit, size: 128, gap: 6, height: 0.9),
-                  const SizedBox(height: 2),
-                  OhCaps(compass == null ? 'ridden' : 'in a straight line'),
-                ]),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -540,18 +576,19 @@ class _RideView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          angle == null
-              ? 'Ride on a little to find your heading.'
-              : 'Follow the light.',
+          angle == null ? 'Ride on a little to find your heading.' : 'Follow the light.',
           textAlign: TextAlign.center,
           style: oh.lead.copyWith(height: 1.5),
         ),
       ] else
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: RideStat(speed.value, 'Speed', unit: speed.unit)),
-          const SizedBox(width: 16),
-          Expanded(child: RideStat(average.value, 'Average speed', unit: average.unit)),
-        ]),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: RideStat(speed.value, 'Speed', unit: speed.unit)),
+            const SizedBox(width: 16),
+            Expanded(child: RideStat(average.value, 'Average speed', unit: average.unit)),
+          ],
+        ),
       const SizedBox(height: 24),
       const Spacer(),
       if (compass != null)
@@ -570,13 +607,13 @@ class _PointerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
-        Path()
-          ..moveTo(14, 2)
-          ..lineTo(26, 18)
-          ..lineTo(2, 18)
-          ..close(),
-        Paint()..color = color,
-      );
+    Path()
+      ..moveTo(14, 2)
+      ..lineTo(26, 18)
+      ..lineTo(2, 18)
+      ..close(),
+    Paint()..color = color,
+  );
 
   @override
   bool shouldRepaint(_PointerPainter oldDelegate) => oldDelegate.color != color;
@@ -590,9 +627,11 @@ class _Entrance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        builder: (context, t, _) => builder(t),
-      );
+    tween: Tween(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180),
+    curve: Curves.easeOutCubic,
+    builder: (context, t, _) => builder(t),
+  );
 }

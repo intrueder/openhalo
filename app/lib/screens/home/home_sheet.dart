@@ -39,57 +39,74 @@ class HomeSheetFrame extends StatelessWidget {
     final battery = halo.state?.batteryPercent;
     final route = ModalRoute.of(context)?.animation;
     Widget above = GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).maybePop(),
-          // Clips instead of overflowing when a small screen leaves less room than the halo needs.
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            child: Padding(
-              padding: EdgeInsets.only(top: top),
-              child: Center(
-                child: HaloSlot(
-                  size: size,
-                  scene: scene,
-                  child: HaloFace(
-                    size: size,
-                    child: HaloNumeral(battery == null ? '–' : '$battery',
-                        unit: battery == null ? null : '%', size: 80 * size / 240, caption: 'Battery'),
-                  ),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).maybePop(),
+      // Clips instead of overflowing when a small screen leaves less room than the halo needs.
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.only(top: top),
+          child: Center(
+            child: HaloSlot(
+              size: size,
+              scene: scene,
+              child: HaloFace(
+                size: size,
+                child: HaloNumeral(
+                  battery == null ? '–' : '$battery',
+                  unit: battery == null ? null : '%',
+                  size: 80 * size / 240,
+                  caption: 'Battery',
                 ),
               ),
             ),
           ),
-        );
-    if (route != null) above = _HeldInPlace(child: FadeTransition(opacity: route, child: above));
-    return Column(children: [
-      Expanded(child: above),
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: math.max(media.size.height - top - size - 16, media.size.height * 0.5),
-        ),
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: oh.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          padding: EdgeInsets.fromLTRB(24, 12, 24, 28 + media.padding.bottom),
-          child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: oh.line, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: 14),
-              ...children,
-            ]),
-          ),
         ),
       ),
-    ]);
+    );
+    if (route != null) {
+      above = _HeldInPlace(
+        child: FadeTransition(opacity: route, child: above),
+      );
+    }
+    return Column(
+      children: [
+        Expanded(child: above),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: math.max(media.size.height - top - size - 16, media.size.height * 0.5),
+          ),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: oh.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            padding: EdgeInsets.fromLTRB(24, 12, 24, 28 + media.padding.bottom),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: oh.line,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ...children,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

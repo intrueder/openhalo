@@ -22,7 +22,9 @@ class RouteThumbnail extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(16)),
-        child: line == null ? null : RepaintBoundary(child: CustomPaint(painter: _LinePainter(line!, oh.go))),
+        child: line == null
+            ? null
+            : RepaintBoundary(child: CustomPaint(painter: _LinePainter(line!, oh.go))),
       ),
     );
   }
@@ -42,7 +44,8 @@ class _LinePainter extends CustomPainter {
     final picked = [for (var i = 0; i < line.length; i += step) line[i], line.last];
     // A degree of longitude is shorter than one of latitude, the more so away from the equator.
     final squeeze = math.cos(picked.first.latitude * math.pi / 180);
-    final xs = [for (final p in picked) p.longitude * squeeze], ys = [for (final p in picked) -p.latitude];
+    final xs = [for (final p in picked) p.longitude * squeeze],
+        ys = [for (final p in picked) -p.latitude];
     final left = xs.reduce(math.min), top = ys.reduce(math.min);
     final width = xs.reduce(math.max) - left, height = ys.reduce(math.max) - top;
     final room = size.shortestSide - 20;
@@ -80,27 +83,41 @@ class ElevationChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     final first = profile.samples.first, last = profile.samples.last, top = profile.highest;
-    final figures = oh.num(15, weight: 500, color: oh.text2).copyWith(height: 1.3, letterSpacing: 0);
-    final peak = '${formatHeight(top.elevation, metric: metric)} at ${formatDistance(top.distance, metric: metric)}';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Semantics(
-        image: true,
-        label: 'Elevation profile: from ${formatHeight(first.elevation, metric: metric)}, highest $peak, '
-            'ending at ${formatHeight(last.elevation, metric: metric)}',
-        child: SizedBox(
-          height: 150,
-          child: RepaintBoundary(
-            child: CustomPaint(painter: _ProfilePainter(profile.thinned(160), oh.go, oh.line)),
+    final figures = oh.num(
+      15,
+      weight: 500,
+      color: oh.text2,
+    ).copyWith(height: 1.3, letterSpacing: 0);
+    final peak =
+        '${formatHeight(top.elevation, metric: metric)} at ${formatDistance(top.distance, metric: metric)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          image: true,
+          label:
+              'Elevation profile: from ${formatHeight(first.elevation, metric: metric)}, highest $peak, '
+              'ending at ${formatHeight(last.elevation, metric: metric)}',
+          child: SizedBox(
+            height: 150,
+            child: RepaintBoundary(
+              child: CustomPaint(painter: _ProfilePainter(profile.thinned(160), oh.go, oh.line)),
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: 6),
-      Row(children: [
-        Text(formatHeight(first.elevation, metric: metric).toString(), style: figures),
-        Expanded(child: Text(peak, textAlign: TextAlign.center, style: figures)),
-        Text(formatDistance(last.distance, metric: metric).toString(), style: figures),
-      ]),
-    ]);
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Text(formatHeight(first.elevation, metric: metric).toString(), style: figures),
+            Expanded(
+              child: Text(peak, textAlign: TextAlign.center, style: figures),
+            ),
+            Text(formatDistance(last.distance, metric: metric).toString(), style: figures),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -140,7 +157,11 @@ class _ProfilePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawLine(Offset(0, size.height - 0.5), Offset(size.width, size.height - 0.5), Paint()..color = base);
+    canvas.drawLine(
+      Offset(0, size.height - 0.5),
+      Offset(size.width, size.height - 0.5),
+      Paint()..color = base,
+    );
   }
 
   @override

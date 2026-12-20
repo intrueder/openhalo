@@ -195,7 +195,8 @@ class NavController extends ChangeNotifier {
 
   /// The cards of the device's carousel right now: the rider's, plus navigation while guiding.
   int get cardMask =>
-      (cards?.mask ?? CardSettings.defaultMask) | (_guidance != null || _compass != null ? HaloCard.navigation.bit : 0);
+      (cards?.mask ?? CardSettings.defaultMask) |
+      (_guidance != null || _compass != null ? HaloCard.navigation.bit : 0);
 
   Guidance? _guidance;
   CompassGuidance? _compass;
@@ -310,7 +311,8 @@ class NavController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get _choosing => const {NavPhase.idle, NavPhase.offline, NavPhase.pinned, NavPhase.preview}.contains(_phase);
+  bool get _choosing =>
+      const {NavPhase.idle, NavPhase.offline, NavPhase.pinned, NavPhase.preview}.contains(_phase);
 
   /// The current position. Without [wait], only when it is known already or comes at once.
   Future<GpsFix?> _here({bool wait = true}) async {
@@ -447,10 +449,15 @@ class NavController extends ChangeNotifier {
     );
   }
 
-  Guidance _guide(NavRoute route) => Guidance(route, metric: settings.metric, cardMask: _guidingMask);
+  Guidance _guide(NavRoute route) =>
+      Guidance(route, metric: settings.metric, cardMask: _guidingMask);
 
-  CompassGuidance _compassTo(GeoPoint target, String title) =>
-      CompassGuidance(target: target, title: title, metric: settings.metric, cardMask: _guidingMask);
+  CompassGuidance _compassTo(GeoPoint target, String title) => CompassGuidance(
+    target: target,
+    title: title,
+    metric: settings.metric,
+    cardMask: _guidingMask,
+  );
 
   int get _guidingMask => (cards?.mask ?? CardSettings.defaultMask) | HaloCard.navigation.bit;
 
@@ -484,10 +491,13 @@ class NavController extends ChangeNotifier {
     notifyListeners();
     await _send(_startCommands);
     if (ride != _ride) return;
-    _positions = location.positions().listen(_onFix, onError: (Object e) {
-      _error = e.toString();
-      stop();
-    });
+    _positions = location.positions().listen(
+      _onFix,
+      onError: (Object e) {
+        _error = e.toString();
+        stop();
+      },
+    );
   }
 
   List<Uint8List> get _startCommands => _guidance?.start() ?? _compass?.start() ?? const [];
@@ -518,7 +528,9 @@ class NavController extends ChangeNotifier {
     try {
       final commands = <Uint8List>[];
       final then = _then;
-      if (then != null && fix.accuracy <= _joinDistance && then.nearest(fix.position).distance <= _joinDistance) {
+      if (then != null &&
+          fix.accuracy <= _joinDistance &&
+          then.nearest(fix.position).distance <= _joinDistance) {
         commands.addAll(_stopCommands);
         _guidance = _guide(then);
         _compass = null;
@@ -567,7 +579,9 @@ class NavController extends ChangeNotifier {
   Future<void> _reroute(GpsFix fix) async {
     final place = _rerouteTo;
     final now = _clock();
-    if (place == null || _rerouting || now.difference(_lastReroute) < const Duration(seconds: 30)) return;
+    if (place == null || _rerouting || now.difference(_lastReroute) < const Duration(seconds: 30)) {
+      return;
+    }
     _lastReroute = now;
     _rerouting = true;
     notifyListeners();
@@ -619,8 +633,9 @@ class NavController extends ChangeNotifier {
   }
 
   /// The content of the carousel's navigation card; null when nothing guides.
-  Uint8List? navigationCard() =>
-      _phase == NavPhase.riding ? (_guidance?.navigationCard() ?? _compass?.navigationCard()) : null;
+  Uint8List? navigationCard() => _phase == NavPhase.riding
+      ? (_guidance?.navigationCard() ?? _compass?.navigationCard())
+      : null;
 
   // Ending a ride.
 

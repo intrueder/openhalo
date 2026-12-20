@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/nav/format.dart';
 
 void main() {
-  String distance(double metres, {bool metric = true}) => formatDistance(metres, metric: metric).toString();
+  String distance(double metres, {bool metric = true}) =>
+      formatDistance(metres, metric: metric).toString();
 
   test('distances: metres to the ten, then kilometres with a decimal', () {
     expect(distance(0), '0 m');

@@ -44,50 +44,54 @@ class FlutterLocalNotifier implements LocalNotifier {
   }
 
   @override
-  Future<void> showOngoing({required String title, required String body, required String actionLabel}) =>
-      _plugin.show(
-        _ongoingId,
-        title,
-        body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'connection',
-            'Connected SmartHalo',
-            channelDescription: 'Shown while a SmartHalo is connected: battery, light and the next turn.',
-            importance: Importance.low,
-            priority: Priority.low,
-            ongoing: true,
-            autoCancel: false,
-            onlyAlertOnce: true,
-            playSound: false,
-            enableVibration: false,
-            showWhen: false,
-            actions: [
-              // Without the app's window: a rider presses this on the lock screen.
-              AndroidNotificationAction(_lightAction, actionLabel, cancelNotification: false),
-            ],
-          ),
-        ),
-      );
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) => _plugin.show(
+    _ongoingId,
+    title,
+    body,
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        'connection',
+        'Connected SmartHalo',
+        channelDescription:
+            'Shown while a SmartHalo is connected: battery, light and the next turn.',
+        importance: Importance.low,
+        priority: Priority.low,
+        ongoing: true,
+        autoCancel: false,
+        onlyAlertOnce: true,
+        playSound: false,
+        enableVibration: false,
+        showWhen: false,
+        actions: [
+          // Without the app's window: a rider presses this on the lock screen.
+          AndroidNotificationAction(_lightAction, actionLabel, cancelNotification: false),
+        ],
+      ),
+    ),
+  );
 
   @override
   Future<void> cancelOngoing() => _plugin.cancel(_ongoingId);
 
   @override
   Future<void> showLowBattery({required String title, required String body}) => _plugin.show(
-        _lowBatteryId,
-        title,
-        body,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'battery',
-            'Low battery',
-            channelDescription: 'When the SmartHalo needs charging.',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
-        ),
-      );
+    _lowBatteryId,
+    title,
+    body,
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'battery',
+        'Low battery',
+        channelDescription: 'When the SmartHalo needs charging.',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+      ),
+    ),
+  );
 
   @override
   Future<void> cancelLowBattery() => _plugin.cancel(_lowBatteryId);

@@ -16,7 +16,11 @@ sealed class DeviceEvent {
       case 3 when m.length >= 4:
         return LightEvent(settingOn: m[1] != 0, on: m[2] != 0, fromTouch: m[3] != 0);
       case 4 when m.length >= 4:
-        return BatteryEvent(percent: m[1], temperatureCelsius: m[2].toSigned(8), pluggedIn: m[3] != 0);
+        return BatteryEvent(
+          percent: m[1],
+          temperatureCelsius: m[2].toSigned(8),
+          pluggedIn: m[3] != 0,
+        );
       case 5 when m.length >= 2:
         return CardRequestEvent(m[1]);
     }
@@ -51,7 +55,11 @@ class LightEvent extends DeviceEvent {
 
 /// Sent about once a minute.
 class BatteryEvent extends DeviceEvent {
-  const BatteryEvent({required this.percent, required this.temperatureCelsius, required this.pluggedIn});
+  const BatteryEvent({
+    required this.percent,
+    required this.temperatureCelsius,
+    required this.pluggedIn,
+  });
   final int percent;
   final int temperatureCelsius;
   final bool pluggedIn;

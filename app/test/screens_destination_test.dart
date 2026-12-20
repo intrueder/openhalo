@@ -26,7 +26,13 @@ import 'support/nav_fakes.dart';
 class Rig {
   Rig({bool recent = false, bool ride = true}) {
     recents = Recents(h.settings.store);
-    nav = NavController(halo: halo, routing: routing, location: location, settings: h.settings, recents: recents);
+    nav = NavController(
+      halo: halo,
+      routing: routing,
+      location: location,
+      settings: h.settings,
+      recents: recents,
+    );
     h.extras[NavController] = nav;
     h.extras[Recents] = recents;
     h.extras[MapTiles] = MapTiles(layer: (_) => const SampleStreets());
@@ -100,7 +106,9 @@ void main() {
   });
 
   for (final light in [false, true]) {
-    testWidgets('recent places are listed with their distance${light ? ', light theme' : ''}', (tester) async {
+    testWidgets('recent places are listed with their distance${light ? ', light theme' : ''}', (
+      tester,
+    ) async {
       final rig = Rig(recent: true);
       await rig.h.show(tester, DestinationScreen(clock: clock), light: light);
       expect(find.text('RECENT'), findsOneWidget);
@@ -124,39 +132,42 @@ void main() {
   }
 
   for (final light in [false, true]) {
-    testWidgets('a search lists places; one of them opens its route${light ? ', light theme' : ''}', (tester) async {
-      final rig = Rig();
-      await rig.h.show(tester, DestinationScreen(clock: clock), light: light);
-      await search(tester, rig, 'marché');
-      expect(find.text('4 PLACES'), findsOneWidget);
-      expect(find.text('Marché Atwater'), findsOneWidget);
-      expect(find.textContaining('5.6'), findsOneWidget);
-      if (!light) await rig.h.shoot(tester, 'dest_results');
+    testWidgets(
+      'a search lists places; one of them opens its route${light ? ', light theme' : ''}',
+      (tester) async {
+        final rig = Rig();
+        await rig.h.show(tester, DestinationScreen(clock: clock), light: light);
+        await search(tester, rig, 'marché');
+        expect(find.text('4 PLACES'), findsOneWidget);
+        expect(find.text('Marché Atwater'), findsOneWidget);
+        expect(find.textContaining('5.6'), findsOneWidget);
+        if (!light) await rig.h.shoot(tester, 'dest_results');
 
-      await tap(tester, rig, find.text('Marché Jean-Talon'));
-      expect(rig.nav.phase, NavPhase.preview);
-      expect(find.text('4.2 km'), findsOneWidget);
-      expect(find.text('16 min'), findsOneWidget);
-      expect(find.text('18:42'), findsOneWidget);
-      expect(find.text('11'), findsOneWidget);
-      await rig.h.shoot(tester, light ? 'dest_route_light' : 'dest_route');
-      if (light) return rig.dispose();
+        await tap(tester, rig, find.text('Marché Jean-Talon'));
+        expect(rig.nav.phase, NavPhase.preview);
+        expect(find.text('4.2 km'), findsOneWidget);
+        expect(find.text('16 min'), findsOneWidget);
+        expect(find.text('18:42'), findsOneWidget);
+        expect(find.text('11'), findsOneWidget);
+        await rig.h.shoot(tester, light ? 'dest_route_light' : 'dest_route');
+        if (light) return rig.dispose();
 
-      // Back keeps the results and drops the preview.
-      await tap(tester, rig, find.bySemanticsLabel('Back'));
-      expect(rig.nav.phase, NavPhase.idle);
-      expect(find.text('4 PLACES'), findsOneWidget);
+        // Back keeps the results and drops the preview.
+        await tap(tester, rig, find.bySemanticsLabel('Back'));
+        expect(rig.nav.phase, NavPhase.idle);
+        expect(find.text('4 PLACES'), findsOneWidget);
 
-      await tap(tester, rig, find.text('Marché Jean-Talon'));
-      await tap(tester, rig, find.text('Start ride'));
-      expect(rig.nav.phase, NavPhase.riding);
-      expect(rig.nav.kind, RideKind.route);
-      expect(rig.recents.places.first.name, 'Marché Jean-Talon');
-      expect(find.text('Riding screen'), findsOneWidget);
-      // The ride replaced the preview and the search: Back leads to the first screen.
-      expect(find.byType(RoutePreviewScreen, skipOffstage: false), findsNothing);
-      rig.dispose();
-    });
+        await tap(tester, rig, find.text('Marché Jean-Talon'));
+        await tap(tester, rig, find.text('Start ride'));
+        expect(rig.nav.phase, NavPhase.riding);
+        expect(rig.nav.kind, RideKind.route);
+        expect(rig.recents.places.first.name, 'Marché Jean-Talon');
+        expect(find.text('Riding screen'), findsOneWidget);
+        // The ride replaced the preview and the search: Back leads to the first screen.
+        expect(find.byType(RoutePreviewScreen, skipOffstage: false), findsNothing);
+        rig.dispose();
+      },
+    );
   }
 
   testWidgets('offline, the screen explains, retries and offers the compass', (tester) async {
@@ -221,7 +232,15 @@ void main() {
     await rig.h.show(tester, RoutePreviewScreen(clock: clock));
     await tap(tester, rig, find.text('3 routes'));
     expect(find.text('THREE WAYS THERE'), findsOneWidget);
-    for (final word in ['Quietest', 'Fastest', 'Flattest', 'Shortest · 3 turns', '38', '41', '22']) {
+    for (final word in [
+      'Quietest',
+      'Fastest',
+      'Flattest',
+      'Shortest · 3 turns',
+      '38',
+      '41',
+      '22',
+    ]) {
       expect(find.text(word), findsOneWidget, reason: word);
     }
     await rig.h.shoot(tester, 'dest_route_options');
@@ -244,7 +263,9 @@ void main() {
   });
 
   for (final light in [false, true]) {
-    testWidgets('the map shows the route and starts the ride${light ? ', light theme' : ''}', (tester) async {
+    testWidgets('the map shows the route and starts the ride${light ? ', light theme' : ''}', (
+      tester,
+    ) async {
       final rig = Rig();
       await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
       await rig.h.show(tester, RoutePreviewScreen(clock: clock), light: light);
@@ -295,7 +316,11 @@ void main() {
     await tap(tester, rig, find.text('Route here'));
     expect(rig.nav.phase, NavPhase.preview);
     expect(find.text('3 routes'), findsOneWidget);
-    expect(find.byType(RoutePreviewScreen, skipOffstage: false), findsNothing, reason: 'the map shows this preview');
+    expect(
+      find.byType(RoutePreviewScreen, skipOffstage: false),
+      findsNothing,
+      reason: 'the map shows this preview',
+    );
 
     // Back from the map drops the pin and its routes.
     await tap(tester, rig, find.bySemanticsLabel('Back'));
@@ -313,8 +338,10 @@ void main() {
 
   testWidgets('the map credits its source', (tester) async {
     final rig = Rig();
-    rig.h.extras[MapTiles] =
-        MapTiles(attribution: const MapTiles.osm().attribution, layer: (_) => const SampleStreets());
+    rig.h.extras[MapTiles] = MapTiles(
+      attribution: const MapTiles.osm().attribution,
+      layer: (_) => const SampleStreets(),
+    );
     await rig.h.show(tester, const MapScreen());
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     expect(const MapTiles.osm().urlTemplate, startsWith('https://tile.openstreetmap.org/'));
@@ -330,7 +357,9 @@ void main() {
     ]) {
       final rig = Rig(recent: true);
       final screen = build();
-      if (screen is! DestinationScreen) await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
+      if (screen is! DestinationScreen) {
+        await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
+      }
       await cramped(tester, rig, screen);
       expect(tester.takeException(), isNull, reason: '${screen.runtimeType}');
       if (screen is DestinationScreen) {

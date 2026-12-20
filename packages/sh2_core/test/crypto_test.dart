@@ -5,17 +5,25 @@ import 'package:test/test.dart';
 
 Uint8List hex(String s) {
   final clean = s.replaceAll(RegExp(r'\s'), '');
-  return Uint8List.fromList(
-      [for (var i = 0; i < clean.length; i += 2) int.parse(clean.substring(i, i + 2), radix: 16)]);
+  return Uint8List.fromList([
+    for (var i = 0; i < clean.length; i += 2) int.parse(clean.substring(i, i + 2), radix: 16),
+  ]);
 }
 
 void main() {
   // RFC 5903 section 8.1, 256-bit random ECP group.
-  final i = BigInt.parse('C88F01F510D9AC3F70A292DAA2316DE544E9AAB8AFE84049C62A9C57862D1433', radix: 16);
-  final gi = hex('DAD0B65394221CF9B051E1FECA5787D098DFE637FC90B9EF945D0C3772581180'
-      '5271A0461CDB8252D61F1C456FA3E59AB1F45B33ACCF5F58389E0577B8990BB3');
-  final gr = hex('D12DFB5289C8D4F81208B70270398C342296970A0BCCB74C736FC7554494BF63'
-      '56FBF3CA366CC23E8157854C13C58D6AAC23F046ADA30F8353E74F33039872AB');
+  final i = BigInt.parse(
+    'C88F01F510D9AC3F70A292DAA2316DE544E9AAB8AFE84049C62A9C57862D1433',
+    radix: 16,
+  );
+  final gi = hex(
+    'DAD0B65394221CF9B051E1FECA5787D098DFE637FC90B9EF945D0C3772581180'
+    '5271A0461CDB8252D61F1C456FA3E59AB1F45B33ACCF5F58389E0577B8990BB3',
+  );
+  final gr = hex(
+    'D12DFB5289C8D4F81208B70270398C342296970A0BCCB74C736FC7554494BF63'
+    '56FBF3CA366CC23E8157854C13C58D6AAC23F046ADA30F8353E74F33039872AB',
+  );
   final shared = hex('D6840F6B42F6EDAFD13116E0E12565202FEF8E9ECE7DCE03812464D04B9442DE');
 
   test('public key is X||Y big-endian (RFC 5903 vector)', () {
@@ -31,8 +39,10 @@ void main() {
 
   test('a public key off the curve is rejected', () {
     final bad = Uint8List.fromList(gr)..[63] ^= 1;
-    expect(() => Sh2Crypto.deriveKeys(Sh2Crypto.generateKeyPair(), bad, hex('00000000')),
-        throwsA(isA<Sh2Exception>()));
+    expect(
+      () => Sh2Crypto.deriveKeys(Sh2Crypto.generateKeyPair(), bad, hex('00000000')),
+      throwsA(isA<Sh2Exception>()),
+    );
   });
 
   test('both sides of a random handshake derive the same keys', () {
@@ -46,7 +56,10 @@ void main() {
   });
 
   test('AES-128-CBC matches NIST SP 800-38A and pads with PKCS#7', () {
-    final keys = LinkKeys(hex('2b7e151628aed2a6abf7158809cf4f3c'), hex('000102030405060708090a0b0c0d0e0f'));
+    final keys = LinkKeys(
+      hex('2b7e151628aed2a6abf7158809cf4f3c'),
+      hex('000102030405060708090a0b0c0d0e0f'),
+    );
     final plain = hex('6bc1bee22e409f96e93d7e117393172a');
     final cipher = Sh2Crypto.encrypt(keys, plain);
     expect(cipher.length, 32, reason: 'a full block gains a block of padding');
@@ -71,8 +84,10 @@ void main() {
 
   test('reset challenge is SHA-256(seed || salt)', () {
     // SHA-256 of 4 + 16 zero bytes.
-    expect(Sh2Crypto.resetChallenge(Uint8List(4), salt: Uint8List(16)),
-        hex('de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90'));
+    expect(
+      Sh2Crypto.resetChallenge(Uint8List(4), salt: Uint8List(16)),
+      hex('de47c9b27eb8d300dbb5f2c353e632c393262cf06340c4fa7f1b40c4cbd36f90'),
+    );
     expect(Sh2Crypto.resetChallenge(hex('11223344')).length, 32);
   });
 

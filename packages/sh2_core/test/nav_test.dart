@@ -8,15 +8,18 @@ import 'package:test/test.dart';
 GeoPoint at(double east, double north) {
   const lat0 = 46.0, lon0 = 7.0;
   const metresPerDegree = 6371000 * pi / 180;
-  return GeoPoint(lat0 + north / metresPerDegree, lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)));
+  return GeoPoint(
+    lat0 + north / metresPerDegree,
+    lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)),
+  );
 }
 
 /// 500 m east, a right turn, then 300 m south.
 NavRoute lRoute() => NavRoute(
-      points: [at(0, 0), at(250, 0), at(500, 0), at(500, -150), at(500, -300)],
-      maneuvers: const [Maneuver(pointIndex: 2, angle: 90, text: 'Station Road')],
-      destination: 'Home',
-    );
+  points: [at(0, 0), at(250, 0), at(500, 0), at(500, -150), at(500, -300)],
+  maneuvers: const [Maneuver(pointIndex: 2, angle: 90, text: 'Station Road')],
+  destination: 'Home',
+);
 
 bool isCommand(Uint8List c, int service, int command) => c[0] == service && c[1] == command;
 
@@ -140,7 +143,10 @@ void main() {
       final guidance = Guidance(lRoute());
       guidance.update(GpsFix(at(100, 0)));
       for (var i = 0; i < 4; i++) {
-        expect(guidance.update(GpsFix(at(110 + 10.0 * i, 40), accuracy: 30)).status, GuidanceStatus.onRoute);
+        expect(
+          guidance.update(GpsFix(at(110 + 10.0 * i, 40), accuracy: 30)).status,
+          GuidanceStatus.onRoute,
+        );
       }
     });
 

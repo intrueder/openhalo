@@ -13,17 +13,17 @@ const _iconDrag = '<path d="M5 9h14M5 15h14"/>';
 
 /// A card's name and what its figure covers, as the list shows them.
 (String, String) _words(HaloCard card) => switch (card) {
-      HaloCard.clock => ('Clock', 'Time of day'),
-      HaloCard.battery => ('Battery', 'Charge left'),
-      HaloCard.speed => ('Speed', 'Right now'),
-      HaloCard.distance => ('Distance', 'This ride'),
-      HaloCard.time => ('Ride time', 'This ride'),
-      HaloCard.averageSpeed => ('Average speed', 'This ride'),
-      HaloCard.navigation => ('Navigation', 'Next turn'),
-      HaloCard.goal => ('Daily goal', 'Today'),
-      HaloCard.calories => ('Calories', 'This ride'),
-      HaloCard.co2 => ('CO2 saved', 'This ride'),
-    };
+  HaloCard.clock => ('Clock', 'Time of day'),
+  HaloCard.battery => ('Battery', 'Charge left'),
+  HaloCard.speed => ('Speed', 'Right now'),
+  HaloCard.distance => ('Distance', 'This ride'),
+  HaloCard.time => ('Ride time', 'This ride'),
+  HaloCard.averageSpeed => ('Average speed', 'This ride'),
+  HaloCard.navigation => ('Navigation', 'Next turn'),
+  HaloCard.goal => ('Daily goal', 'Today'),
+  HaloCard.calories => ('Calories', 'This ride'),
+  HaloCard.co2 => ('CO2 saved', 'This ride'),
+};
 
 /// The Ring cards screen: which cards the device shows, each with a picture of its display, and
 /// the order the rider keeps them in.
@@ -50,41 +50,50 @@ class RingCardsScreen extends StatelessWidget {
         listenable: Listenable.merge([cards, settings]),
         builder: (context, _) {
           final order = cards.order;
-          return CustomScrollView(slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 16),
-              sliver: SliverToBoxAdapter(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const OhBar(title: 'Ring cards'),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Swipe on the device to change cards.',
-                    style: oh.body.copyWith(fontSize: 15, height: 1.5, color: Color.lerp(oh.text, oh.text2, 0.55)),
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 16),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const OhBar(title: 'Ring cards'),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Swipe on the device to change cards.',
+                        style: oh.body.copyWith(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: Color.lerp(oh.text, oh.text2, 0.55),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
+                ),
               ),
-            ),
-            SliverReorderableList(
-              itemCount: order.length,
-              onReorderStart: (_) => HapticFeedback.selectionClick(),
-              onReorderItem: move,
-              proxyDecorator: (child, _, _) => _Lifted(child: child),
-              itemBuilder: (context, i) {
-                final card = order[i];
-                return _CardRow(
-                  key: ValueKey(card),
-                  index: i,
-                  card: card,
-                  sample: CardSample.of(card, metric: settings.metric, is24h: settings.is24h),
-                  enabled: cards.isEnabled(card),
-                  onChanged: (on) => cards.setEnabled(card, on),
-                  onMoveUp: i == 0 ? null : () => move(i, i - 1),
-                  onMoveDown: i == order.length - 1 ? null : () => move(i, i + 1),
-                );
-              },
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 28)),
-          ]);
+              SliverReorderableList(
+                itemCount: order.length,
+                onReorderStart: (_) => HapticFeedback.selectionClick(),
+                onReorderItem: move,
+                proxyDecorator: (child, _, _) => _Lifted(child: child),
+                itemBuilder: (context, i) {
+                  final card = order[i];
+                  return _CardRow(
+                    key: ValueKey(card),
+                    index: i,
+                    card: card,
+                    sample: CardSample.of(card, metric: settings.metric, is24h: settings.is24h),
+                    enabled: cards.isEnabled(card),
+                    onChanged: (on) => cards.setEnabled(card, on),
+                    onMoveUp: i == 0 ? null : () => move(i, i - 1),
+                    onMoveDown: i == order.length - 1 ? null : () => move(i, i + 1),
+                  );
+                },
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 28)),
+            ],
+          );
         },
       ),
     );
@@ -103,18 +112,20 @@ class _Lifted extends StatelessWidget {
     // The dragged copy lives in the overlay, outside the page that gave the text its defaults.
     return Material(
       type: MaterialType.transparency,
-      child: Stack(children: [
-        Positioned(
-          left: 8,
-          right: 8,
-          top: 0,
-          bottom: 6,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(20)),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 8,
+            right: 8,
+            top: 0,
+            bottom: 6,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(20)),
+            ),
           ),
-        ),
-        child,
-      ]),
+          child,
+        ],
+      ),
     );
   }
 }
@@ -167,33 +178,48 @@ class _CardRow extends StatelessWidget {
       ),
     );
     final picture = CardPreview(name: name, sample: sample);
-    final words = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Text(name, style: oh.label.copyWith(fontSize: 16, height: 1.3)),
-      const SizedBox(height: 1),
-      Text(covers, style: oh.small.copyWith(fontSize: 12, height: 1.3)),
-    ]);
-    final toggle =
-        Semantics(container: true, label: 'Show $name', child: OhSwitch(value: enabled, onChanged: onChanged));
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(name, style: oh.label.copyWith(fontSize: 16, height: 1.3)),
+        const SizedBox(height: 1),
+        Text(covers, style: oh.small.copyWith(fontSize: 12, height: 1.3)),
+      ],
+    );
+    final toggle = Semantics(
+      container: true,
+      label: 'Show $name',
+      child: OhSwitch(value: enabled, onChanged: onChanged),
+    );
     return Padding(
       // The handle reaches 12 into the page margin, for a touch target of 48.
       padding: const EdgeInsets.fromLTRB(12, 0, Space.screen, 6),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 68),
         child: roomy
-            ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Padding(padding: const EdgeInsets.only(left: 12), child: words),
-                const SizedBox(height: 4),
-                Row(children: [handle, const SizedBox(width: 8), picture, const Spacer(), toggle]),
-              ])
-            : Row(children: [
-                handle,
-                const SizedBox(width: 8),
-                picture,
-                const SizedBox(width: 12),
-                Expanded(child: words),
-                const SizedBox(width: 12),
-                toggle,
-              ]),
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(padding: const EdgeInsets.only(left: 12), child: words),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [handle, const SizedBox(width: 8), picture, const Spacer(), toggle],
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  handle,
+                  const SizedBox(width: 8),
+                  picture,
+                  const SizedBox(width: 12),
+                  Expanded(child: words),
+                  const SizedBox(width: 12),
+                  toggle,
+                ],
+              ),
       ),
     );
   }

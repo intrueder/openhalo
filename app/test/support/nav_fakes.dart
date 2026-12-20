@@ -14,7 +14,10 @@ import 'package:sh2_core/sh2_core.dart';
 GeoPoint at(double east, double north) {
   const lat0 = 46.0, lon0 = 7.0;
   const metresPerDegree = 6371000 * pi / 180;
-  return GeoPoint(lat0 + north / metresPerDegree, lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)));
+  return GeoPoint(
+    lat0 + north / metresPerDegree,
+    lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)),
+  );
 }
 
 /// A device that records what it is sent.
@@ -92,7 +95,9 @@ class FakeRouting extends RoutingService {
   @override
   Future<List<Place>> search(String query, {GeoPoint? near}) async {
     _check();
-    return query == 'nowhere' ? const [] : [Place(name: 'Bakery', detail: 'Bern', position: at(500, -300))];
+    return query == 'nowhere'
+        ? const []
+        : [Place(name: 'Bakery', detail: 'Bern', position: at(500, -300))];
   }
 
   @override
@@ -150,10 +155,18 @@ class FakeRouting extends RoutingService {
 
 /// The places found for "marché", each at a fixed distance from `at(0, 0)`.
 final samplePlaces = [
-  Place(name: 'Marché Jean-Talon', detail: 'Avenue Henri-Julien, Montréal', position: at(2000, 3693)),
+  Place(
+    name: 'Marché Jean-Talon',
+    detail: 'Avenue Henri-Julien, Montréal',
+    position: at(2000, 3693),
+  ),
   Place(name: 'Marché Atwater', detail: 'Avenue Atwater, Montréal', position: at(-4000, -3919)),
   Place(name: 'Marché Maisonneuve', detail: 'Avenue Morgan, Montréal', position: at(7000, 3662)),
-  Place(name: 'Marché Bonsecours', detail: 'Rue Saint-Paul Est, Montréal', position: at(2000, -1814)),
+  Place(
+    name: 'Marché Bonsecours',
+    detail: 'Rue Saint-Paul Est, Montréal',
+    position: at(2000, -1814),
+  ),
 ];
 
 /// The recent destinations, most recent first.
@@ -191,11 +204,16 @@ class SampleRouting extends FakeRouting {
     RidingStyle style = RidingStyle.city,
     int alternatives = 2,
   }) async {
-    if (to.name.startsWith('Start of')) return super.options(from, to, style: style, alternatives: alternatives);
+    if (to.name.startsWith('Start of')) {
+      return super.options(from, to, style: style, alternatives: alternatives);
+    }
     await super.options(from, to, style: style, alternatives: alternatives);
     GeoPoint off(double east, double north) {
       final origin = at(0, 0), d = at(east, north);
-      return GeoPoint(from.latitude + d.latitude - origin.latitude, from.longitude + d.longitude - origin.longitude);
+      return GeoPoint(
+        from.latitude + d.latitude - origin.latitude,
+        from.longitude + d.longitude - origin.longitude,
+      );
     }
 
     RouteOption way(List<GeoPoint> points, int minutes, double climb) {
@@ -203,23 +221,36 @@ class SampleRouting extends FakeRouting {
         points: points,
         maneuvers: [
           for (var i = 1; i < points.length - 1; i++)
-            Maneuver(pointIndex: i, angle: i.isOdd ? 90 : -90, text: i.isOdd ? street : otherStreet),
+            Maneuver(
+              pointIndex: i,
+              angle: i.isOdd ? 90 : -90,
+              text: i.isOdd ? street : otherStreet,
+            ),
         ],
         destination: to.name,
       );
       _climbs[route] = climb;
-      return RouteOption(route: route, time: Duration(minutes: minutes));
+      return RouteOption(
+        route: route,
+        time: Duration(minutes: minutes),
+      );
     }
 
     return [
-      way([
-        for (var i = 0; i <= 6; i++) ...[
-          off(2000 / 6 * i, 2200 / 6 * i),
-          if (i < 6) off(2000 / 6 * i, 2200 / 6 * (i + 1)),
+      way(
+        [
+          for (var i = 0; i <= 6; i++) ...[
+            off(2000 / 6 * i, 2200 / 6 * i),
+            if (i < 6) off(2000 / 6 * i, 2200 / 6 * (i + 1)),
+          ],
         ],
-      ], 16, 38),
-      if (alternatives > 0) way([off(0, 0), off(40, 630), off(125, 1896), off(1060, 2050), off(2000, 2200)], 14, 41),
-      if (alternatives > 1) way([off(0, 0), off(-350, 0), off(-350, 2200), off(2000, 2200)], 19, 22),
+        16,
+        38,
+      ),
+      if (alternatives > 0)
+        way([off(0, 0), off(40, 630), off(125, 1896), off(1060, 2050), off(2000, 2200)], 14, 41),
+      if (alternatives > 1)
+        way([off(0, 0), off(-350, 0), off(-350, 2200), off(2000, 2200)], 19, 22),
     ];
   }
 
@@ -227,26 +258,42 @@ class SampleRouting extends FakeRouting {
   Future<ElevationProfile?> elevation(NavRoute route) async {
     final climb = _climbs[route];
     if (climb == null) return super.elevation(route);
-    return heights ? ElevationProfile([const ElevationSample(0, 30), ElevationSample(route.length, 30 + climb)]) : null;
+    return heights
+        ? ElevationProfile([
+            const ElevationSample(0, 30),
+            ElevationSample(route.length, 30 + climb),
+          ])
+        : null;
   }
 }
 
 /// A GPX file of [km] kilometres whose line has the given [shape] and whose heights go through
 /// [heights], spread evenly along it and joined smoothly.
-String sampleGpx(String name, {required double km, required String shape, required List<double> heights}) {
+String sampleGpx(
+  String name, {
+  required double km,
+  required String shape,
+  required List<double> heights,
+}) {
   const count = 240;
   final line = <(double, double)>[
     for (var i = 0; i <= count; i++)
       switch (shape) {
         // A lumpy loop that closes on itself.
         'loop' => (
-            (1 + 0.25 * sin(3 * 2 * pi * i / count)) * cos(2 * pi * i / count) * 1.4,
-            (1 + 0.25 * sin(3 * 2 * pi * i / count)) * sin(2 * pi * i / count),
-          ),
+          (1 + 0.25 * sin(3 * 2 * pi * i / count)) * cos(2 * pi * i / count) * 1.4,
+          (1 + 0.25 * sin(3 * 2 * pi * i / count)) * sin(2 * pi * i / count),
+        ),
         // Up and down a hill, drifting east.
-        'zigzag' => (4.0 * i / count, 1.6 * (1 - cos(2 * pi * 2 * i / count)) / 2 + 1.2 * i / count),
+        'zigzag' => (
+          4.0 * i / count,
+          1.6 * (1 - cos(2 * pi * 2 * i / count)) / 2 + 1.2 * i / count,
+        ),
         // A long S.
-        _ => (3.0 * i / count + 0.5 * sin(2 * pi * i / count), 3 * i / count - sin(2 * pi * i / count)),
+        _ => (
+          3.0 * i / count + 0.5 * sin(2 * pi * i / count),
+          3 * i / count - sin(2 * pi * i / count),
+        ),
       },
   ];
   var length = 0.0;
@@ -262,8 +309,10 @@ String sampleGpx(String name, {required double km, required String shape, requir
   final points = StringBuffer();
   for (final (i, (east, north)) in line.indexed) {
     final p = at((east - line.first.$1) * scale, (north - line.first.$2) * scale);
-    points.write('<trkpt lat="${p.latitude}" lon="${p.longitude}"><ele>${height(i / count).toStringAsFixed(1)}</ele>'
-        '</trkpt>');
+    points.write(
+      '<trkpt lat="${p.latitude}" lon="${p.longitude}"><ele>${height(i / count).toStringAsFixed(1)}</ele>'
+      '</trkpt>',
+    );
   }
   return '<?xml version="1.0"?><gpx version="1.1" creator="test"><trk><name>$name</name><trkseg>$points</trkseg>'
       '</trk></gpx>';
@@ -276,8 +325,8 @@ class SampleStreets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.expand(
-        child: CustomPaint(painter: _StreetsPainter(Theme.of(context).brightness == Brightness.light)),
-      );
+    child: CustomPaint(painter: _StreetsPainter(Theme.of(context).brightness == Brightness.light)),
+  );
 }
 
 class _StreetsPainter extends CustomPainter {

@@ -58,11 +58,16 @@ class HaloScene {
   /// A turn [distance] metres ahead, [angle] degrees clockwise from straight on. The arc grows
   /// from 3 to 11 lights over the last 300 metres.
   HaloScene.turn({required double angle, required double distance})
-      : this(HaloKind.arc,
-            hue: HaloHue.go, angle: angle, span: 3 + 8 * (1 - math.min(math.max(distance, 0), 300) / 300));
+    : this(
+        HaloKind.arc,
+        hue: HaloHue.go,
+        angle: angle,
+        span: 3 + 8 * (1 - math.min(math.max(distance, 0), 300) / 300),
+      );
 
   /// Two lights that point back to the route.
-  const HaloScene.offRoute(double angle) : this(HaloKind.arc, hue: HaloHue.stray, angle: angle, span: 2);
+  const HaloScene.offRoute(double angle)
+    : this(HaloKind.arc, hue: HaloHue.stray, angle: angle, span: 2);
 
   /// One light, shared with its neighbours, that points at the target.
   const HaloScene.compass(double angle) : this(HaloKind.arc, angle: angle, span: 1.5);
@@ -71,7 +76,7 @@ class HaloScene {
 
   /// A ring filled clockwise to [progress], 0 to 1: the daily goal, a step counter.
   const HaloScene.progress(double progress, {HaloHue hue = HaloHue.go})
-      : this(HaloKind.progress, hue: hue, progress: progress);
+    : this(HaloKind.progress, hue: hue, progress: progress);
   const HaloScene.call() : this(HaloKind.call, hue: HaloHue.call);
   const HaloScene.rain() : this(HaloKind.rain, hue: HaloHue.rain);
   const HaloScene.lowBattery() : this(HaloKind.lowBattery, hue: HaloHue.stray);
@@ -99,55 +104,55 @@ class HaloScene {
 
   /// Whether the scene changes over time on its own.
   bool get animated => switch (kind) {
-        HaloKind.searching ||
-        HaloKind.idle ||
-        HaloKind.wrongWay ||
-        HaloKind.call ||
-        HaloKind.rain ||
-        HaloKind.lowBattery ||
-        HaloKind.alarmTriggered =>
-          true,
-        HaloKind.light => blinking,
-        _ => false,
-      };
+    HaloKind.searching ||
+    HaloKind.idle ||
+    HaloKind.wrongWay ||
+    HaloKind.call ||
+    HaloKind.rain ||
+    HaloKind.lowBattery ||
+    HaloKind.alarmTriggered => true,
+    HaloKind.light => blinking,
+    _ => false,
+  };
 
   /// Seconds the displayed lights take to follow this scene: short where edges must be crisp.
   double get response => switch (kind) {
-        HaloKind.searching || HaloKind.rain => 0.03,
-        HaloKind.alarmTriggered || HaloKind.listening || HaloKind.ignite => 0.02,
-        HaloKind.light => blinking ? 0.02 : 0.09,
-        HaloKind.arc || HaloKind.progress || HaloKind.connecting => 0.14,
-        _ => 0.11,
-      };
+    HaloKind.searching || HaloKind.rain => 0.03,
+    HaloKind.alarmTriggered || HaloKind.listening || HaloKind.ignite => 0.02,
+    HaloKind.light => blinking ? 0.02 : 0.09,
+    HaloKind.arc || HaloKind.progress || HaloKind.connecting => 0.14,
+    _ => 0.11,
+  };
 
   /// Words for a screen reader.
   String get label => switch (kind) {
-        HaloKind.off => 'Halo, not connected',
-        HaloKind.searching => 'Halo, searching',
-        HaloKind.connecting => 'Halo, connecting',
-        HaloKind.idle => 'Halo, connected',
-        HaloKind.listening => 'Halo, listening for taps',
-        HaloKind.light => 'Halo, front light on',
-        HaloKind.arc => hue == HaloHue.stray ? 'Halo, off route' : 'Halo, direction',
-        HaloKind.wrongWay => 'Halo, wrong way',
-        HaloKind.arrived => 'Halo, arrived',
-        HaloKind.progress => 'Halo, ${(progress * 100).round()} percent',
-        HaloKind.call => 'Halo, incoming call',
-        HaloKind.rain => 'Halo, rain ahead',
-        HaloKind.lowBattery => 'Halo, low battery',
-        HaloKind.alarmArmed => 'Halo, alarm armed',
-        HaloKind.alarmTriggered => 'Halo, alarm',
-        HaloKind.refused => 'Halo, command refused',
-        HaloKind.ignite => 'Halo, paired',
-        HaloKind.demo => 'Halo, demo',
-      };
+    HaloKind.off => 'Halo, not connected',
+    HaloKind.searching => 'Halo, searching',
+    HaloKind.connecting => 'Halo, connecting',
+    HaloKind.idle => 'Halo, connected',
+    HaloKind.listening => 'Halo, listening for taps',
+    HaloKind.light => 'Halo, front light on',
+    HaloKind.arc => hue == HaloHue.stray ? 'Halo, off route' : 'Halo, direction',
+    HaloKind.wrongWay => 'Halo, wrong way',
+    HaloKind.arrived => 'Halo, arrived',
+    HaloKind.progress => 'Halo, ${(progress * 100).round()} percent',
+    HaloKind.call => 'Halo, incoming call',
+    HaloKind.rain => 'Halo, rain ahead',
+    HaloKind.lowBattery => 'Halo, low battery',
+    HaloKind.alarmArmed => 'Halo, alarm armed',
+    HaloKind.alarmTriggered => 'Halo, alarm',
+    HaloKind.refused => 'Halo, command refused',
+    HaloKind.ignite => 'Halo, paired',
+    HaloKind.demo => 'Halo, demo',
+  };
 
   static const lights = 24;
 
   /// Distance in lights between light [i] and [angle], the short way round.
   static double _d(int i, double angle) => ((i * 15 - angle + 540) % 360 - 180).abs() / 15;
 
-  static double _arc(int i, double angle, double span) => (span / 2 - _d(i, angle) + 0.5).clamp(0.0, 1.0);
+  static double _arc(int i, double angle, double span) =>
+      (span / 2 - _d(i, angle) + 0.5).clamp(0.0, 1.0);
 
   static double _wave(double t, double period) => 0.5 - 0.5 * math.cos(2 * math.pi * t / period);
 
@@ -203,15 +208,19 @@ class HaloScene {
 
   /// Opacity of the wash of light behind the halo.
   double flood(double t) => switch (kind) {
-        HaloKind.off || HaloKind.demo => 0,
-        HaloKind.idle || HaloKind.lowBattery => 0.07 + 0.02 * math.sin(2 * math.pi * t / 4.8),
-        HaloKind.light || HaloKind.arrived || HaloKind.ignite => 0.26,
-        HaloKind.arc => hue == HaloHue.go ? 0.08 + 0.12 * ((span - 3) / 8).clamp(0.0, 1.0) : 0.06,
-        _ => 0.08,
-      };
+    HaloKind.off || HaloKind.demo => 0,
+    HaloKind.idle || HaloKind.lowBattery => 0.07 + 0.02 * math.sin(2 * math.pi * t / 4.8),
+    HaloKind.light || HaloKind.arrived || HaloKind.ignite => 0.26,
+    HaloKind.arc => hue == HaloHue.go ? 0.08 + 0.12 * ((span - 3) / 8).clamp(0.0, 1.0) : 0.06,
+    _ => 0.08,
+  };
 
   /// Seconds after the start at which the ring swells once; null for no swell.
-  double? get swellAt => switch (kind) { HaloKind.arrived => 0.45, HaloKind.ignite => 0.53, _ => null };
+  double? get swellAt => switch (kind) {
+    HaloKind.arrived => 0.45,
+    HaloKind.ignite => 0.53,
+    _ => null,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -267,7 +276,9 @@ class HaloPainter extends CustomPainter {
         final canvas = Canvas(recorder)..scale(_density);
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-              Rect.fromCenter(center: Offset(extent / 2, extent / 2), width: w, height: h), Radius.circular(h / 2)),
+            Rect.fromCenter(center: Offset(extent / 2, extent / 2), width: w, height: h),
+            Radius.circular(h / 2),
+          ),
           Paint()
             ..color = Colors.white
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
@@ -294,13 +305,12 @@ class HaloPainter extends CustomPainter {
         center,
         reach,
         Paint()
-          ..shader = ui.Gradient.radial(center, reach, [
-            f.color.withValues(alpha: f.flood * f.alpha),
-            f.color.withValues(alpha: 0),
-          ], const [
-            0,
-            0.62
-          ]),
+          ..shader = ui.Gradient.radial(
+            center,
+            reach,
+            [f.color.withValues(alpha: f.flood * f.alpha), f.color.withValues(alpha: 0)],
+            const [0, 0.62],
+          ),
       );
     }
     if (f.wide) {
@@ -310,21 +320,27 @@ class HaloPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = size * 0.3
-          ..shader = ui.Gradient.radial(center, radius + size * 0.15, [
-            f.color.withValues(alpha: 0),
-            f.color.withValues(alpha: 0.2 * f.alpha * f.bloom),
-            f.color.withValues(alpha: 0),
-          ], [
-            (radius - size * 0.15) / (radius + size * 0.15),
-            radius / (radius + size * 0.15),
-            1
-          ]),
+          ..shader = ui.Gradient.radial(
+            center,
+            radius + size * 0.15,
+            [
+              f.color.withValues(alpha: 0),
+              f.color.withValues(alpha: 0.2 * f.alpha * f.bloom),
+              f.color.withValues(alpha: 0),
+            ],
+            [(radius - size * 0.15) / (radius + size * 0.15), radius / (radius + size * 0.15), 1],
+          ),
       );
     }
 
     if (f.bloom > 0) {
       final sprites = _spritesFor(size);
-      final spriteRect = Rect.fromLTWH(0, 0, sprites.core.width.toDouble(), sprites.core.height.toDouble());
+      final spriteRect = Rect.fromLTWH(
+        0,
+        0,
+        sprites.core.width.toDouble(),
+        sprites.core.height.toDouble(),
+      );
       final anchor = sprites.extent * _density / 2;
       final transforms = <RSTransform>[];
       final rects = <Rect>[];
@@ -333,14 +349,16 @@ class HaloPainter extends CustomPainter {
         final level = f.intensities[i];
         if (level <= 0.02) continue;
         final a = i * math.pi / 12;
-        transforms.add(RSTransform.fromComponents(
-          rotation: a,
-          scale: 1 / _density,
-          anchorX: anchor,
-          anchorY: anchor,
-          translateX: center.dx + radius * math.sin(a),
-          translateY: center.dy - radius * math.cos(a),
-        ));
+        transforms.add(
+          RSTransform.fromComponents(
+            rotation: a,
+            scale: 1 / _density,
+            anchorX: anchor,
+            anchorY: anchor,
+            translateX: center.dx + radius * math.sin(a),
+            translateY: center.dy - radius * math.cos(a),
+          ),
+        );
         rects.add(spriteRect);
         core.add(f.color.withValues(alpha: 0.85 * level * f.alpha * f.bloom));
         bloom.add(f.color.withValues(alpha: 0.45 * level * f.alpha * f.bloom));
@@ -353,7 +371,10 @@ class HaloPainter extends CustomPainter {
     }
 
     final w = size * 0.07, h = size * 0.028;
-    final shape = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w, height: h), Radius.circular(h / 2));
+    final shape = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: w, height: h),
+      Radius.circular(h / 2),
+    );
     final paint = Paint();
     for (var i = 0; i < HaloScene.lights; i++) {
       final a = i * math.pi / 12;
@@ -455,7 +476,9 @@ class StaticHalo extends StatelessWidget {
     frame.flood = 0;
     return Semantics(
       label: scene.label,
-      child: RepaintBoundary(child: CustomPaint(size: Size.square(size), painter: HaloPainter(frame))),
+      child: RepaintBoundary(
+        child: CustomPaint(size: Size.square(size), painter: HaloPainter(frame)),
+      ),
     );
   }
 }
@@ -492,7 +515,8 @@ class HaloSlot extends StatefulWidget {
   State<HaloSlot> createState() => _HaloSlotState();
 }
 
-class _HaloSlotState extends State<HaloSlot> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class _HaloSlotState extends State<HaloSlot>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _frame = HaloFrame()..alpha = 1;
   late final _animator = HaloAnimator(_frame);
   late final Ticker _ticker = createTicker(_tick);
@@ -534,7 +558,9 @@ class _HaloSlotState extends State<HaloSlot> with SingleTickerProviderStateMixin
   }
 
   void _tick(Duration elapsed) {
-    final dt = _last == Duration.zero ? 0.016 : math.min((elapsed - _last).inMicroseconds / 1e6, 0.05);
+    final dt = _last == Duration.zero
+        ? 0.016
+        : math.min((elapsed - _last).inMicroseconds / 1e6, 0.05);
     _last = elapsed;
     final scene = widget.scene;
     // The first frame starts from the scene itself, so a page arrives with its halo already lit.
@@ -542,7 +568,8 @@ class _HaloSlotState extends State<HaloSlot> with SingleTickerProviderStateMixin
     _first = false;
     // Slow scenes paint at 30 frames a second.
     _sinceIdlePaint += dt;
-    final slow = _frame.scale == 1 && (scene.kind == HaloKind.idle || scene.kind == HaloKind.lowBattery);
+    final slow =
+        _frame.scale == 1 && (scene.kind == HaloKind.idle || scene.kind == HaloKind.lowBattery);
     if (slow && _sinceIdlePaint < 1 / 30 - 0.002) return;
     if (changed) {
       _sinceIdlePaint = 0;
@@ -574,10 +601,13 @@ class _HaloSlotState extends State<HaloSlot> with SingleTickerProviderStateMixin
                   child: Center(child: widget.child),
                 ),
               )
-            : Stack(alignment: Alignment.center, children: [
-                StaticHalo(size: size, scene: widget.scene),
-                if (widget.child != null) widget.child!,
-              ]),
+            : Stack(
+                alignment: Alignment.center,
+                children: [
+                  StaticHalo(size: size, scene: widget.scene),
+                  if (widget.child != null) widget.child!,
+                ],
+              ),
       ),
     );
   }

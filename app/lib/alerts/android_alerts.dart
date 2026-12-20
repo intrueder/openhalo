@@ -12,41 +12,47 @@ const _posted = EventChannel('io.github.intrueder.openhalo/notifications');
 /// sees a call of a messaging app depends on that app.
 class AndroidPhonePlatform implements PhonePlatform {
   @override
-  Stream<CallState> callStates() => _phoneStates.receiveBroadcastStream().map((state) => switch (state) {
-        'ringing' => CallState.ringing,
-        'offHook' => CallState.offHook,
-        _ => CallState.idle,
-      });
+  Stream<CallState> callStates() => _phoneStates.receiveBroadcastStream().map(
+    (state) => switch (state) {
+      'ringing' => CallState.ringing,
+      'offHook' => CallState.offHook,
+      _ => CallState.idle,
+    },
+  );
 }
 
 /// Notifications from the app's NotificationListenerService.
 class AndroidNotificationPlatform implements NotificationPlatform {
   @override
-  Future<bool> accessGranted() async => await _methods.invokeMethod<bool>('notificationAccessGranted') ?? false;
+  Future<bool> accessGranted() async =>
+      await _methods.invokeMethod<bool>('notificationAccessGranted') ?? false;
 
   @override
-  Future<void> openAccessSettings() => _methods.invokeMethod<void>('openNotificationAccessSettings');
+  Future<void> openAccessSettings() =>
+      _methods.invokeMethod<void>('openNotificationAccessSettings');
 
   @override
   Future<List<InstalledApp>> launchableApps() async {
-    final apps = await _methods.invokeListMethod<Map<Object?, Object?>>('launchableApps') ?? const [];
+    final apps =
+        await _methods.invokeListMethod<Map<Object?, Object?>>('launchableApps') ?? const [];
     return [
-      for (final app in apps) InstalledApp(package: app['package']! as String, label: app['label']! as String),
+      for (final app in apps)
+        InstalledApp(package: app['package']! as String, label: app['label']! as String),
     ]..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
   }
 
   @override
   Stream<PostedNotification> posted() => _posted.receiveBroadcastStream().map((event) {
-        final n = event as Map<Object?, Object?>;
-        return PostedNotification(
-          package: n['package']! as String,
-          appLabel: n['label']! as String,
-          
-          ongoing: n['ongoing']! as bool,
-          groupSummary: n['groupSummary']! as bool,
-          silent: n['silent']! as bool,
-        );
-      });
+    final n = event as Map<Object?, Object?>;
+    return PostedNotification(
+      package: n['package']! as String,
+      appLabel: n['label']! as String,
+
+      ongoing: n['ongoing']! as bool,
+      groupSummary: n['groupSummary']! as bool,
+      silent: n['silent']! as bool,
+    );
+  });
 }
 
 class HandlerAlertPermissions implements AlertPermissions {

@@ -19,9 +19,12 @@ class Maneuver {
 
 /// A route to follow: its line, its turns in order, and the name of its end.
 class NavRoute {
-  NavRoute({required List<GeoPoint> points, required List<Maneuver> maneuvers, required this.destination})
-      : points = List.unmodifiable(points),
-        maneuvers = List.unmodifiable(maneuvers) {
+  NavRoute({
+    required List<GeoPoint> points,
+    required List<Maneuver> maneuvers,
+    required this.destination,
+  }) : points = List.unmodifiable(points),
+       maneuvers = List.unmodifiable(maneuvers) {
     if (points.length < 2) throw ArgumentError('a route needs at least two points');
     var total = 0.0;
     _along = [
@@ -50,7 +53,11 @@ class NavRoute {
       i++;
     }
     final segment = _along[i] - _along[i - 1];
-    return Geo.interpolate(points[i - 1], points[i], segment == 0 ? 0 : (metres - _along[i - 1]) / segment);
+    return Geo.interpolate(
+      points[i - 1],
+      points[i],
+      segment == 0 ? 0 : (metres - _along[i - 1]) / segment,
+    );
   }
 
   /// The turn angle at point [index]: the change of the route's direction between [reach]
@@ -75,13 +82,17 @@ class NavRoute {
   /// place and swap sides; their texts named the street of the other direction, so they become
   /// plain ones.
   NavRoute reversed({String? destination}) => NavRoute(
-        points: points.reversed.toList(),
-        maneuvers: [
-          for (final m in maneuvers.reversed)
-            Maneuver(pointIndex: points.length - 1 - m.pointIndex, angle: -m.angle, text: Maneuver.plainText(-m.angle)),
-        ],
-        destination: destination ?? this.destination,
-      );
+    points: points.reversed.toList(),
+    maneuvers: [
+      for (final m in maneuvers.reversed)
+        Maneuver(
+          pointIndex: points.length - 1 - m.pointIndex,
+          angle: -m.angle,
+          text: Maneuver.plainText(-m.angle),
+        ),
+    ],
+    destination: destination ?? this.destination,
+  );
 
   /// The nearest position on the route to [p], among the segments [from] to [to] (exclusive).
   ({double distance, double along, int segment}) nearest(GeoPoint p, {int from = 0, int? to}) {

@@ -41,7 +41,11 @@ class AppSettings extends ChangeNotifier {
 
   final KeyValueStore store;
 
-  bool getBool(String key, {bool fallback = false}) => switch (store.read(key)) { '1' => true, '0' => false, _ => fallback };
+  bool getBool(String key, {bool fallback = false}) => switch (store.read(key)) {
+    '1' => true,
+    '0' => false,
+    _ => fallback,
+  };
   int getInt(String key, {int fallback = 0}) => int.tryParse(store.read(key) ?? '') ?? fallback;
   String getString(String key, {String fallback = ''}) => store.read(key) ?? fallback;
 

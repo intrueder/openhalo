@@ -7,7 +7,14 @@ import 'route.dart';
 
 /// One position from the phone's GPS.
 class GpsFix {
-  const GpsFix(this.position, {this.accuracy = 10, this.altitude, this.speed, this.course, this.time});
+  const GpsFix(
+    this.position, {
+    this.accuracy = 10,
+    this.altitude,
+    this.speed,
+    this.course,
+    this.time,
+  });
   final GeoPoint position;
 
   /// Estimated horizontal error in metres.
@@ -141,9 +148,9 @@ class Guidance {
 
   /// Commands that announce the route on the device.
   List<Uint8List> start() => [
-        Sh2Commands.navIntro(route.destination),
-        Sh2Commands.carouselPosition(0, cardMask),
-      ];
+    Sh2Commands.navIntro(route.destination),
+    Sh2Commands.carouselPosition(0, cardMask),
+  ];
 
   /// Commands that clear the guidance from the device.
   List<Uint8List> stop() {
@@ -157,7 +164,8 @@ class Guidance {
     final card = _wrongWay == _WrongWay.warned
         ? Sh2Commands.navCard(distance: 0, angle: 180, text: _turnAround, metric: metric)
         : Sh2Commands.navCard(
-            distance: (next == null ? route.length - _along : route.along(next.pointIndex) - _along).round(),
+            distance: (next == null ? route.length - _along : route.along(next.pointIndex) - _along)
+                .round(),
             angle: next?.angle ?? 0,
             text: next?.text ?? route.destination,
             metric: metric,
@@ -172,7 +180,8 @@ class Guidance {
     if (_wrongWay == _WrongWay.warned) _wrongWay = _WrongWay.ignored;
   }
 
-  Maneuver? get _next => _nextManeuver < route.maneuvers.length ? route.maneuvers[_nextManeuver] : null;
+  Maneuver? get _next =>
+      _nextManeuver < route.maneuvers.length ? route.maneuvers[_nextManeuver] : null;
 
   /// Direction of travel in degrees, from the last positions; null until the rider has moved.
   double? get heading => _heading.heading;
@@ -247,7 +256,12 @@ class Guidance {
           Sh2Commands.navPointerOff(),
           Sh2Commands.navOff(),
           Sh2Commands.playSound(Sh2Commands.arrivalTrack),
-          Sh2Commands.navDestination(progress: 100, distance: 0, text: route.destination, metric: metric),
+          Sh2Commands.navDestination(
+            progress: 100,
+            distance: 0,
+            text: route.destination,
+            metric: metric,
+          ),
         ],
         status: GuidanceStatus.arrived,
         remaining: 0,
@@ -255,7 +269,9 @@ class Guidance {
     }
 
     final next = _next;
-    final distance = next == null ? remaining : (route.along(next.pointIndex) - _along).clamp(0.0, double.infinity);
+    final distance = next == null
+        ? remaining
+        : (route.along(next.pointIndex) - _along).clamp(0.0, double.infinity);
     if (next != null && distance < _turnAhead) {
       _show(_Display.turn, commands);
       if (_announced != _nextManeuver) {
@@ -263,27 +279,33 @@ class Guidance {
         commands.add(Sh2Commands.playSound(Sh2Commands.turnAheadTrack));
       }
       // A second arc announces the turn after this one when it follows closely.
-      final after = _nextManeuver + 1 < route.maneuvers.length ? route.maneuvers[_nextManeuver + 1] : null;
+      final after = _nextManeuver + 1 < route.maneuvers.length
+          ? route.maneuvers[_nextManeuver + 1]
+          : null;
       final afterDistance = after == null ? 0.0 : route.along(after.pointIndex) - _along;
       final afterProgress = after == null ? 0 : _progress(afterDistance, _turnNow, _turnAhead);
-      commands.add(Sh2Commands.navTurn(
-        angle: next.angle,
-        progress: _progress(distance, _turnNow, _turnAhead),
-        distance: distance.round(),
-        text: next.text,
-        nextAngle: afterProgress > 0 ? after!.angle : 0,
-        nextProgress: afterProgress,
-        nextDistance: afterProgress > 0 ? afterDistance.round() : 0,
-        metric: metric,
-      ));
+      commands.add(
+        Sh2Commands.navTurn(
+          angle: next.angle,
+          progress: _progress(distance, _turnNow, _turnAhead),
+          distance: distance.round(),
+          text: next.text,
+          nextAngle: afterProgress > 0 ? after!.angle : 0,
+          nextProgress: afterProgress,
+          nextDistance: afterProgress > 0 ? afterDistance.round() : 0,
+          metric: metric,
+        ),
+      );
     } else if (next == null && remaining < _destinationAhead) {
       _show(_Display.destination, commands);
-      commands.add(Sh2Commands.navDestination(
-        progress: _progress(remaining, _destinationNow, _destinationAhead),
-        distance: remaining.round(),
-        text: route.destination,
-        metric: metric,
-      ));
+      commands.add(
+        Sh2Commands.navDestination(
+          progress: _progress(remaining, _destinationNow, _destinationAhead),
+          distance: remaining.round(),
+          text: route.destination,
+          metric: metric,
+        ),
+      );
     } else {
       _show(_Display.none, commands);
     }
@@ -302,10 +324,23 @@ class Guidance {
     _show(_Display.pointer, commands);
     _wasOff = true;
     final heading = this.heading;
-    final angle = heading == null ? null : Geo.turn(heading, Geo.bearing(fix.position, target)).round();
-    commands.add(angle == null
-        ? Sh2Commands.navPointerStandby(distance: distance.round(), text: 'Ride to calibrate', metric: metric)
-        : Sh2Commands.navPointer(angle: angle, distance: distance.round(), text: 'Return to route', metric: metric));
+    final angle = heading == null
+        ? null
+        : Geo.turn(heading, Geo.bearing(fix.position, target)).round();
+    commands.add(
+      angle == null
+          ? Sh2Commands.navPointerStandby(
+              distance: distance.round(),
+              text: 'Ride to calibrate',
+              metric: metric,
+            )
+          : Sh2Commands.navPointer(
+              angle: angle,
+              distance: distance.round(),
+              text: 'Return to route',
+              metric: metric,
+            ),
+    );
     return GuidanceUpdate(
       commands: commands,
       status: GuidanceStatus.offRoute,

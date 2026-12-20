@@ -18,7 +18,9 @@ abstract final class Geo {
   static double distance(GeoPoint a, GeoPoint b) {
     final dLat = _rad(b.latitude - a.latitude);
     final dLon = _rad(b.longitude - a.longitude);
-    final h = pow(sin(dLat / 2), 2) + cos(_rad(a.latitude)) * cos(_rad(b.latitude)) * pow(sin(dLon / 2), 2);
+    final h =
+        pow(sin(dLat / 2), 2) +
+        cos(_rad(a.latitude)) * cos(_rad(b.latitude)) * pow(sin(dLon / 2), 2);
     return 2 * _earthRadius * asin(min(1, sqrt(h)));
   }
 
@@ -64,7 +66,7 @@ abstract final class Geo {
 
   /// The point at [fraction] of the way from [a] to [b].
   static GeoPoint interpolate(GeoPoint a, GeoPoint b, double fraction) => GeoPoint(
-        a.latitude + (b.latitude - a.latitude) * fraction,
-        a.longitude + (b.longitude - a.longitude) * fraction,
-      );
+    a.latitude + (b.latitude - a.latitude) * fraction,
+    a.longitude + (b.longitude - a.longitude) * fraction,
+  );
 }

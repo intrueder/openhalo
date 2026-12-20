@@ -48,24 +48,41 @@ Future<void> loadAppFonts() async {
 
 /// Everything a screen needs, on a simulated device.
 class Harness {
-  Harness({String devicePassword = '', SavedHalo? saved, AppSettings? settings, HaloScanner? scanner})
-      : device = MockDevice(password: devicePassword)
-          ..battery = 82
-          ..temperature = 14
-          ..pluggedIn = false
-          ..lightOn = false,
-        store = TransientHaloStore()..halo = saved,
-        settings = settings ?? AppSettings(MemoryStore()),
-        scanner = scanner ?? FakeHaloScanner() {
-    halo = HaloController(store: store, connector: (id) async => MockLink(device), settings: this.settings);
+  Harness({
+    String devicePassword = '',
+    SavedHalo? saved,
+    AppSettings? settings,
+    HaloScanner? scanner,
+  }) : device = MockDevice(password: devicePassword)
+         ..battery = 82
+         ..temperature = 14
+         ..pluggedIn = false
+         ..lightOn = false,
+       store = TransientHaloStore()..halo = saved,
+       settings = settings ?? AppSettings(MemoryStore()),
+       scanner = scanner ?? FakeHaloScanner() {
+    halo = HaloController(
+      store: store,
+      connector: (id) async => MockLink(device),
+      settings: this.settings,
+    );
   }
 
   /// A device that is already paired and whose password the app knows.
-  factory Harness.paired({String name = 'Commuter', bool alarmArmed = false, String tapCode = ''}) => Harness(
-        devicePassword: 'p' * 32,
-        saved: SavedHalo(
-            id: 'D4:36:39:AA:10:02', name: name, password: 'p' * 32, alarmArmed: alarmArmed, tapCode: tapCode),
-      );
+  factory Harness.paired({
+    String name = 'Commuter',
+    bool alarmArmed = false,
+    String tapCode = '',
+  }) => Harness(
+    devicePassword: 'p' * 32,
+    saved: SavedHalo(
+      id: 'D4:36:39:AA:10:02',
+      name: name,
+      password: 'p' * 32,
+      alarmArmed: alarmArmed,
+      tapCode: tapCode,
+    ),
+  );
 
   final MockDevice device;
   final TransientHaloStore store;
@@ -93,20 +110,22 @@ class Harness {
     tester.view.physicalSize = const Size(824, 1830);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(AppScope(
-      halo: halo,
-      settings: settings,
-      scanner: scanner,
-      permissions: permissions,
-      extras: extras,
-      links: links,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ohTheme(light ? Oh.bright : Oh.dark),
-        builder: (context, child) => HaloStage(child: child!),
-        home: screen,
+    await tester.pumpWidget(
+      AppScope(
+        halo: halo,
+        settings: settings,
+        scanner: scanner,
+        permissions: permissions,
+        extras: extras,
+        links: links,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ohTheme(light ? Oh.bright : Oh.dark),
+          builder: (context, child) => HaloStage(child: child!),
+          home: screen,
+        ),
       ),
-    ));
+    );
     await settle(tester);
   }
 

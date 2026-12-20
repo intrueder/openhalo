@@ -13,10 +13,12 @@ abstract final class OhIcons {
   static const chevron = '<path d="M9 5l7 7-7 7"/>';
   static const close = '<path d="M6 6l12 12M18 6L6 18"/>';
   static const check = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-  static const light = '<circle cx="9" cy="12" r="4"/><path d="M16 12h5M15.5 7.5l4-2.5M15.5 16.5l4 2.5"/>';
+  static const light =
+      '<circle cx="9" cy="12" r="4"/><path d="M16 12h5M15.5 7.5l4-2.5M15.5 16.5l4 2.5"/>';
   static const shield = '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>';
   static const horn = '<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 010 6"/>';
-  static const bell = '<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>';
+  static const bell =
+      '<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>';
   static const text = '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h7"/>';
   static const pin =
       '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>';
@@ -26,13 +28,17 @@ abstract final class OhIcons {
   static const clock = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
   static const phone =
       '<path d="M6 3h3l1.5 4.5-2 1.5a12 12 0 006.5 6.5l1.500-2L21 15v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z"/>';
-  static const rain = '<path d="M7 15a4 4 0 010-8 5.5 5.5 0 0110.5 1.500A3.300 3.300 0 0117 15z"/><path d="M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.500"/>';
+  static const rain =
+      '<path d="M7 15a4 4 0 010-8 5.5 5.5 0 0110.5 1.500A3.300 3.300 0 0117 15z"/><path d="M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.500"/>';
   static const map = '<path d="M9 5l-6 2v12l6-2 6 2 6-2V5l-6 2z"/><path d="M9 5v12M15 7v12"/>';
   static const compass = '<circle cx="12" cy="12" r="8.5"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>';
-  static const route = '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/>';
+  static const route =
+      '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/>';
   static const share = '<path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>';
-  static const copy = '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>';
-  static const eye = '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>';
+  static const copy =
+      '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>';
+  static const eye =
+      '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>';
   static const bluetooth = '<path d="M7 7.500l10 9-5 4v-17l5 4-10 9"/>';
   static const location = '<path d="M20 4L4 10.500l6.500 3L13.500 20z"/>';
   static const plus = '<path d="M12 5v14M5 12h14"/>';
@@ -57,12 +63,20 @@ String _hex(Color c) => '#${(c.toARGB32() & 0xffffff).toRadixString(16).padLeft(
 
 /// One of [OhIcons], or any inner SVG markup in the same style.
 class OhIcon extends StatelessWidget {
-  const OhIcon(this.markup, {super.key, this.size = 24, this.color, this.stroke = 1.75, this.grid = 24, this.label});
+  const OhIcon(
+    this.markup, {
+    super.key,
+    this.size = 24,
+    this.color,
+    this.stroke = 1.75,
+    this.grid = 24,
+    this.label,
+  });
 
   /// A heavy turn shape from the 100 grid.
   const OhIcon.turn(this.markup, {super.key, this.size = 160, this.color, this.label})
-      : stroke = 12,
-        grid = 100;
+    : stroke = 12,
+      grid = 100;
 
   final String markup;
   final double size;
@@ -99,12 +113,18 @@ class OhPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget body = padded
-        ? Padding(padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 28), child: child)
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 28),
+            child: child,
+          )
         : child;
     if (scroll) {
       body = CustomScrollView(slivers: [SliverFillRemaining(hasScrollBody: false, child: body)]);
     }
-    return Scaffold(backgroundColor: Oh.of(context).voidColor, body: SafeArea(child: body));
+    return Scaffold(
+      backgroundColor: Oh.of(context).voidColor,
+      body: SafeArea(child: body),
+    );
   }
 }
 
@@ -123,12 +143,20 @@ class OhBar extends StatelessWidget {
       height: 48,
       child: Transform.translate(
         offset: const Offset(-12, 0),
-        child: Row(children: [
-          OhIconButton(OhIcons.back, label: 'Back', onTap: onBack ?? () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 4),
-          Expanded(child: Text(title, style: oh.heading, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          ?trailing,
-        ]),
+        child: Row(
+          children: [
+            OhIconButton(
+              OhIcons.back,
+              label: 'Back',
+              onTap: onBack ?? () => Navigator.of(context).maybePop(),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(title, style: oh.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            ?trailing,
+          ],
+        ),
       ),
     );
   }
@@ -152,7 +180,9 @@ class OhIconButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox.square(
-            dimension: 48, child: Center(child: OhIcon(icon, color: color ?? Oh.of(context).text2))),
+          dimension: 48,
+          child: Center(child: OhIcon(icon, color: color ?? Oh.of(context).text2)),
+        ),
       ),
     );
   }
@@ -162,7 +192,14 @@ enum OhButtonKind { primary, secondary, quiet, danger }
 
 /// A pill. Primary is the one action of a screen; quiet is a text link with a full touch target.
 class OhButton extends StatelessWidget {
-  const OhButton(this.label, {super.key, required this.onTap, this.kind = OhButtonKind.primary, this.icon, this.height});
+  const OhButton(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.kind = OhButtonKind.primary,
+    this.icon,
+    this.height,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -194,11 +231,17 @@ class OhButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (icon != null) ...[OhIcon(icon!, color: fg, size: 22), const SizedBox(width: 10)],
+                if (icon != null) ...[
+                  OhIcon(icon!, color: fg, size: 22),
+                  const SizedBox(width: 10),
+                ],
                 Flexible(
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      style: (kind == OhButtonKind.quiet ? oh.body.copyWith(fontSize: 15) : oh.button).copyWith(color: fg)),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: (kind == OhButtonKind.quiet ? oh.body.copyWith(fontSize: 15) : oh.button)
+                        .copyWith(color: fg),
+                  ),
                 ),
               ],
             ),
@@ -279,29 +322,34 @@ class OhRoundControl extends StatelessWidget {
           opacity: onTap == null ? 0.38 : 1,
           child: SizedBox(
             width: size,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: lit ? oh.beam : oh.raised,
-                  border: ring == null ? null : Border.all(color: ring!, width: 2),
-                  boxShadow: lit && !oh.light
-                      ? [BoxShadow(color: oh.beam.withValues(alpha: 0.55), blurRadius: 28)]
-                      : const [],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: lit ? oh.beam : oh.raised,
+                    border: ring == null ? null : Border.all(color: ring!, width: 2),
+                    boxShadow: lit && !oh.light
+                        ? [BoxShadow(color: oh.beam.withValues(alpha: 0.55), blurRadius: 28)]
+                        : const [],
+                  ),
+                  child: Center(child: OhIcon(icon, size: 26, color: lit ? oh.onLit : oh.text)),
                 ),
-                child: Center(child: OhIcon(icon, size: 26, color: lit ? oh.onLit : oh.text)),
-              ),
-              const SizedBox(height: 8),
-              Text(label,
+                const SizedBox(height: 8),
+                Text(
+                  label,
                   style: oh.label.copyWith(fontSize: 12, fontWeight: FontWeight.w400),
                   maxLines: 1,
                   overflow: TextOverflow.visible,
-                  softWrap: false),
-            ]),
+                  softWrap: false,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -339,7 +387,10 @@ class OhSwitch extends StatelessWidget {
             width: 72,
             height: 44,
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: value ? on : oh.raised, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(
+              color: value ? on : oh.raised,
+              borderRadius: BorderRadius.circular(22),
+            ),
             child: AnimatedAlign(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
@@ -347,7 +398,10 @@ class OhSwitch extends StatelessWidget {
               child: Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: value ? oh.onLit : oh.text3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: value ? oh.onLit : oh.text3,
+                ),
               ),
             ),
           ),
@@ -381,16 +435,19 @@ class OhRow extends StatelessWidget {
     required ValueChanged<bool>? onChanged,
     Color? color,
     bool strong = false,
-  }) =>
-      OhRow(
-        key: key,
-        title: title,
-        detail: detail,
-        strong: strong,
-        minHeight: 64,
-        onTap: onChanged == null ? null : () => onChanged(!value),
-        trailing: ExcludeSemantics(child: IgnorePointer(child: OhSwitch(value: value, onChanged: onChanged, color: color))),
-      );
+  }) => OhRow(
+    key: key,
+    title: title,
+    detail: detail,
+    strong: strong,
+    minHeight: 64,
+    onTap: onChanged == null ? null : () => onChanged(!value),
+    trailing: ExcludeSemantics(
+      child: IgnorePointer(
+        child: OhSwitch(value: value, onChanged: onChanged, color: color),
+      ),
+    ),
+  );
 
   final String title;
   final String? detail;
@@ -416,32 +473,44 @@ class OhRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 14)],
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(title, style: (strong ? oh.rowTitleStrong : oh.rowTitle).copyWith(color: color)),
-                  if (detail != null) ...[const SizedBox(height: 2), Text(detail!, style: oh.small)],
-                ]),
-              ),
-              if (value != null) ...[
-                const SizedBox(width: 14),
-                // Half the screen at most, so that a long value wraps instead of pushing the row wider.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
-                  child: Text(
-                    value!,
-                    textAlign: TextAlign.end,
-                    style: oh.body.copyWith(fontSize: 15, color: oh.text2),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 14)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: (strong ? oh.rowTitleStrong : oh.rowTitle).copyWith(color: color),
+                      ),
+                      if (detail != null) ...[
+                        const SizedBox(height: 2),
+                        Text(detail!, style: oh.small),
+                      ],
+                    ],
                   ),
                 ),
+                if (value != null) ...[
+                  const SizedBox(width: 14),
+                  // Half the screen at most, so that a long value wraps instead of pushing the row wider.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
+                    child: Text(
+                      value!,
+                      textAlign: TextAlign.end,
+                      style: oh.body.copyWith(fontSize: 15, color: oh.text2),
+                    ),
+                  ),
+                ],
+                if (trailing != null) ...[const SizedBox(width: 14), trailing!],
+                if (trailing == null && onTap != null) ...[
+                  const SizedBox(width: 14),
+                  OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
+                ],
               ],
-              if (trailing != null) ...[const SizedBox(width: 14), trailing!],
-              if (trailing == null && onTap != null) ...[
-                const SizedBox(width: 14),
-                OhIcon(OhIcons.chevron, size: 20, stroke: 2, color: oh.text2),
-              ],
-            ]),
+            ),
           ),
         ),
       ),
@@ -451,7 +520,13 @@ class OhRow extends StatelessWidget {
 
 /// Two or three pills of which one is chosen.
 class OhSegments<T> extends StatelessWidget {
-  const OhSegments({super.key, required this.options, required this.value, required this.onChanged, this.color});
+  const OhSegments({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.color,
+  });
 
   final Map<T, String> options;
   final T value;
@@ -463,39 +538,43 @@ class OhSegments<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
-    return Row(children: [
-      for (final (i, entry) in options.entries.indexed) ...[
-        if (i > 0) const SizedBox(width: 8),
-        Expanded(
-          child: Semantics(
-            button: true,
-            selected: entry.key == value,
-            child: _Pressable(
-              onTap: onChanged == null ? null : () => onChanged!(entry.key),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                height: 56,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: entry.key == value ? (color ?? oh.text) : oh.raised,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Text(
-                  entry.value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: oh.button.copyWith(
-                    color: entry.key == value ? (color == null ? oh.voidColor : oh.onLit) : oh.text,
-                    fontWeight: entry.key == value ? FontWeight.w600 : FontWeight.w500,
+    return Row(
+      children: [
+        for (final (i, entry) in options.entries.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: entry.key == value,
+              child: _Pressable(
+                onTap: onChanged == null ? null : () => onChanged!(entry.key),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 56,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: entry.key == value ? (color ?? oh.text) : oh.raised,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Text(
+                    entry.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: oh.button.copyWith(
+                      color: entry.key == value
+                          ? (color == null ? oh.voidColor : oh.onLit)
+                          : oh.text,
+                      fontWeight: entry.key == value ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -533,46 +612,56 @@ class OhSlider extends StatelessWidget {
       value: format?.call(value) ?? '${value.round()}',
       // The width is read when a finger moves, not with a LayoutBuilder: a page that scrolls
       // measures its content, and a LayoutBuilder cannot be measured.
-      child: Builder(builder: (context) {
-        double at(double dx) => min + (dx / context.size!.width).clamp(0.0, 1.0) * (max - min);
-        void set(double dx) => onChanged(at(dx));
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragUpdate: (d) => set(d.localPosition.dx),
-          onHorizontalDragEnd: (_) => onChangeEnd?.call(value),
-          onTapUp: (d) {
-            set(d.localPosition.dx);
-            onChangeEnd?.call(at(d.localPosition.dx));
-          },
-          child: Container(
-            height: 60,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(30)),
-            child: Stack(children: [
-              FractionallySizedBox(
-                widthFactor: fraction,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    gradient: LinearGradient(colors: [c.withValues(alpha: 0.25), c.withValues(alpha: 0.75)]),
+      child: Builder(
+        builder: (context) {
+          double at(double dx) => min + (dx / context.size!.width).clamp(0.0, 1.0) * (max - min);
+          void set(double dx) => onChanged(at(dx));
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragUpdate: (d) => set(d.localPosition.dx),
+            onHorizontalDragEnd: (_) => onChangeEnd?.call(value),
+            onTapUp: (d) {
+              set(d.localPosition.dx);
+              onChangeEnd?.call(at(d.localPosition.dx));
+            },
+            child: Container(
+              height: 60,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(30)),
+              child: Stack(
+                children: [
+                  FractionallySizedBox(
+                    widthFactor: fraction,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        gradient: LinearGradient(
+                          colors: [c.withValues(alpha: 0.25), c.withValues(alpha: 0.75)],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(label, style: oh.button)),
+                          Text(
+                            format?.call(value) ?? '${value.round()}',
+                            style: oh.num(22).copyWith(height: 1, letterSpacing: 0),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(children: [
-                    Expanded(child: Text(label, style: oh.button)),
-                    Text(format?.call(value) ?? '${value.round()}',
-                        style: oh.num(22).copyWith(height: 1, letterSpacing: 0)),
-                  ]),
-                ),
-              ),
-            ]),
-          ),
-        );
-      }),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -603,18 +692,28 @@ class OhNumeral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Text.rich(
-        TextSpan(text: value, style: oh.num(size, color: color), children: [
-          if (unit != null)
-            TextSpan(text: ' $unit', style: oh.num(size * 0.35, color: oh.text2).copyWith(letterSpacing: 0)),
-        ]),
-        maxLines: 1,
-        softWrap: false,
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-      ),
-      if (caption != null) ...[const SizedBox(height: 4), OhCaps(caption!)],
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text.rich(
+          TextSpan(
+            text: value,
+            style: oh.num(size, color: color),
+            children: [
+              if (unit != null)
+                TextSpan(
+                  text: ' $unit',
+                  style: oh.num(size * 0.35, color: oh.text2).copyWith(letterSpacing: 0),
+                ),
+            ],
+          ),
+          maxLines: 1,
+          softWrap: false,
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+        ),
+        if (caption != null) ...[const SizedBox(height: 4), OhCaps(caption!)],
+      ],
+    );
   }
 }
 
@@ -627,19 +726,28 @@ class OhDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-          boxShadow: glow && !Oh.of(context).light ? [BoxShadow(color: color, blurRadius: size)] : const [],
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: color,
+      boxShadow: glow && !Oh.of(context).light
+          ? [BoxShadow(color: color, blurRadius: size)]
+          : const [],
+    ),
+  );
 }
 
 /// A rounded panel on the raised colour: a status line, a card.
 class OhPanel extends StatelessWidget {
-  const OhPanel({super.key, required this.child, this.radius = 36, this.padding, this.onTap, this.color});
+  const OhPanel({
+    super.key,
+    required this.child,
+    this.radius = 36,
+    this.padding,
+    this.onTap,
+    this.color,
+  });
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry? padding;
@@ -650,7 +758,10 @@ class OhPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final panel = Container(
       padding: padding ?? const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: BoxDecoration(color: color ?? Oh.of(context).raised, borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(
+        color: color ?? Oh.of(context).raised,
+        borderRadius: BorderRadius.circular(radius),
+      ),
       child: child,
     );
     return onTap == null ? panel : _Pressable(onTap: onTap, child: panel);
@@ -675,20 +786,23 @@ class TapMarks extends StatelessWidget {
     final count = taps.length > slots ? taps.length : slots;
     return Semantics(
       label: taps.isEmpty ? 'No taps yet' : taps.map((t) => t == 'l' ? 'long' : 'short').join(', '),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < count; i++) ...[
-          if (i > 0) SizedBox(width: height * 0.6),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            width: i < taps.length && taps[i] == 'l' ? height * 2.6 : height,
-            height: height,
-            decoration: BoxDecoration(
-              color: i < taps.length ? (color ?? oh.text) : oh.ledOff,
-              borderRadius: BorderRadius.circular(height / 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) SizedBox(width: height * 0.6),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: i < taps.length && taps[i] == 'l' ? height * 2.6 : height,
+              height: height,
+              decoration: BoxDecoration(
+                color: i < taps.length ? (color ?? oh.text) : oh.ledOff,
+                borderRadius: BorderRadius.circular(height / 2),
+              ),
             ),
-          ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -722,9 +836,12 @@ class OledPreview extends StatelessWidget {
               child: lines.isEmpty
                   ? null
                   : Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        for (final (i, line) in lines.indexed)
-                          Text(line,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (i, line) in lines.indexed)
+                            Text(
+                              line,
                               maxLines: 1,
                               textScaler: TextScaler.noScaling,
                               style: TextStyle(
@@ -733,8 +850,10 @@ class OledPreview extends StatelessWidget {
                                 fontSize: i == 0 && lines.length > 1 ? 26 : 14,
                                 height: 1.05,
                                 color: const Color(0xFFEAF2FF),
-                              )),
-                      ]),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -750,17 +869,22 @@ class _OledPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => draw(
-      canvas,
-      Paint()
-        ..color = const Color(0xFFEAF2FF)
-        ..isAntiAlias = false);
+    canvas,
+    Paint()
+      ..color = const Color(0xFFEAF2FF)
+      ..isAntiAlias = false,
+  );
 
   @override
   bool shouldRepaint(_OledPainter oldDelegate) => true;
 }
 
 /// Opens a bottom sheet in the design's style: surface colour, 28 radius, a grabber.
-Future<T?> showOhSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
+Future<T?> showOhSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool scrollControlled = true,
+}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: scrollControlled,
@@ -781,14 +905,21 @@ class OhSheet extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(24, 12, 24, 28 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Center(
-              child: Container(
-                  width: 40, height: 4, decoration: BoxDecoration(color: oh.line, borderRadius: BorderRadius.circular(2))),
-            ),
-            const SizedBox(height: 14),
-            child,
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: oh.line, borderRadius: BorderRadius.circular(2)),
+                ),
+              ),
+              const SizedBox(height: 14),
+              child,
+            ],
+          ),
         ),
       ),
     );
@@ -827,28 +958,30 @@ class OhField extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 60),
       padding: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(30)),
-      child: Row(children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 12)],
-        Expanded(
-          child: TextField(
-            controller: controller,
-            autofocus: autofocus,
-            maxLength: maxLength,
-            obscureText: obscure,
-            textInputAction: action,
-            onSubmitted: onSubmitted,
-            onChanged: onChanged,
-            style: oh.body.copyWith(fontSize: 18),
-            cursorColor: oh.text,
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              counterText: '',
-              hintText: hint,
-              hintStyle: oh.body.copyWith(fontSize: 18, color: oh.text3),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
+          Expanded(
+            child: TextField(
+              controller: controller,
+              autofocus: autofocus,
+              maxLength: maxLength,
+              obscureText: obscure,
+              textInputAction: action,
+              onSubmitted: onSubmitted,
+              onChanged: onChanged,
+              style: oh.body.copyWith(fontSize: 18),
+              cursorColor: oh.text,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                counterText: '',
+                hintText: hint,
+                hintStyle: oh.body.copyWith(fontSize: 18, color: oh.text3),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -861,24 +994,35 @@ class SignalBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
-    final bars = rssi >= -60 ? 4 : rssi >= -72 ? 3 : rssi >= -84 ? 2 : 1;
+    final bars = rssi >= -60
+        ? 4
+        : rssi >= -72
+        ? 3
+        : rssi >= -84
+        ? 2
+        : 1;
     return Semantics(
       label: 'Signal: $bars of 4 bars',
       child: SizedBox(
         width: 28,
         height: 28,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const SizedBox(width: 3),
-            Container(
-              width: 4,
-              height: 6.0 + 5 * i,
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration:
-                  BoxDecoration(color: i < bars ? oh.text : oh.line, borderRadius: BorderRadius.circular(1.5)),
-            ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 3),
+              Container(
+                width: 4,
+                height: 6.0 + 5 * i,
+                margin: const EdgeInsets.only(bottom: 4),
+                decoration: BoxDecoration(
+                  color: i < bars ? oh.text : oh.line,
+                  borderRadius: BorderRadius.circular(1.5),
+                ),
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }

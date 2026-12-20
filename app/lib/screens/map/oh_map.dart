@@ -57,7 +57,11 @@ class _OhMapState extends State<OhMap> {
   CameraFit? get _fit {
     final line = widget.line;
     if (line == null) return null;
-    return CameraFit.coordinates(coordinates: line.map(_latLng).toList(), padding: widget.padding, maxZoom: 17);
+    return CameraFit.coordinates(
+      coordinates: line.map(_latLng).toList(),
+      padding: widget.padding,
+      maxZoom: 17,
+    );
   }
 
   @override
@@ -70,7 +74,10 @@ class _OhMapState extends State<OhMap> {
       _controller.fitCamera(fit);
       // Fitting turns the map back to north.
       if (widget.rotation != 0) _controller.rotate(widget.rotation);
-    } else if (fit == null && widget.pin == null && old.position == null && widget.position != null) {
+    } else if (fit == null &&
+        widget.pin == null &&
+        old.position == null &&
+        widget.position != null) {
       _controller.move(_latLng(widget.position!), _zoom);
     }
   }
@@ -116,7 +123,9 @@ class _OhMapState extends State<OhMap> {
         backgroundColor: palette.land,
         interactionOptions: InteractionOptions(
           // Two fingers do not turn the map: its direction belongs to the direction button.
-          flags: widget.interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
+          flags: widget.interactive
+              ? InteractiveFlag.all & ~InteractiveFlag.rotate
+              : InteractiveFlag.none,
         ),
         onLongPress: widget.onLongPress == null
             ? null
@@ -125,48 +134,60 @@ class _OhMapState extends State<OhMap> {
       ),
       children: [
         ?tileLayer,
-        PolylineLayer(polylines: [
-          for (final other in widget.others)
-            Polyline(points: other.map(_latLng).toList(), strokeWidth: 3, color: oh.text3.withValues(alpha: 0.4)),
-          if (line != null) ...[
-            Polyline(points: line.map(_latLng).toList(), strokeWidth: 18, color: oh.go.withValues(alpha: 0.22)),
-            Polyline(points: line.map(_latLng).toList(), strokeWidth: 6, color: oh.go),
+        PolylineLayer(
+          polylines: [
+            for (final other in widget.others)
+              Polyline(
+                points: other.map(_latLng).toList(),
+                strokeWidth: 3,
+                color: oh.text3.withValues(alpha: 0.4),
+              ),
+            if (line != null) ...[
+              Polyline(
+                points: line.map(_latLng).toList(),
+                strokeWidth: 18,
+                color: oh.go.withValues(alpha: 0.22),
+              ),
+              Polyline(points: line.map(_latLng).toList(), strokeWidth: 6, color: oh.go),
+            ],
           ],
-        ]),
-        MarkerLayer(markers: [
-          if (widget.position != null)
-            Marker(
-              point: _latLng(widget.position!),
-              width: 22,
-              height: 22,
-              child: _Dot(fill: oh.voidColor, edge: oh.text, label: 'You are here'),
-            ),
-          if (line != null)
-            Marker(
-              point: _latLng(line.last),
-              width: 26,
-              height: 26,
-              child: _Dot(fill: oh.go, edge: oh.voidColor, label: 'Destination'),
-            ),
-          if (widget.pin != null)
-            Marker(
-              point: _latLng(widget.pin!),
-              width: 54,
-              height: 54,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: oh.text.withValues(alpha: 0.35), width: 2),
-                ),
-                child: Center(
-                  child: SizedBox.square(
-                    dimension: 24,
-                    child: _Dot(fill: oh.text, edge: oh.voidColor, label: 'Dropped pin'),
+        ),
+        MarkerLayer(
+          markers: [
+            if (widget.position != null)
+              Marker(
+                point: _latLng(widget.position!),
+                width: 22,
+                height: 22,
+                child: _Dot(fill: oh.voidColor, edge: oh.text, label: 'You are here'),
+              ),
+            if (line != null)
+              Marker(
+                point: _latLng(line.last),
+                width: 26,
+                height: 26,
+                child: _Dot(fill: oh.go, edge: oh.voidColor, label: 'Destination'),
+              ),
+            if (widget.pin != null)
+              Marker(
+                point: _latLng(widget.pin!),
+                width: 54,
+                height: 54,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: oh.text.withValues(alpha: 0.35), width: 2),
+                  ),
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 24,
+                      child: _Dot(fill: oh.text, edge: oh.voidColor, label: 'Dropped pin'),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ]),
+          ],
+        ),
       ],
     );
   }
@@ -182,9 +203,13 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: label,
-        child: DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, color: fill, border: Border.all(color: edge, width: 4)),
-        ),
-      );
+    label: label,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: Border.all(color: edge, width: 4),
+      ),
+    ),
+  );
 }

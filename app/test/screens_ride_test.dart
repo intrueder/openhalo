@@ -62,7 +62,11 @@ class _Notifier implements LocalNotifier {
   @override
   Future<void> init({required VoidCallback onToggleLight}) async {}
   @override
-  Future<void> showOngoing({required String title, required String body, required String actionLabel}) async {}
+  Future<void> showOngoing({
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) async {}
   @override
   Future<void> cancelOngoing() async {}
   @override
@@ -75,7 +79,8 @@ class _Weather implements WeatherClient {
   RainForecast? reply;
 
   @override
-  Future<RainForecast?> forecast({required double latitude, required double longitude}) async => reply;
+  Future<RainForecast?> forecast({required double latitude, required double longitude}) async =>
+      reply;
 }
 
 class _Permissions implements AlertPermissions {
@@ -169,16 +174,24 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OhPage(
-        child: GestureDetector(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RideScreen())),
-          child: const Text('Home'),
-        ),
-      );
+    child: GestureDetector(
+      onTap: () =>
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RideScreen())),
+      child: const Text('Home'),
+    ),
+  );
 }
 
 RideSummary sampleRide() {
   // A sample line: a staircase to the north-east.
-  const corners = [(0.0, 0.0), (0.0, 2500.0), (1250.0, 2500.0), (1250.0, 5000.0), (2500.0, 5000.0), (2500.0, 6900.0)];
+  const corners = [
+    (0.0, 0.0),
+    (0.0, 2500.0),
+    (1250.0, 2500.0),
+    (1250.0, 5000.0),
+    (2500.0, 5000.0),
+    (2500.0, 6900.0),
+  ];
   return RideSummary(
     title: 'Marché Jean-Talon',
     kind: RideKind.route,
@@ -191,7 +204,10 @@ RideSummary sampleRide() {
       maxSpeed: 9.5,
       climb: 96,
     ),
-    trace: [for (final (east, north) in corners) at(east * 0.95 + north * 0.31, north * 0.95 - east * 0.31)],
+    trace: [
+      for (final (east, north) in corners)
+        at(east * 0.95 + north * 0.31, north * 0.95 - east * 0.31),
+    ],
   );
 }
 
@@ -225,7 +241,11 @@ void main() {
       ..street = 'Rue Rachel Est'
       ..time = const Duration(minutes: 12);
     await start(rig);
-    await h.show(tester, fromHome ? const _Home() : RideScreen(share: share ?? shareRide), light: light);
+    await h.show(
+      tester,
+      fromHome ? const _Home() : RideScreen(share: share ?? shareRide),
+      light: light,
+    );
     if (fromHome) {
       await tester.tap(find.text('Home'));
       await h.settle(tester);
@@ -236,40 +256,62 @@ void main() {
   /// What the phone was asked to vibrate: "heavyImpact", "selectionClick", or "long".
   List<String> haptics(WidgetTester tester) {
     final log = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
       if (call.method == 'HapticFeedback.vibrate') {
-        log.add(call.arguments == null ? 'long' : '${call.arguments}'.replaceFirst('HapticFeedbackType.', ''));
+        log.add(
+          call.arguments == null
+              ? 'long'
+              : '${call.arguments}'.replaceFirst('HapticFeedbackType.', ''),
+        );
       }
       return null;
     });
     addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     return log;
   }
 
   Place place(double east, double north, [String name = market]) =>
       Place(name: name, detail: 'Montréal', position: at(east, north));
 
-  testWidgets('before the first position it waits for GPS; going back ends the ride and returns Home',
-      (tester) async {
-    final rig = await open(tester, fromHome: true, start: (rig) => rig.rideTo(tester, place(2300, -1900)));
-    expect(find.text('Waiting for GPS'), findsOneWidget);
-    expect(rich('Finding you'), findsOneWidget);
-    expect(find.text('Stay in the open for a moment'), findsOneWidget);
-    expect(rich('4.2 km left'), findsOneWidget);
-    expect(scene(tester), const HaloScene.searching());
-    await rig.h.shoot(tester, 'ride_gps');
+  testWidgets(
+    'before the first position it waits for GPS; going back ends the ride and returns Home',
+    (tester) async {
+      final rig = await open(
+        tester,
+        fromHome: true,
+        start: (rig) => rig.rideTo(tester, place(2300, -1900)),
+      );
+      expect(find.text('Waiting for GPS'), findsOneWidget);
+      expect(rich('Finding you'), findsOneWidget);
+      expect(find.text('Stay in the open for a moment'), findsOneWidget);
+      expect(rich('4.2 km left'), findsOneWidget);
+      expect(scene(tester), const HaloScene.searching());
+      await rig.h.shoot(tester, 'ride_gps');
 
-    await tester.binding.handlePopRoute();
-    await rig.h.settle(tester);
-    expect(rig.nav.phase, NavPhase.idle);
-    expect(find.byType(RideScreen), findsNothing);
-    expect(find.text('Home'), findsOneWidget);
-  });
+      await tester.binding.handlePopRoute();
+      await rig.h.settle(tester);
+      expect(rig.nav.phase, NavPhase.idle);
+      expect(find.byType(RideScreen), findsNothing);
+      expect(find.text('Home'), findsOneWidget);
+    },
+  );
 
   for (final light in [false, true]) {
-    testWidgets('far from a turn it says how long to go straight${light ? ', light theme' : ''}', (tester) async {
-      final rig = await open(tester, light: light, start: (rig) => rig.rideTo(tester, place(1200, -1900)));
+    testWidgets('far from a turn it says how long to go straight${light ? ', light theme' : ''}', (
+      tester,
+    ) async {
+      final rig = await open(
+        tester,
+        light: light,
+        start: (rig) => rig.rideTo(tester, place(1200, -1900)),
+      );
       await rig.fix(tester, 0, 0);
       await rig.h.settle(tester);
       expect(find.text('Straight on for'), findsOneWidget);
@@ -281,7 +323,9 @@ void main() {
     });
   }
 
-  testWidgets('near a turn it names it, grows the arc and vibrates at 100 m and 20 m', (tester) async {
+  testWidgets('near a turn it names it, grows the arc and vibrates at 100 m and 20 m', (
+    tester,
+  ) async {
     final log = haptics(tester);
     final rig = await open(tester, start: (rig) => rig.rideTo(tester, place(1200, -1900)));
     await rig.fix(tester, 0, 0);
@@ -316,15 +360,22 @@ void main() {
       ],
       destination: 'Canal loop',
     );
-    final rig = await open(tester, start: (rig) async {
-      unawaited(rig.nav.startGpx(route, from: GpxStart.fromHere));
-      await tester.pump();
-    });
+    final rig = await open(
+      tester,
+      start: (rig) async {
+        unawaited(rig.nav.startGpx(route, from: GpxStart.fromHere));
+        await tester.pump();
+      },
+    );
     await rig.fix(tester, 0, 0);
     await rig.fix(tester, 510, 0);
     await rig.h.settle(tester);
     expect(find.text('Turn left in'), findsOneWidget);
-    expect(find.text('Turn left'), findsNothing, reason: 'a turn without a street name is not said twice');
+    expect(
+      find.text('Turn left'),
+      findsNothing,
+      reason: 'a turn without a street name is not said twice',
+    );
     expect(scene(tester).angle, 270);
     expect(log, ['long']);
 
@@ -381,10 +432,13 @@ void main() {
       maneuvers: const [Maneuver(pointIndex: 1, angle: 90, text: 'Turn right')],
       destination: 'Lakeside loop',
     );
-    final rig = await open(tester, start: (rig) async {
-      unawaited(rig.nav.startGpx(route, from: GpxStart.fromHere));
-      await tester.pump();
-    });
+    final rig = await open(
+      tester,
+      start: (rig) async {
+        unawaited(rig.nav.startGpx(route, from: GpxStart.fromHere));
+        await tester.pump();
+      },
+    );
     for (final east in [0.0, 100.0, 200.0, 300.0, 250.0, 200.0, 160.0]) {
       await rig.fix(tester, east, 0);
     }
@@ -407,7 +461,9 @@ void main() {
     expect(find.text('Straight on for'), findsOneWidget);
   });
 
-  testWidgets('a route to a place cannot be reversed: ignore the warning or end the ride', (tester) async {
+  testWidgets('a route to a place cannot be reversed: ignore the warning or end the ride', (
+    tester,
+  ) async {
     final rig = await open(tester, start: (rig) => rig.rideTo(tester, place(1200, -1900)));
     for (final east in [0.0, 100.0, 200.0, 300.0, 250.0, 200.0, 160.0, 120.0]) {
       await rig.fix(tester, east, 0);
@@ -423,9 +479,15 @@ void main() {
     expect(find.text('Straight on for'), findsOneWidget);
   });
 
-  testWidgets('arriving fills the ring; Done shows the summary, and its Done goes Home', (tester) async {
+  testWidgets('arriving fills the ring; Done shows the summary, and its Done goes Home', (
+    tester,
+  ) async {
     final log = haptics(tester);
-    final rig = await open(tester, fromHome: true, start: (rig) => rig.rideTo(tester, place(2300, -2000)));
+    final rig = await open(
+      tester,
+      fromHome: true,
+      start: (rig) => rig.rideTo(tester, place(2300, -2000)),
+    );
     for (var east = 0.0; east <= 2300; east += 100) {
       await rig.fix(tester, east, 0, seconds: 24);
     }
@@ -442,7 +504,11 @@ void main() {
     expect(find.text(market), findsOneWidget);
     expect(rich('4.3 km in 17 min'), findsOneWidget);
     expect(scene(tester), const HaloScene.arrived());
-    expect(log, ['heavyImpact', 'selectionClick', 'selectionClick'], reason: 'a heavy impact, two ticks');
+    expect(log, [
+      'heavyImpact',
+      'selectionClick',
+      'selectionClick',
+    ], reason: 'a heavy impact, two ticks');
     await rig.h.shoot(tester, 'ride_arrived');
 
     await tester.tap(find.text('Done'));
@@ -460,10 +526,13 @@ void main() {
   });
 
   testWidgets('new rain shows in a banner and circles the ring for two laps', (tester) async {
-    final rig = await open(tester, start: (rig) async {
-      await rig.rideTo(tester, place(1200, -1900));
-      await rig.forecastRain(tester);
-    });
+    final rig = await open(
+      tester,
+      start: (rig) async {
+        await rig.rideTo(tester, place(1200, -1900));
+        await rig.forecastRain(tester);
+      },
+    );
     await rig.fix(tester, 0, 0);
     await rig.h.settle(tester);
     expect(rich('Rain in'), findsNothing);
@@ -484,10 +553,13 @@ void main() {
   });
 
   testWidgets('rain waits on the ring while a turn is under 100 m away', (tester) async {
-    final rig = await open(tester, start: (rig) async {
-      await rig.rideTo(tester, place(1200, -1900));
-      await rig.forecastRain(tester);
-    });
+    final rig = await open(
+      tester,
+      start: (rig) async {
+        await rig.rideTo(tester, place(1200, -1900));
+        await rig.forecastRain(tester);
+      },
+    );
     await rig.fix(tester, 0, 0);
     await rig.fix(tester, 1120, 0);
     unawaited(rig.alerts!.setRainEnabled(true).then((_) => rig.alerts!.checkRain()));
@@ -506,10 +578,15 @@ void main() {
 
   for (final light in [false, true]) {
     testWidgets('compass mode points at the place${light ? ', light theme' : ''}', (tester) async {
-      final rig = await open(tester, light: light, fromHome: true, start: (rig) async {
-        unawaited(rig.nav.startCompass(place(1697, 1697)));
-        await tester.pump();
-      });
+      final rig = await open(
+        tester,
+        light: light,
+        fromHome: true,
+        start: (rig) async {
+          unawaited(rig.nav.startCompass(place(1697, 1697)));
+          await tester.pump();
+        },
+      );
       expect(rich('Finding you'), findsOneWidget);
       await rig.fix(tester, 0, -20, seconds: 4);
       await rig.fix(tester, 0, -10, seconds: 4);
@@ -533,12 +610,19 @@ void main() {
   }
 
   testWidgets('with the halo out of reach the turns go on and a banner says so', (tester) async {
-    final rig = await open(tester, connected: false, start: (rig) => rig.rideTo(tester, place(1200, -1660)));
+    final rig = await open(
+      tester,
+      connected: false,
+      start: (rig) => rig.rideTo(tester, place(1200, -1660)),
+    );
     expect(rig.h.halo.phase, HaloPhase.disconnected);
     await rig.fix(tester, 0, 0);
     await rig.fix(tester, 960, 0);
     await rig.h.settle(tester);
-    expect(find.text('Halo out of reach. Reconnecting; your turns continue here on the phone.'), findsOneWidget);
+    expect(
+      find.text('Halo out of reach. Reconnecting; your turns continue here on the phone.'),
+      findsOneWidget,
+    );
     expect(find.text('Turn right in'), findsOneWidget);
     expect(rich('240'), findsOneWidget);
     expect(rich('1.9 km left · 8 min'), findsOneWidget);
@@ -546,7 +630,9 @@ void main() {
     await rig.h.shoot(tester, 'ride_lost');
   });
 
-  testWidgets('a free ride counts the distance; ending it shows the summary, which can be shared', (tester) async {
+  testWidgets('a free ride counts the distance; ending it shows the summary, which can be shared', (
+    tester,
+  ) async {
     final shared = <RideShare>[];
     final rig = await open(
       tester,
@@ -586,7 +672,11 @@ void main() {
     testWidgets('the summary of a sample ride${light ? ', light theme' : ''}', (tester) async {
       final h = Harness.paired();
       addTearDown(h.dispose);
-      await h.show(tester, RideSummaryScreen(ride: sampleRide(), onDone: () {}, share: (_) async {}), light: light);
+      await h.show(
+        tester,
+        RideSummaryScreen(ride: sampleRide(), onDone: () {}, share: (_) async {}),
+        light: light,
+      );
       expect(find.text(market), findsOneWidget);
       expect(find.text('Thursday 17 December · 18:04 to 18:42'), findsOneWidget);
       expect(rich('12.4'), findsOneWidget);

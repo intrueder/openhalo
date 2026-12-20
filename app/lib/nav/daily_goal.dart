@@ -30,9 +30,13 @@ class DailyGoal extends ChangeNotifier {
       _metres = (json['metres'] as num?)?.toDouble() ?? _metres;
       _minutes = json['minutes'] as int? ?? _minutes;
       _reachedOn = json['reachedOn'] as String?;
-      for (final MapEntry(:key, :value) in (json['days'] as Map<String, dynamic>? ?? const {}).entries) {
+      for (final MapEntry(:key, :value)
+          in (json['days'] as Map<String, dynamic>? ?? const {}).entries) {
         _days[key] = switch (value) {
-          [final num metres, final int seconds] => DayTotal(metres: metres.toDouble(), seconds: seconds),
+          [final num metres, final int seconds] => DayTotal(
+            metres: metres.toDouble(),
+            seconds: seconds,
+          ),
           _ => throw FormatException('Day $key is not [metres, seconds]: $value'),
         };
       }
@@ -99,7 +103,9 @@ class DailyGoal extends ChangeNotifier {
   int get percent => (progress * 100).floor();
 
   double _progress(DayTotal total) {
-    final done = _kind == GoalKind.distance ? total.metres / _metres : total.seconds / (_minutes * 60);
+    final done = _kind == GoalKind.distance
+        ? total.metres / _metres
+        : total.seconds / (_minutes * 60);
     return done.isFinite ? done.clamp(0.0, 1.0) : 0;
   }
 
@@ -157,18 +163,19 @@ class DailyGoal extends ChangeNotifier {
   }
 
   Future<void> _save() => store.write(
-        _key,
-        jsonEncode({
-          'enabled': _enabled,
-          'kind': _kind.name,
-          'metres': _metres,
-          'minutes': _minutes,
-          'reachedOn': _reachedOn,
-          'days': {
-            for (final MapEntry(:key, :value) in _days.entries) key: [value.metres.round(), value.seconds],
-          },
-        }),
-      );
+    _key,
+    jsonEncode({
+      'enabled': _enabled,
+      'kind': _kind.name,
+      'metres': _metres,
+      'minutes': _minutes,
+      'reachedOn': _reachedOn,
+      'days': {
+        for (final MapEntry(:key, :value) in _days.entries)
+          key: [value.metres.round(), value.seconds],
+      },
+    }),
+  );
 
   static String _day(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

@@ -17,7 +17,12 @@ import 'support/harness.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<Harness> open(WidgetTester tester, Widget screen, {bool light = false, bool links = true}) async {
+  Future<Harness> open(
+    WidgetTester tester,
+    Widget screen, {
+    bool light = false,
+    bool links = true,
+  }) async {
     final h = Harness.paired();
     if (links) {
       for (final name in ['ringCards', 'alerts', 'dailyGoal', 'routes']) {
@@ -50,52 +55,69 @@ void main() {
   /// Stands in for the phone's clipboard; returns a reader of what it holds.
   String? Function() clipboard(WidgetTester tester) {
     String? held;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
       if (call.method == 'Clipboard.setData') held = (call.arguments as Map)['text'] as String?;
       if (call.method == 'Clipboard.getData') return {'text': held};
       return null;
     });
     addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     return () => held;
   }
 
   for (final light in [false, true]) {
-    testWidgets('Settings lists the device, the features and the app choices${light ? ', light theme' : ''}',
-        (tester) async {
-      final h = await open(tester, const SettingsScreen(), light: light);
-      expect(find.text('Commuter'), findsOneWidget);
-      expect(find.textContaining('Connected · 82% · firmware'), findsOneWidget);
-      for (final row in ['Ring cards', 'Tap shortcuts', 'Alerts', 'Daily goal', 'Routes', 'Display tools']) {
-        expect(find.text(row), findsOneWidget, reason: row);
-      }
-      await h.shoot(tester, light ? 'settings_main_light' : 'settings_main');
-      if (light) {
+    testWidgets(
+      'Settings lists the device, the features and the app choices${light ? ', light theme' : ''}',
+      (tester) async {
+        final h = await open(tester, const SettingsScreen(), light: light);
+        expect(find.text('Commuter'), findsOneWidget);
+        expect(find.textContaining('Connected · 82% · firmware'), findsOneWidget);
+        for (final row in [
+          'Ring cards',
+          'Tap shortcuts',
+          'Alerts',
+          'Daily goal',
+          'Routes',
+          'Display tools',
+        ]) {
+          expect(find.text(row), findsOneWidget, reason: row);
+        }
+        await h.shoot(tester, light ? 'settings_main_light' : 'settings_main');
+        if (light) {
+          h.dispose();
+          return;
+        }
+
+        await press(tester, h, find.text('Imperial · mi'));
+        expect(h.settings.metric, isFalse);
+        await press(tester, h, find.text('Vibrate before each turn'));
+        expect(h.settings.getBool(turnVibrationKey, fallback: true), isFalse);
+        await press(tester, h, find.text('24-hour clock'));
+        expect(h.settings.is24h, isFalse);
+
+        await press(tester, h, find.text('Theme'));
+        await h.settle(tester);
+        await tester.tap(find.text('Light'));
+        await h.settle(tester);
+        expect(h.settings.themeMode, ThemeMode.light);
+
+        await press(tester, h, find.text('Alerts'));
+        await h.settle(tester);
+        expect(find.text('Screen of alerts'), findsOneWidget);
         h.dispose();
-        return;
-      }
-
-      await press(tester, h, find.text('Imperial · mi'));
-      expect(h.settings.metric, isFalse);
-      await press(tester, h, find.text('Vibrate before each turn'));
-      expect(h.settings.getBool(turnVibrationKey, fallback: true), isFalse);
-      await press(tester, h, find.text('24-hour clock'));
-      expect(h.settings.is24h, isFalse);
-
-      await press(tester, h, find.text('Theme'));
-      await h.settle(tester);
-      await tester.tap(find.text('Light'));
-      await h.settle(tester);
-      expect(h.settings.themeMode, ThemeMode.light);
-
-      await press(tester, h, find.text('Alerts'));
-      await h.settle(tester);
-      expect(find.text('Screen of alerts'), findsOneWidget);
-      h.dispose();
-    });
+      },
+    );
   }
 
-  testWidgets('Settings hides the rows of screens that are not there, and opens its own', (tester) async {
+  testWidgets('Settings hides the rows of screens that are not there, and opens its own', (
+    tester,
+  ) async {
     final h = await open(tester, const SettingsScreen(), links: false);
     for (final row in ['Ring cards', 'Alerts', 'Daily goal', 'Routes']) {
       expect(find.text(row), findsNothing, reason: row);
@@ -106,7 +128,9 @@ void main() {
     h.dispose();
   });
 
-  testWidgets('the device screen renames, syncs the clock and turns the device off', (tester) async {
+  testWidgets('the device screen renames, syncs the clock and turns the device off', (
+    tester,
+  ) async {
     final h = await open(tester, const DeviceScreen());
     expect(find.text('SH2DEMO0001'), findsOneWidget);
     expect(find.text('…10:02'), findsOneWidget);
@@ -130,7 +154,11 @@ void main() {
 
     await press(tester, h, find.text('Turn the device off'));
     await h.settle(tester);
-    expect(h.device.commands, isNot(contains(equals([4, 4]))), reason: 'only after the confirmation');
+    expect(
+      h.device.commands,
+      isNot(contains(equals([4, 4]))),
+      reason: 'only after the confirmation',
+    );
     await press(tester, h, find.text('Turn it off'));
     expect(h.device.commands, contains(equals([4, 4])));
     expect(h.halo.phase, HaloPhase.disconnected);
@@ -157,7 +185,11 @@ void main() {
     expect(find.text('Next card'), findsOneWidget);
     await h.shoot(tester, 'settings_tap_shortcuts');
 
-    expect(find.text('Short'), findsNothing, reason: 'the marks say it; the name is for screen readers');
+    expect(
+      find.text('Short'),
+      findsNothing,
+      reason: 'the marks say it; the name is for screen readers',
+    );
     await tester.tap(find.text('Nothing').first);
     await h.settle(tester);
     await tester.tap(find.text('Show battery').last);
@@ -283,7 +315,9 @@ void main() {
     h.dispose();
   });
 
-  testWidgets('Settings and the device screen hold at twice the text size on a small phone', (tester) async {
+  testWidgets('Settings and the device screen hold at twice the text size on a small phone', (
+    tester,
+  ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final h = await open(tester, const SettingsScreen());

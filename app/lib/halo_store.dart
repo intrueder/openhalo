@@ -20,19 +20,19 @@ class SavedHalo {
   });
 
   factory SavedHalo.fromJson(Map<String, dynamic> json) => SavedHalo(
-        id: json['id'] as String,
-        name: json['name'] as String? ?? 'SmartHalo',
-        password: json['password'] as String,
-        awaitingReboot: json['awaitingReboot'] as bool? ?? false,
-        alarmArmed: json['alarmArmed'] as bool? ?? false,
-        tapCode: json['tapCode'] as String? ?? '',
-        lightBrightness: json['lightBrightness'] as int? ?? 100,
-        lightBlinking: json['lightBlinking'] as bool? ?? false,
-        blinkUnlocked: json['blinkUnlocked'] as bool? ?? false,
-        lightAuto: json['lightAuto'] as bool? ?? false,
-        alarmVigilant: json['alarmVigilant'] as bool? ?? false,
-        touchSounds: json['touchSounds'] as bool? ?? true,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String? ?? 'SmartHalo',
+    password: json['password'] as String,
+    awaitingReboot: json['awaitingReboot'] as bool? ?? false,
+    alarmArmed: json['alarmArmed'] as bool? ?? false,
+    tapCode: json['tapCode'] as String? ?? '',
+    lightBrightness: json['lightBrightness'] as int? ?? 100,
+    lightBlinking: json['lightBlinking'] as bool? ?? false,
+    blinkUnlocked: json['blinkUnlocked'] as bool? ?? false,
+    lightAuto: json['lightAuto'] as bool? ?? false,
+    alarmVigilant: json['alarmVigilant'] as bool? ?? false,
+    touchSounds: json['touchSounds'] as bool? ?? true,
+  );
 
   /// Bluetooth address of the device.
   final String id;
@@ -73,36 +73,35 @@ class SavedHalo {
     bool? lightAuto,
     bool? alarmVigilant,
     bool? touchSounds,
-  }) =>
-      SavedHalo(
-        id: id,
-        name: name ?? this.name,
-        password: password,
-        awaitingReboot: awaitingReboot ?? this.awaitingReboot,
-        alarmArmed: alarmArmed ?? this.alarmArmed,
-        tapCode: tapCode ?? this.tapCode,
-        lightBrightness: lightBrightness ?? this.lightBrightness,
-        lightBlinking: lightBlinking ?? this.lightBlinking,
-        blinkUnlocked: blinkUnlocked ?? this.blinkUnlocked,
-        lightAuto: lightAuto ?? this.lightAuto,
-        alarmVigilant: alarmVigilant ?? this.alarmVigilant,
-        touchSounds: touchSounds ?? this.touchSounds,
-      );
+  }) => SavedHalo(
+    id: id,
+    name: name ?? this.name,
+    password: password,
+    awaitingReboot: awaitingReboot ?? this.awaitingReboot,
+    alarmArmed: alarmArmed ?? this.alarmArmed,
+    tapCode: tapCode ?? this.tapCode,
+    lightBrightness: lightBrightness ?? this.lightBrightness,
+    lightBlinking: lightBlinking ?? this.lightBlinking,
+    blinkUnlocked: blinkUnlocked ?? this.blinkUnlocked,
+    lightAuto: lightAuto ?? this.lightAuto,
+    alarmVigilant: alarmVigilant ?? this.alarmVigilant,
+    touchSounds: touchSounds ?? this.touchSounds,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'password': password,
-        'awaitingReboot': awaitingReboot,
-        'alarmArmed': alarmArmed,
-        'tapCode': tapCode,
-        'lightBrightness': lightBrightness,
-        'lightBlinking': lightBlinking,
-        'blinkUnlocked': blinkUnlocked,
-        'lightAuto': lightAuto,
-        'alarmVigilant': alarmVigilant,
-        'touchSounds': touchSounds,
-      };
+    'id': id,
+    'name': name,
+    'password': password,
+    'awaitingReboot': awaitingReboot,
+    'alarmArmed': alarmArmed,
+    'tapCode': tapCode,
+    'lightBrightness': lightBrightness,
+    'lightBlinking': lightBlinking,
+    'blinkUnlocked': blinkUnlocked,
+    'lightAuto': lightAuto,
+    'alarmVigilant': alarmVigilant,
+    'touchSounds': touchSounds,
+  };
 }
 
 /// A [HaloStore] that forgets everything when the app closes; used by the demo mode and tests.

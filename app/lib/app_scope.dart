@@ -29,7 +29,8 @@ class AppScope extends InheritedWidget {
   /// Screens of other features, by name, so that a screen can open one without importing it.
   final Map<String, WidgetBuilder> links;
 
-  static AppScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!;
+  static AppScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
   /// The feature controller of type [T]; throws when the app was built without it.
   T get<T extends Object>() => extras[T]! as T;

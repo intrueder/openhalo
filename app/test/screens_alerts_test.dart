@@ -42,7 +42,9 @@ void main() {
   }
 
   bool toggled(WidgetTester tester, String title) => tester
-      .getSemantics(find.ancestor(of: find.text(title), matching: find.byType(MergeSemantics)).first)
+      .getSemantics(
+        find.ancestor(of: find.text(title), matching: find.byType(MergeSemantics)).first,
+      )
       .flagsCollection
       .isToggled
       .toBoolOrNull()!;
@@ -73,7 +75,11 @@ void main() {
     await tap(tester, 'Incoming calls');
     expect(find.text('Phone calls'), findsOneWidget);
     expect(find.text('ASKED WHEN YOU TURN ON CALL ALERTS'), findsOneWidget);
-    expect(fakes.permissions.phoneRequests, 0, reason: 'Android is asked only after the explanation');
+    expect(
+      fakes.permissions.phoneRequests,
+      0,
+      reason: 'Android is asked only after the explanation',
+    );
     expect(alerts.callsEnabled, isFalse);
     await h.shoot(tester, 'alerts_perm_phone');
 
@@ -172,7 +178,9 @@ void main() {
     await h.shoot(tester, 'alerts_perm_access_light');
   });
 
-  testWidgets('with access the list of apps opens at once, and Alerts counts the picks', (tester) async {
+  testWidgets('with access the list of apps opens at once, and Alerts counts the picks', (
+    tester,
+  ) async {
     await alerts.setAppAllowed('org.thoughtcrime.securesms', true);
     await alerts.setMessagesEnabled(true);
     await open(tester);
@@ -221,7 +229,11 @@ void main() {
       ..notify = false
       ..grantWhenAsked = false;
     await open(tester);
-    expect(toggled(tester, 'Low battery'), isFalse, reason: 'on by default, but Android would not show it');
+    expect(
+      toggled(tester, 'Low battery'),
+      isFalse,
+      reason: 'on by default, but Android would not show it',
+    );
 
     await tap(tester, 'Low battery');
     expect(fakes.permissions.notifyRequests, 1);

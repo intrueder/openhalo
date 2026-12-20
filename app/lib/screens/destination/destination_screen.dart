@@ -71,8 +71,9 @@ class _DestinationScreenState extends State<DestinationScreen> {
 
   Future<void> _openPreview() async {
     _previewOpen = true;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => RoutePreviewScreen(clock: widget.clock)));
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => RoutePreviewScreen(clock: widget.clock)));
     _previewOpen = false;
   }
 
@@ -80,7 +81,9 @@ class _DestinationScreenState extends State<DestinationScreen> {
     _typing?.cancel();
     setState(() {});
     // The search service is a shared, free one: ask once the rider pauses, not for each letter.
-    if (text.trim().length >= 3) _typing = Timer(const Duration(milliseconds: 600), () => _search(text));
+    if (text.trim().length >= 3) {
+      _typing = Timer(const Duration(milliseconds: 600), () => _search(text));
+    }
   }
 
   void _search(String text) {
@@ -107,19 +110,22 @@ class _DestinationScreenState extends State<DestinationScreen> {
     if (recents == null) return;
     showOhSheet<void>(
       context,
-      builder: (sheet) =>
-          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(place.name, style: Oh.of(sheet).heading),
-        const SizedBox(height: 14),
-        OhButton(
-          'Remove from recent places',
-          kind: OhButtonKind.danger,
-          onTap: () {
-            recents.remove(place);
-            Navigator.of(sheet).pop();
-          },
-        ),
-      ]),
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(place.name, style: Oh.of(sheet).heading),
+          const SizedBox(height: 14),
+          OhButton(
+            'Remove from recent places',
+            kind: OhButtonKind.danger,
+            onTap: () {
+              recents.remove(place);
+              Navigator.of(sheet).pop();
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -139,29 +145,43 @@ class _DestinationScreenState extends State<DestinationScreen> {
           final working = nav.phase == NavPhase.working;
           return OhPage(
             scroll: true,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(
-                height: 48,
-                child: Row(children: [
-                  Transform.translate(
-                    offset: const Offset(-12, 0),
-                    child: OhIconButton(OhIcons.back, label: 'Back', onTap: () => Navigator.of(context).maybePop()),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Row(
+                    children: [
+                      Transform.translate(
+                        offset: const Offset(-12, 0),
+                        child: OhIconButton(
+                          OhIcons.back,
+                          label: 'Back',
+                          onTap: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                      const Spacer(),
+                      // The halo of Home lands here; it circles while the app waits for an answer.
+                      HaloSlot(
+                        size: 44,
+                        scene: working ? const HaloScene.searching() : const HaloScene.idle(),
+                      ),
+                    ],
                   ),
-                  const Spacer(),
-                  // The halo of Home lands here; it circles while the app waits for an answer.
-                  HaloSlot(size: 44, scene: working ? const HaloScene.searching() : const HaloScene.idle()),
-                ]),
-              ),
-              const SizedBox(height: 16),
-              _SearchField(
-                controller: _query,
-                enabled: !offline,
-                onChanged: _onChanged,
-                onSubmitted: _search,
-                onClear: _clearQuery,
-              ),
-              ...offline ? _offline(context, nav) : _content(context, nav, scope.settings.metric, working),
-            ]),
+                ),
+                const SizedBox(height: 16),
+                _SearchField(
+                  controller: _query,
+                  enabled: !offline,
+                  onChanged: _onChanged,
+                  onSubmitted: _search,
+                  onClear: _clearQuery,
+                ),
+                ...offline
+                    ? _offline(context, nav)
+                    : _content(context, nav, scope.settings.metric, working),
+              ],
+            ),
           );
         },
       ),
@@ -179,17 +199,28 @@ class _DestinationScreenState extends State<DestinationScreen> {
     if (routing) {
       heading = 'Working out the route';
     } else if (searched) {
-      heading = working ? 'Searching' : (places.length == 1 ? '1 place' : '${places.length} places');
+      heading = working
+          ? 'Searching'
+          : (places.length == 1 ? '1 place' : '${places.length} places');
     } else {
       heading = 'Recent';
     }
 
-    final shortcuts = Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-      _Shortcut(OhIcons.map, 'Map', onTap: () => _push(const MapScreen())),
-      _Shortcut(OhIcons.north, 'Free ride', onTap: () => startAndOpenRide(context, nav.startFreeRide)),
-      if (AppScope.of(context).maybe<RouteLibrary>() != null)
-        _Shortcut(OhIcons.route, 'Routes', onTap: () => _push(const RoutesScreen())),
-    ]);
+    final shortcuts = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _Shortcut(OhIcons.map, 'Map', onTap: () => _push(const MapScreen())),
+        _Shortcut(
+          OhIcons.north,
+          'Free ride',
+          onTap: () => startAndOpenRide(context, nav.startFreeRide),
+        ),
+        if (AppScope.of(context).maybe<RouteLibrary>() != null)
+          _Shortcut(OhIcons.route, 'Routes', onTap: () => _push(const RoutesScreen())),
+      ],
+    );
 
     if (places.isEmpty && !working) {
       final nothingFound = searched || nav.error != null;
@@ -204,9 +235,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
         const SizedBox(height: 28),
         _Message(
           nothingFound ? 'Nothing found' : 'Nowhere yet',
-          nothingFound
-              ? (nav.error ?? 'No place found.')
-              : 'Your recent places show here.',
+          nothingFound ? (nav.error ?? 'No place found.') : 'Your recent places show here.',
         ),
         const Spacer(),
         const SizedBox(height: 20),
@@ -225,7 +254,9 @@ class _DestinationScreenState extends State<DestinationScreen> {
       for (final place in places)
         PlaceRow(
           place,
-          distance: here == null ? null : formatDistance(Geo.distance(here, place.position), metric: metric),
+          distance: here == null
+              ? null
+              : formatDistance(Geo.distance(here, place.position), metric: metric),
           onTap: working ? null : () => nav.choose(place),
           onLongPress: searched ? null : () => _forget(place),
         ),
@@ -249,10 +280,13 @@ class _DestinationScreenState extends State<DestinationScreen> {
       const Spacer(),
       const SizedBox(height: 20),
       Center(
-        child: Stack(alignment: Alignment.center, children: [
-          StaticHalo(size: size, scene: const HaloScene.off()),
-          OhIcon(NavIcons.offline, size: 56, stroke: 1.5, color: oh.stray),
-        ]),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            StaticHalo(size: size, scene: const HaloScene.off()),
+            OhIcon(NavIcons.offline, size: 56, stroke: 1.5, color: oh.stray),
+          ],
+        ),
       ),
       const SizedBox(height: 28),
       const _Message(
@@ -266,9 +300,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       const SizedBox(height: 6),
       ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: const Center(
-          child: FinePrint('Retries when you are back online.', center: true),
-        ),
+        child: const Center(child: FinePrint('Retries when you are back online.', center: true)),
       ),
       // A place already chosen needs no route: the compass leads there without the network.
       if (place != null)
@@ -315,37 +347,39 @@ class _SearchField extends StatelessWidget {
               ? [BoxShadow(color: oh.go.withValues(alpha: 0.22), blurRadius: 28)]
               : const [],
         ),
-        child: Row(children: [
-          OhIcon(OhIcons.pin, color: oh.go, stroke: 2),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Semantics(
-              label: 'Destination',
-              child: TextField(
-                controller: controller,
-                enabled: enabled,
-                textInputAction: TextInputAction.search,
-                autocorrect: false,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                style: style,
-                cursorColor: oh.text,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'Where to?',
-                  hintStyle: style.copyWith(color: oh.text3),
+        child: Row(
+          children: [
+            OhIcon(OhIcons.pin, color: oh.go, stroke: 2),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Semantics(
+                label: 'Destination',
+                child: TextField(
+                  controller: controller,
+                  enabled: enabled,
+                  textInputAction: TextInputAction.search,
+                  autocorrect: false,
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  style: style,
+                  cursorColor: oh.text,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: 'Where to?',
+                    hintStyle: style.copyWith(color: oh.text3),
+                  ),
                 ),
               ),
             ),
-          ),
-          if (controller.text.isNotEmpty && enabled)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: OhIconButton(OhIcons.close, label: 'Clear', onTap: onClear),
-            )
-          else
-            const SizedBox(width: 22),
-        ]),
+            if (controller.text.isNotEmpty && enabled)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: OhIconButton(OhIcons.close, label: 'Clear', onTap: onClear),
+              )
+            else
+              const SizedBox(width: 22),
+          ],
+        ),
       ),
     );
   }
@@ -365,14 +399,21 @@ class _Message extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Semantics(
-            header: true,
-            child: Text(title, textAlign: TextAlign.center, style: oh.headline(26).copyWith(height: 1.15)),
-          ),
-          const SizedBox(height: 10),
-          Text(text, textAlign: TextAlign.center, style: oh.lead.copyWith(height: 1.5)),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: oh.headline(26).copyWith(height: 1.15),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(text, textAlign: TextAlign.center, style: oh.lead.copyWith(height: 1.5)),
+          ],
+        ),
       ),
     );
   }
@@ -397,11 +438,14 @@ class _Shortcut extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(24)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            OhIcon(icon, size: 20, color: oh.text2),
-            const SizedBox(width: 8),
-            Flexible(child: Text(label, style: oh.label.copyWith(fontSize: 15, height: 1.3))),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OhIcon(icon, size: 20, color: oh.text2),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, style: oh.label.copyWith(fontSize: 15, height: 1.3))),
+            ],
+          ),
         ),
       ),
     );

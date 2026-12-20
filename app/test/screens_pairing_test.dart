@@ -52,23 +52,25 @@ Future<void> _show(
   tester.view.physicalSize = const Size(824, 1830);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(AppScope(
-    halo: halo,
-    settings: settings ?? AppSettings(MemoryStore()),
-    scanner: scanner ?? FakeHaloScanner(),
-    permissions: FakePermissionGate(),
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ohTheme(light ? Oh.bright : Oh.dark),
-      builder: (context, child) => HaloStage(
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+  await tester.pumpWidget(
+    AppScope(
+      halo: halo,
+      settings: settings ?? AppSettings(MemoryStore()),
+      scanner: scanner ?? FakeHaloScanner(),
+      permissions: FakePermissionGate(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ohTheme(light ? Oh.bright : Oh.dark),
+        builder: (context, child) => HaloStage(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
+        home: const PairingFlow(),
       ),
-      home: const PairingFlow(),
     ),
-  ));
+  );
   await _settle(tester);
 }
 
@@ -85,7 +87,8 @@ Future<void> _tapLive(WidgetTester tester, Finder finder, {bool Function()? done
   await _settle(tester);
 }
 
-Finder get _dismiss => find.byWidgetPredicate((widget) => widget is OhIconButton && widget.label == 'Dismiss');
+Finder get _dismiss =>
+    find.byWidgetPredicate((widget) => widget is OhIconButton && widget.label == 'Dismiss');
 
 void main() {
   setUpAll(loadAppFonts);
@@ -164,7 +167,10 @@ void main() {
   });
 
   testWidgets('without the Bluetooth permission the search offers it again', (tester) async {
-    final h = Harness(settings: await _onboarded(), scanner: FakeHaloScanner(results: const [_near]));
+    final h = Harness(
+      settings: await _onboarded(),
+      scanner: FakeHaloScanner(results: const [_near]),
+    );
     addTearDown(h.dispose);
     h.permissions.granted.remove(AppPermission.bluetooth);
     h.permissions.allow = false;
@@ -234,7 +240,12 @@ void main() {
     final never = Completer<HaloLink>();
     final halo = HaloController(store: TransientHaloStore(), connector: (id) => never.future);
     addTearDown(halo.dispose);
-    await _show(tester, halo: halo, settings: await _onboarded(), scanner: FakeHaloScanner(results: const [_near]));
+    await _show(
+      tester,
+      halo: halo,
+      settings: await _onboarded(),
+      scanner: FakeHaloScanner(results: const [_near]),
+    );
 
     await tester.tap(find.text(_nearLabel));
     await _settle(tester);
@@ -301,7 +312,11 @@ void main() {
     expect(find.text('Still locked'), findsOneWidget);
 
     await h.run(tester, h.device.reboot);
-    await _tapLive(tester, find.text('Finish pairing'), done: () => h.halo.phase == HaloPhase.ready);
+    await _tapLive(
+      tester,
+      find.text('Finish pairing'),
+      done: () => h.halo.phase == HaloPhase.ready,
+    );
     expect(h.halo.phase, HaloPhase.ready);
     expect(h.halo.justRecovered, isTrue);
     expect(find.text('There it is.'), findsOneWidget);
@@ -364,7 +379,11 @@ void main() {
     await tester.pump();
     await h.shoot(tester, 'pairing_password_enter');
 
-    await _tapLive(tester, find.text('Pair with this password'), done: () => h.halo.phase == HaloPhase.ready);
+    await _tapLive(
+      tester,
+      find.text('Pair with this password'),
+      done: () => h.halo.phase == HaloPhase.ready,
+    );
     expect(h.halo.phase, HaloPhase.ready);
     expect(h.store.halo!.password, 'A7F29C');
     expect(find.text('Welcome back.'), findsOneWidget);
@@ -373,7 +392,12 @@ void main() {
   testWidgets('recovery with a controller that watches for the restart', (tester) async {
     final device = MockDevice(password: _lockedPassword);
     final store = TransientHaloStore()
-      ..halo = SavedHalo(id: _near.id, name: 'SmartHalo 2', password: 'p' * 32, awaitingReboot: true);
+      ..halo = SavedHalo(
+        id: _near.id,
+        name: 'SmartHalo 2',
+        password: 'p' * 32,
+        awaitingReboot: true,
+      );
     for (final light in [false, true]) {
       final halo = HaloController(
         store: store,
@@ -399,9 +423,15 @@ void main() {
     }
   });
 
-  testWidgets('out of range: retry, the failure, trying again by itself, forgetting', (tester) async {
-    final store = TransientHaloStore()..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
-    final halo = HaloController(store: store, connector: (id) async => throw Sh2Exception('out of range'));
+  testWidgets('out of range: retry, the failure, trying again by itself, forgetting', (
+    tester,
+  ) async {
+    final store = TransientHaloStore()
+      ..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
+    final halo = HaloController(
+      store: store,
+      connector: (id) async => throw Sh2Exception('out of range'),
+    );
     addTearDown(halo.dispose);
     await halo.load();
     await _show(tester, halo: halo);
@@ -442,7 +472,8 @@ void main() {
   });
 
   testWidgets('out of range with automatic attempts says so', (tester) async {
-    final store = TransientHaloStore()..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
+    final store = TransientHaloStore()
+      ..halo = SavedHalo(id: _near.id, name: 'Commuter', password: 'p' * 32);
     final halo = HaloController(
       store: store,
       connector: (id) async => throw Sh2Exception('out of range'),
@@ -472,14 +503,20 @@ void main() {
     addTearDown(h.dispose);
     await h.show(tester, const PairingFlow());
 
-    await _tapLive(tester, find.text('Look around in demo mode'), done: () => h.halo.demo && !h.halo.justPaired);
+    await _tapLive(
+      tester,
+      find.text('Look around in demo mode'),
+      done: () => h.halo.demo && !h.halo.justPaired,
+    );
     expect(h.halo.demo, isTrue);
     expect(h.halo.phase, HaloPhase.ready);
     expect(h.halo.justPaired, isFalse);
     expect(find.text('Welcome back.'), findsNothing);
   });
 
-  testWidgets('Back from the search returns to Welcome, and the search can start again', (tester) async {
+  testWidgets('Back from the search returns to Welcome, and the search can start again', (
+    tester,
+  ) async {
     final scanner = FakeHaloScanner()..hold = true;
     final h = Harness(settings: await _onboarded(), scanner: scanner);
     addTearDown(h.dispose);
@@ -510,7 +547,10 @@ void main() {
   });
 
   testWidgets('nothing overflows at 200 % text size', (tester) async {
-    final halo = HaloController(store: TransientHaloStore(), connector: (id) async => throw Sh2Exception('no'));
+    final halo = HaloController(
+      store: TransientHaloStore(),
+      connector: (id) async => throw Sh2Exception('no'),
+    );
     addTearDown(halo.dispose);
     final scanner = FakeHaloScanner();
     await _show(tester, halo: halo, scanner: scanner, textScale: 2);

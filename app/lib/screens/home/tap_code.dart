@@ -18,7 +18,9 @@ const tapCodeLength = 5;
 const longTap = Duration(milliseconds: 350);
 
 String _words(String code) {
-  final words = [for (final c in code.toUpperCase().split('')) c == 'L' ? 'long' : 'short'].join(', ');
+  final words = [
+    for (final c in code.toUpperCase().split('')) c == 'L' ? 'long' : 'short',
+  ].join(', ');
   return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
 }
 
@@ -108,11 +110,15 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
     final halo = _halo!;
     final code = _taps.map((long) => long ? 'L' : 'S').join();
     setState(() => _saving = true);
-    await attempt(() => halo.setAlarm(armed: widget.arm || (halo.saved?.alarmArmed ?? false), tapCode: code));
+    await attempt(
+      () => halo.setAlarm(armed: widget.arm || (halo.saved?.alarmArmed ?? false), tapCode: code),
+    );
     if (!mounted) return;
     setState(() => _saving = false);
     if (halo.saved?.tapCode == code && halo.error == null) {
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const TapSavedScreen()));
+      await Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => const TapSavedScreen()));
     }
   }
 
@@ -126,71 +132,82 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
     final pattern = _taps.map((long) => long ? 'l' : 's').join();
     return OhPage(
       scroll: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const OhBar(title: 'Alarm'),
-        const SizedBox(height: 16),
-        Semantics(
-          header: true,
-          child: Text(_onDevice ? 'Tap it on the device' : 'Tap your code', style: oh.headline(30)),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          _onDevice
-              ? 'Tap your code on top of the halo.'
-              : 'Five taps, each short or long.',
-          style: oh.lead,
-        ),
-        const SizedBox(height: 20),
-        OhSegments<bool>(
-          options: const {false: 'On the phone', true: 'On the device'},
-          value: _onDevice,
-          onChanged: _setSource,
-        ),
-        const SizedBox(height: 28),
-        Center(
-          child: HaloSlot(
-            size: size,
-            scene: HaloScene.listening(pressed: _pressed),
-            child: _onDevice
-                ? Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text('Listening', style: oh.heading),
-                  ])
-                : _Pad(
-                    size: size * 184 / 260,
-                    pressed: _pressed,
-                    onDown: _padDown,
-                    onUp: _padUp,
-                    onShort: () => setState(() => _add(false)),
-                    onLong: () => setState(() => _add(true)),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const OhBar(title: 'Alarm'),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              _onDevice ? 'Tap it on the device' : 'Tap your code',
+              style: oh.headline(30),
+            ),
           ),
-        ),
-        const SizedBox(height: 28),
-        Center(child: TapMarks(pattern, slots: tapCodeLength, height: 16)),
-        const SizedBox(height: 12),
-        Text.rich(
-          TextSpan(style: oh.small.copyWith(fontSize: 14), children: [
-            TextSpan(text: '$count of $tapCodeLength', style: oh.num(16).copyWith(height: 1.1, letterSpacing: 0)),
-            TextSpan(text: full ? ' · that is your code' : ' · ${tapCodeLength - count} more'),
-          ]),
-          textAlign: TextAlign.center,
-        ),
-        if (halo.error != null && !_saving) ...[
+          const SizedBox(height: 10),
+          Text(
+            _onDevice ? 'Tap your code on top of the halo.' : 'Five taps, each short or long.',
+            style: oh.lead,
+          ),
+          const SizedBox(height: 20),
+          OhSegments<bool>(
+            options: const {false: 'On the phone', true: 'On the device'},
+            value: _onDevice,
+            onChanged: _setSource,
+          ),
+          const SizedBox(height: 28),
+          Center(
+            child: HaloSlot(
+              size: size,
+              scene: HaloScene.listening(pressed: _pressed),
+              child: _onDevice
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text('Listening', style: oh.heading)],
+                    )
+                  : _Pad(
+                      size: size * 184 / 260,
+                      pressed: _pressed,
+                      onDown: _padDown,
+                      onUp: _padUp,
+                      onShort: () => setState(() => _add(false)),
+                      onLong: () => setState(() => _add(true)),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 28),
+          Center(child: TapMarks(pattern, slots: tapCodeLength, height: 16)),
           const SizedBox(height: 12),
-          FinePrint(halo.error!, center: true, color: oh.stop),
-        ],
-        const SizedBox(height: 24),
-        const Spacer(),
-        ButtonPair(
-          OhButton(
-            'Start over',
-            kind: OhButtonKind.secondary,
-            height: 64,
-            onTap: () => setState(_taps.clear),
+          Text.rich(
+            TextSpan(
+              style: oh.small.copyWith(fontSize: 14),
+              children: [
+                TextSpan(
+                  text: '$count of $tapCodeLength',
+                  style: oh.num(16).copyWith(height: 1.1, letterSpacing: 0),
+                ),
+                TextSpan(text: full ? ' · that is your code' : ' · ${tapCodeLength - count} more'),
+              ],
+            ),
+            textAlign: TextAlign.center,
           ),
-          OhButton('Save code', height: 64, onTap: full && !_saving ? _save : null),
-        ),
-      ]),
+          if (halo.error != null && !_saving) ...[
+            const SizedBox(height: 12),
+            FinePrint(halo.error!, center: true, color: oh.stop),
+          ],
+          const SizedBox(height: 24),
+          const Spacer(),
+          ButtonPair(
+            OhButton(
+              'Start over',
+              kind: OhButtonKind.secondary,
+              height: 64,
+              onTap: () => setState(_taps.clear),
+            ),
+            OhButton('Save code', height: 64, onTap: full && !_saving ? _save : null),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -232,12 +249,18 @@ class _Pad extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: pressed ? oh.ledOff : oh.surface),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Tap here', style: oh.heading),
-            const SizedBox(height: 6),
-            Text('or hold', style: oh.small, textAlign: TextAlign.center),
-          ]),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: pressed ? oh.ledOff : oh.surface,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Tap here', style: oh.heading),
+              const SizedBox(height: 6),
+              Text('or hold', style: oh.small, textAlign: TextAlign.center),
+            ],
+          ),
         ),
       ),
     );
@@ -308,45 +331,51 @@ class _TapSavedScreenState extends State<TapSavedScreen> {
         final playing = _playing;
         return OhPage(
           scroll: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const OhBar(title: 'Alarm'),
-            const SizedBox(height: 20),
-            Center(
-              child: HaloSlot(
-                size: size,
-                scene: HaloScene.listening(pressed: _lit),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  if (playing == null)
-                    TapMarks(code, height: 14)
-                  else
-                    TapMarks(code.substring(0, playing + 1), slots: code.length, height: 14),
-                  const SizedBox(height: 12),
-                  Text(
-                    playing == null ? 'Your tap code' : 'Playing · tap ${playing + 1} of ${code.length}',
-                    style: oh.small,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const OhBar(title: 'Alarm'),
+              const SizedBox(height: 20),
+              Center(
+                child: HaloSlot(
+                  size: size,
+                  scene: HaloScene.listening(pressed: _lit),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (playing == null)
+                        TapMarks(code, height: 14)
+                      else
+                        TapMarks(code.substring(0, playing + 1), slots: code.length, height: 14),
+                      const SizedBox(height: 12),
+                      Text(
+                        playing == null
+                            ? 'Your tap code'
+                            : 'Playing · tap ${playing + 1} of ${code.length}',
+                        style: oh.small,
+                      ),
+                    ],
                   ),
-                ]),
+                ),
               ),
-            ),
-            const SizedBox(height: 32),
-            Semantics(header: true, child: Text(_words(code), style: oh.headline(24))),
-            const SizedBox(height: 10),
-            Text(
-              'Tap this on the device to disarm it.',
-              style: oh.lead,
-            ),
-            const SizedBox(height: 24),
-            ButtonPair(
-              OhButton('Play it again', kind: OhButtonKind.secondary, onTap: _play),
-              OhButton(
-                'Change code',
-                kind: OhButtonKind.secondary,
-                onTap: () => Navigator.of(context)
-                    .pushReplacement(MaterialPageRoute<void>(builder: (_) => const TapCodeScreen())),
+              const SizedBox(height: 32),
+              Semantics(header: true, child: Text(_words(code), style: oh.headline(24))),
+              const SizedBox(height: 10),
+              Text('Tap this on the device to disarm it.', style: oh.lead),
+              const SizedBox(height: 24),
+              ButtonPair(
+                OhButton('Play it again', kind: OhButtonKind.secondary, onTap: _play),
+                OhButton(
+                  'Change code',
+                  kind: OhButtonKind.secondary,
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pushReplacement(MaterialPageRoute<void>(builder: (_) => const TapCodeScreen())),
+                ),
               ),
-            ),
-            const Spacer(),
-          ]),
+              const Spacer(),
+            ],
+          ),
         );
       },
     );

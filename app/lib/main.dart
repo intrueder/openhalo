@@ -137,7 +137,9 @@ Future<({double latitude, double longitude})?> _roughPosition(NavController nav)
   if (fix != null) return (latitude: fix.position.latitude, longitude: fix.position.longitude);
   try {
     final permission = await Geolocator.checkPermission();
-    if (permission != LocationPermission.always && permission != LocationPermission.whileInUse) return null;
+    if (permission != LocationPermission.always && permission != LocationPermission.whileInUse) {
+      return null;
+    }
     final last = await Geolocator.getLastKnownPosition();
     return last == null ? null : (latitude: last.latitude, longitude: last.longitude);
   } on Object {

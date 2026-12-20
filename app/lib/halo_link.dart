@@ -29,7 +29,8 @@ class HaloLinkException extends Sh2Exception {
   factory HaloLinkException.from(FlutterBluePlusException e) {
     final words = '${e.description}'.toLowerCase();
     final android = e.platform == ErrorPlatform.android;
-    final timedOut = (e.platform == ErrorPlatform.fbp && e.code == FbpErrorCode.timeout.index) ||
+    final timedOut =
+        (e.platform == ErrorPlatform.fbp && e.code == FbpErrorCode.timeout.index) ||
         words.contains('timeout') ||
         words.contains('timed out');
     final message = (android && unreachableCodes.contains(e.code)) || timedOut
@@ -57,7 +58,10 @@ class BleHaloLink implements HaloLink, Sh2Transport {
             .firstWhere((state) => state == BluetoothAdapterState.on)
             .timeout(const Duration(seconds: 5));
       } on TimeoutException {
-        throw HaloLinkException('Bluetooth is off.', detail: 'adapter ${FlutterBluePlus.adapterStateNow.name}');
+        throw HaloLinkException(
+          'Bluetooth is off.',
+          detail: 'adapter ${FlutterBluePlus.adapterStateNow.name}',
+        );
       }
     }
     final device = BluetoothDevice.fromId(id);
@@ -69,7 +73,9 @@ class BleHaloLink implements HaloLink, Sh2Transport {
     }
     try {
       final services = await device.discoverServices();
-      final service = services.where((s) => s.uuid.str128.toLowerCase() == Sh2Frame.service).firstOrNull;
+      final service = services
+          .where((s) => s.uuid.str128.toLowerCase() == Sh2Frame.service)
+          .firstOrNull;
       if (service == null) {
         throw Sh2Exception('This device does not offer the SmartHalo 2 service');
       }
@@ -90,16 +96,22 @@ class BleHaloLink implements HaloLink, Sh2Transport {
 
   Future<void> _listen() async {
     // One stream for all characteristics keeps payload and control notifications in order.
-    _subscriptions.add(FlutterBluePlus.events.onCharacteristicReceived.listen((event) {
-      if (event.device.remoteId != _device.remoteId) return;
-      _notifications.add(Sh2Notification(
-        event.characteristic.uuid.str128.toLowerCase(),
-        Uint8List.fromList(event.value),
-      ));
-    }));
-    _subscriptions.add(_device.connectionState.listen((state) {
-      if (state == BluetoothConnectionState.disconnected) _close();
-    }));
+    _subscriptions.add(
+      FlutterBluePlus.events.onCharacteristicReceived.listen((event) {
+        if (event.device.remoteId != _device.remoteId) return;
+        _notifications.add(
+          Sh2Notification(
+            event.characteristic.uuid.str128.toLowerCase(),
+            Uint8List.fromList(event.value),
+          ),
+        );
+      }),
+    );
+    _subscriptions.add(
+      _device.connectionState.listen((state) {
+        if (state == BluetoothConnectionState.disconnected) _close();
+      }),
+    );
     for (final uuid in Sh2Frame.notifying) {
       final characteristic = _characteristics[uuid];
       if (characteristic == null) throw Sh2Exception('The device lacks characteristic $uuid');

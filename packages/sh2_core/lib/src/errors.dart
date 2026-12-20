@@ -7,13 +7,13 @@ abstract final class ReturnCode {
   static const unnecessary = 4;
 
   static String name(int code) => switch (code) {
-        ok => 'OK',
-        fail => 'FAIL',
-        denied => 'DENIED',
-        unimplemented => 'UNIMPLEMENTED',
-        unnecessary => 'UNNECESSARY',
-        _ => 'code $code',
-      };
+    ok => 'OK',
+    fail => 'FAIL',
+    denied => 'DENIED',
+    unimplemented => 'UNIMPLEMENTED',
+    unnecessary => 'UNNECESSARY',
+    _ => 'code $code',
+  };
 }
 
 /// A protocol failure: a malformed frame or reply, or a closed link.
@@ -33,7 +33,7 @@ class Sh2TimeoutException extends Sh2Exception {
 /// The device replied with a return code other than OK.
 class Sh2CommandException extends Sh2Exception {
   Sh2CommandException(this.step, this.returnCode)
-      : super('$step: device answered ${ReturnCode.name(returnCode)}');
+    : super('$step: device answered ${ReturnCode.name(returnCode)}');
   final String step;
   final int returnCode;
 }

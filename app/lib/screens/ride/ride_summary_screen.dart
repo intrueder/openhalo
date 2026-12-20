@@ -123,7 +123,10 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = AppScope.of(context).settings;
-    return ListenableBuilder(listenable: settings, builder: (context, _) => _page(context, settings));
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => _page(context, settings),
+    );
   }
 
   Widget _page(BuildContext context, AppSettings settings) {
@@ -141,95 +144,129 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
     return OhPage(
       padded: false,
       scroll: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        RepaintBoundary(
-          key: _picture,
-          child: ColoredBox(
-            color: oh.voidColor,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 28),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Semantics(
-                        header: true,
-                        child: Text(ride.title, style: oh.heading, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(rideWhen(ride, is24h: settings.is24h), style: oh.small),
-                    ]),
-                  ),
-                  const SizedBox(width: 12),
-                  const HaloSlot(size: 52, scene: HaloScene.progress(1)),
-                ]),
-                const SizedBox(height: 20),
-                _Reveal(
-                  enabled: widget.reveal,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: Container(
-                      height: 300,
-                      color: oh.surface,
-                      child: ride.trace.length < 2
-                          ? Center(child: Text('No line was recorded for this ride.', style: oh.small))
-                          : Semantics(
-                              label: 'The line of the ride',
-                              child: CustomPaint(
-                                size: Size.infinite,
-                                painter: _TracePainter(ride.trace, oh),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RepaintBoundary(
+            key: _picture,
+            child: ColoredBox(
+              color: oh.voidColor,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Space.screen, 28, Space.screen, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  ride.title,
+                                  style: oh.heading,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 2),
+                              Text(rideWhen(ride, is24h: settings.is24h), style: oh.small),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const HaloSlot(size: 52, scene: HaloScene.progress(1)),
+                      ],
                     ),
-                  ),
+                    const SizedBox(height: 20),
+                    _Reveal(
+                      enabled: widget.reveal,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: Container(
+                          height: 300,
+                          color: oh.surface,
+                          child: ride.trace.length < 2
+                              ? Center(
+                                  child: Text(
+                                    'No line was recorded for this ride.',
+                                    style: oh.small,
+                                  ),
+                                )
+                              : Semantics(
+                                  label: 'The line of the ride',
+                                  child: CustomPaint(
+                                    size: Size.infinite,
+                                    painter: _TracePainter(ride.trace, oh),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RideNumeral(
+                        distance.value,
+                        unit: distance.unit,
+                        size: 128,
+                        height: 0.9,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: RideStat(riding, 'Riding time')),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: RideStat(average.value, 'Average speed', unit: average.unit),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: RideStat(top.value, 'Top speed', unit: top.unit)),
+                        const SizedBox(width: 16),
+                        Expanded(child: RideStat(climb.value, 'Climb', unit: climb.unit)),
+                      ],
+                    ),
+                    if (notice != null) ...[
+                      const SizedBox(height: 20),
+                      FinePrint(notice, color: oh.stray),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 28),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: RideNumeral(distance.value, unit: distance.unit, size: 128, height: 0.9),
-                ),
-                const SizedBox(height: 28),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: RideStat(riding, 'Riding time')),
-                  const SizedBox(width: 16),
-                  Expanded(child: RideStat(average.value, 'Average speed', unit: average.unit)),
-                ]),
-                const SizedBox(height: 20),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: RideStat(top.value, 'Top speed', unit: top.unit)),
-                  const SizedBox(width: 16),
-                  Expanded(child: RideStat(climb.value, 'Climb', unit: climb.unit)),
-                ]),
-                if (notice != null) ...[
-                  const SizedBox(height: 20),
-                  FinePrint(notice, color: oh.stray),
-                ],
-              ]),
-            ),
-          ),
-        ),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, 28),
-          child: ButtonPair(
-            OhButton(
-              'Done',
-              kind: OhButtonKind.secondary,
-              height: 64,
-              onTap: widget.onDone ?? () => Navigator.of(context).maybePop(),
-            ),
-            OhButton(
-              'Share',
-              icon: OhIcons.share,
-              height: 64,
-              onTap: () => _share(
-                '${ride.title}: $distance in $riding, ${average.value} ${average.unit} on average. '
-                'Guided by OpenHalo.',
               ),
             ),
           ),
-        ),
-      ]),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, 28),
+            child: ButtonPair(
+              OhButton(
+                'Done',
+                kind: OhButtonKind.secondary,
+                height: 64,
+                onTap: widget.onDone ?? () => Navigator.of(context).maybePop(),
+              ),
+              OhButton(
+                'Share',
+                icon: OhIcons.share,
+                height: 64,
+                onTap: () => _share(
+                  '${ride.title}: $distance in $riding, ${average.value} ${average.unit} on average. '
+                  'Guided by OpenHalo.',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -248,7 +285,8 @@ class _Reveal extends StatelessWidget {
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
-      builder: (context, t, child) => t == 1 ? child! : ClipPath(clipper: _CircleClipper(t), child: child),
+      builder: (context, t, child) =>
+          t == 1 ? child! : ClipPath(clipper: _CircleClipper(t), child: child),
       child: child,
     );
   }
@@ -260,8 +298,10 @@ class _CircleClipper extends CustomClipper<Path> {
   final double t;
 
   @override
-  Path getClip(Size size) =>
-      Path()..addOval(Rect.fromCircle(center: size.center(Offset.zero), radius: size.longestSide * 0.71 * t));
+  Path getClip(Size size) => Path()
+    ..addOval(
+      Rect.fromCircle(center: size.center(Offset.zero), radius: size.longestSide * 0.71 * t),
+    );
 
   @override
   bool shouldReclip(_CircleClipper oldClipper) => oldClipper.t != t;
@@ -298,9 +338,9 @@ class _TracePainter extends CustomPainter {
     const margin = 36.0;
     final scale = math.min((size.width - 2 * margin) / spanX, (size.height - 2 * margin) / spanY);
     Offset place(GeoPoint p) => Offset(
-          size.width / 2 + ((p.longitude - (west + east) / 2) * shrink) * scale,
-          size.height / 2 - (p.latitude - (south + north) / 2) * scale,
-        );
+      size.width / 2 + ((p.longitude - (west + east) / 2) * shrink) * scale,
+      size.height / 2 - (p.latitude - (south + north) / 2) * scale,
+    );
 
     final points = trace.map(place).toList();
     final line = Path()..addPolygon(points, false);
@@ -310,27 +350,31 @@ class _TracePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas
       ..drawPath(
-          line,
-          stroke
-            ..color = oh.go.withValues(alpha: 0.22)
-            ..strokeWidth = 14)
+        line,
+        stroke
+          ..color = oh.go.withValues(alpha: 0.22)
+          ..strokeWidth = 14,
+      )
       ..drawPath(
-          line,
-          stroke
-            ..color = oh.go
-            ..strokeWidth = 4.5)
+        line,
+        stroke
+          ..color = oh.go
+          ..strokeWidth = 4.5,
+      )
       ..drawCircle(points.first, 6.5, Paint()..color = oh.surface)
       ..drawCircle(
-          points.first,
-          6.5,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3
-            ..color = oh.text)
+        points.first,
+        6.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = oh.text,
+      )
       ..drawCircle(points.last, 9.5, Paint()..color = oh.surface)
       ..drawCircle(points.last, 7, Paint()..color = oh.go);
   }
 
   @override
-  bool shouldRepaint(_TracePainter oldDelegate) => oldDelegate.trace != trace || oldDelegate.oh != oh;
+  bool shouldRepaint(_TracePainter oldDelegate) =>
+      oldDelegate.trace != trace || oldDelegate.oh != oh;
 }

@@ -21,16 +21,15 @@ AlertsController createAlerts({
   required PositionProvider position,
   Listenable? turnSource,
   String? Function()? nextTurnLine,
-}) =>
-    AlertsController(
-      device: HaloAlertsDevice(halo),
-      store: store,
-      phone: AndroidPhonePlatform(),
-      notifications: AndroidNotificationPlatform(),
-      notifier: FlutterLocalNotifier(),
-      weather: OpenMeteoClient(http.Client()),
-      permissions: HandlerAlertPermissions(),
-      position: position,
-      turnSource: turnSource,
-      nextTurnLine: nextTurnLine,
-    );
+}) => AlertsController(
+  device: HaloAlertsDevice(halo),
+  store: store,
+  phone: AndroidPhonePlatform(),
+  notifications: AndroidNotificationPlatform(),
+  notifier: FlutterLocalNotifier(),
+  weather: OpenMeteoClient(http.Client()),
+  permissions: HandlerAlertPermissions(),
+  position: position,
+  turnSource: turnSource,
+  nextTurnLine: nextTurnLine,
+);

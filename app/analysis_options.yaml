@@ -6,3 +6,6 @@ linter:
     unawaited_futures: true
     # Calls on dynamic values (untyped JSON) are checked only at run time.
     avoid_dynamic_calls: true
+
+formatter:
+  page_width: 100

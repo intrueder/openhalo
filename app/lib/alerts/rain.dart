@@ -27,7 +27,8 @@ class RainForecast {
   /// API error.
   static RainForecast? parse(String json) {
     try {
-      final minutely = (jsonDecode(json) as Map<String, dynamic>)['minutely_15'] as Map<String, dynamic>;
+      final minutely =
+          (jsonDecode(json) as Map<String, dynamic>)['minutely_15'] as Map<String, dynamic>;
       final times = minutely['time'] as List;
       final amounts = minutely['precipitation'] as List;
       final slots = [
@@ -63,7 +64,9 @@ class RainForecast {
       minutes: wait <= Duration.zero ? 0 : (wait.inSeconds / 300).ceil() * 5,
       lastsMinutes: spell.length * slotLength.inMinutes,
       // 2.5 and 7.6 mm an hour, the usual limits, for a quarter of an hour.
-      intensity: peak < 0.65 ? RainIntensity.light : (peak < 1.9 ? RainIntensity.moderate : RainIntensity.heavy),
+      intensity: peak < 0.65
+          ? RainIntensity.light
+          : (peak < 1.9 ? RainIntensity.moderate : RainIntensity.heavy),
     );
   }
 }

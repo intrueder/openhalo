@@ -33,8 +33,9 @@ class _RoutesScreenState extends State<RoutesScreen> {
   String? _error;
   bool _importing = false;
 
-  Future<List<GeoPoint>?> _line(RouteLibrary library, String id) =>
-      _lines[id] ??= library.open(id).then<List<GeoPoint>?>(
+  Future<List<GeoPoint>?> _line(RouteLibrary library, String id) => _lines[id] ??= library
+      .open(id)
+      .then<List<GeoPoint>?>(
         (detail) => detail.line,
         onError: (Object _) => null, // A file that went missing has no shape; its page says why.
       );
@@ -75,68 +76,79 @@ class _RoutesScreenState extends State<RoutesScreen> {
         final routes = library.routes;
         return OhPage(
           scroll: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const OhBar(title: 'Routes'),
-            const SizedBox(height: 20),
-            OhButton(
-              _importing ? 'Reading the file…' : 'Import a GPX file',
-              kind: OhButtonKind.secondary,
-              icon: NavIcons.importFile,
-              height: 64,
-              onTap: _importing ? null : () => _import(library),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_error!,
-                    textAlign: TextAlign.center, style: oh.small.copyWith(fontSize: 14, color: oh.stray)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const OhBar(title: 'Routes'),
+              const SizedBox(height: 20),
+              OhButton(
+                _importing ? 'Reading the file…' : 'Import a GPX file',
+                kind: OhButtonKind.secondary,
+                icon: NavIcons.importFile,
+                height: 64,
+                onTap: _importing ? null : () => _import(library),
               ),
-            ],
-            if (routes.isEmpty) ...[
-              const Spacer(),
-              const SizedBox(height: 28),
-              Semantics(
-                header: true,
-                child: Text('No routes yet',
-                    textAlign: TextAlign.center, style: oh.headline(26).copyWith(height: 1.15)),
-              ),
-              const SizedBox(height: 10),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 300),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
                   child: Text(
-                    'Import a GPX file to ride it turn by turn.',
+                    _error!,
                     textAlign: TextAlign.center,
-                    style: oh.lead.copyWith(height: 1.5),
+                    style: oh.small.copyWith(fontSize: 14, color: oh.stray),
                   ),
                 ),
-              ),
-              const Spacer(),
-            ] else ...[
-              const SizedBox(height: 32),
-              const OhCaps('Saved'),
-              const SizedBox(height: 8),
-              for (final route in routes)
-                OhRow(
-                  key: ValueKey(route.id),
-                  title: route.name,
-                  detail: [
-                    distanceText(route.distance, metric: metric),
-                    if (route.climb != null) '${formatHeight(route.climb!, metric: metric)} climb',
-                  ].join(' · '),
-                  minHeight: 76,
-                  leading: FutureBuilder(
-                    future: _line(library, route.id),
-                    builder: (context, line) => RouteThumbnail(line.data),
+              ],
+              if (routes.isEmpty) ...[
+                const Spacer(),
+                const SizedBox(height: 28),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'No routes yet',
+                    textAlign: TextAlign.center,
+                    style: oh.headline(26).copyWith(height: 1.15),
                   ),
-                  onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: (_) => RouteDetailScreen(id: route.id))),
                 ),
-              const Spacer(),
+                const SizedBox(height: 10),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: Text(
+                      'Import a GPX file to ride it turn by turn.',
+                      textAlign: TextAlign.center,
+                      style: oh.lead.copyWith(height: 1.5),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+              ] else ...[
+                const SizedBox(height: 32),
+                const OhCaps('Saved'),
+                const SizedBox(height: 8),
+                for (final route in routes)
+                  OhRow(
+                    key: ValueKey(route.id),
+                    title: route.name,
+                    detail: [
+                      distanceText(route.distance, metric: metric),
+                      if (route.climb != null)
+                        '${formatHeight(route.climb!, metric: metric)} climb',
+                    ].join(' · '),
+                    minHeight: 76,
+                    leading: FutureBuilder(
+                      future: _line(library, route.id),
+                      builder: (context, line) => RouteThumbnail(line.data),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => RouteDetailScreen(id: route.id)),
+                    ),
+                  ),
+                const Spacer(),
+              ],
+              const SizedBox(height: 20),
             ],
-            const SizedBox(height: 20),
-          ]),
+          ),
         );
       },
     );

@@ -18,11 +18,13 @@ extension OhLead on Oh {
   TextStyle get lead => body.copyWith(color: soft);
 
   /// The large title of a step, such as "Tap your code".
-  TextStyle headline(double size) => title.copyWith(fontSize: size, height: 1.12, letterSpacing: -0.02 * size);
+  TextStyle headline(double size) =>
+      title.copyWith(fontSize: size, height: 1.12, letterSpacing: -0.02 * size);
 }
 
 /// How far sizes shrink on a phone narrower than 412 dp, the width the layout is drawn for.
-double screenScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 412).clamp(0.7, 1.0);
+double screenScale(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width / 412).clamp(0.7, 1.0);
 
 Future<void> Function()? _lastAttempt;
 
@@ -59,30 +61,58 @@ class HomeHeader extends StatelessWidget {
     final oh = Oh.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Semantics(
-              header: true,
-              child: Text(name, style: oh.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    name,
+                    style: oh.heading,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    OhDot(color: dot, glow: glow),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        status,
+                        style: oh.small,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Row(children: [
-              OhDot(color: dot, glow: glow),
-              const SizedBox(width: 8),
-              Flexible(child: Text(status, style: oh.small, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            ]),
-          ]),
-        ),
-        if (onSettings != null) OhIconButton(OhIcons.settings, label: 'Settings', onTap: onSettings),
-      ]),
+          ),
+          if (onSettings != null)
+            OhIconButton(OhIcons.settings, label: 'Settings', onTap: onSettings),
+        ],
+      ),
     );
   }
 }
 
 /// The numeral inside the halo with the word under it.
 class HaloNumeral extends StatelessWidget {
-  const HaloNumeral(this.value, {super.key, this.unit, required this.size, required this.caption, this.captionColor});
+  const HaloNumeral(
+    this.value, {
+    super.key,
+    this.unit,
+    required this.size,
+    required this.caption,
+    this.captionColor,
+  });
 
   final String value;
   final String? unit;
@@ -92,11 +122,14 @@ class HaloNumeral extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      OhNumeral(value, unit: unit, size: size),
-      const SizedBox(height: 4),
-      OhCaps(caption, color: captionColor),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        OhNumeral(value, unit: unit, size: size),
+        const SizedBox(height: 4),
+        OhCaps(caption, color: captionColor),
+      ],
+    );
   }
 }
 
@@ -111,21 +144,28 @@ class HaloFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
-    return Stack(alignment: Alignment.center, children: [
-      if (oh.light)
-        Container(
-          width: size * 0.825,
-          height: size * 0.825,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: oh.surface,
-            boxShadow: [
-              BoxShadow(color: oh.beam.withValues(alpha: 0.14), blurRadius: 40, offset: const Offset(0, 12)),
-            ],
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (oh.light)
+          Container(
+            width: size * 0.825,
+            height: size * 0.825,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: oh.surface,
+              boxShadow: [
+                BoxShadow(
+                  color: oh.beam.withValues(alpha: 0.14),
+                  blurRadius: 40,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
           ),
-        ),
-      child,
-    ]);
+        child,
+      ],
+    );
   }
 }
 
@@ -138,9 +178,13 @@ class ButtonPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Expanded(child: left), const SizedBox(width: 8), Expanded(child: right)],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: left),
+      const SizedBox(width: 8),
+      Expanded(child: right),
+    ],
+  );
 }
 
 /// A line of small print, usually centred at the bottom of a screen.

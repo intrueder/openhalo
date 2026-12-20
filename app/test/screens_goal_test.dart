@@ -12,13 +12,17 @@ import 'package:sh2_core/sh2_core.dart';
 import 'support/harness.dart';
 
 RideSummary _ride(double metres, DateTime end, {int minutes = 10}) => RideSummary(
-      title: 'Free ride',
-      kind: RideKind.free,
-      start: end.subtract(Duration(minutes: minutes)),
-      end: end,
-      metrics: RideMetrics(distance: metres, moving: Duration(minutes: minutes), elapsed: Duration(minutes: minutes)),
-      trace: const [],
-    );
+  title: 'Free ride',
+  kind: RideKind.free,
+  start: end.subtract(Duration(minutes: minutes)),
+  end: end,
+  metrics: RideMetrics(
+    distance: metres,
+    moving: Duration(minutes: minutes),
+    elapsed: Duration(minutes: minutes),
+  ),
+  trace: const [],
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -51,7 +55,9 @@ void main() {
   }
 
   for (final light in [false, true]) {
-    testWidgets('today in the ring, the week under it${light ? ', light theme' : ''}', (tester) async {
+    testWidgets('today in the ring, the week under it${light ? ', light theme' : ''}', (
+      tester,
+    ) async {
       final (h, goal) = await open(tester, light: light);
       expect(find.text('Daily goal'), findsOneWidget);
       expect(rich('12.4 km'), findsOneWidget);
@@ -59,17 +65,23 @@ void main() {
       expect(rich('20 km a day'), findsOneWidget);
       expect(scene(tester), HaloScene.progress(goal.progress));
       expect(goal.progress, closeTo(0.62, 0.001));
-      final week = tester.widgetList<StaticHalo>(find.byType(StaticHalo)).map((halo) => halo.scene.progress);
+      final week = tester
+          .widgetList<StaticHalo>(find.byType(StaticHalo))
+          .map((halo) => halo.scene.progress);
       expect(week, [1, 0.45, 0, 0.62, 0, 0, 0]);
       expect(
-        find.bySemanticsLabel('This week: Monday full, Tuesday 45 percent, Wednesday none, Thursday 62 percent'),
+        find.bySemanticsLabel(
+          'This week: Monday full, Tuesday 45 percent, Wednesday none, Thursday 62 percent',
+        ),
         findsOneWidget,
       );
       await h.shoot(tester, light ? 'goal_daily_light' : 'goal_daily');
     });
   }
 
-  testWidgets('the goal steps by one up to 20 and by five beyond, in the rider\'s units', (tester) async {
+  testWidgets('the goal steps by one up to 20 and by five beyond, in the rider\'s units', (
+    tester,
+  ) async {
     final (h, goal) = await open(tester);
     await tap(tester, h, find.bySemanticsLabel('Raise the goal'));
     expect(goal.metres, 25000);
@@ -107,7 +119,9 @@ void main() {
     expect(rich('1 h 30 a day'), findsOneWidget);
   });
 
-  testWidgets('the switch turns the goal off, and reaching the goal swells the ring once', (tester) async {
+  testWidgets('the switch turns the goal off, and reaching the goal swells the ring once', (
+    tester,
+  ) async {
     final (h, goal) = await open(tester);
     await tap(tester, h, find.text('Fill the ring on the device'));
     expect(goal.enabled, isFalse);

@@ -77,13 +77,17 @@ void main() {
         () => parseGpx('<gpx><wpt lat="46" lon="7"/></gpx>'),
         throwsA(isA<GpxException>().having((e) => e.message, 'message', contains('no track'))),
       );
-      final spot = parseGpx('<gpx><trk><trkseg><trkpt lat="46" lon="7"/><trkpt lat="46" lon="7"/></trkseg></trk></gpx>');
+      final spot = parseGpx(
+        '<gpx><trk><trkseg><trkpt lat="46" lon="7"/><trkpt lat="46" lon="7"/></trkseg></trk></gpx>',
+      );
       expect(spot.toRoute, throwsA(isA<GpxException>()));
     });
 
     test('a ride written as GPX reads back', () {
-      final text = writeGpx('Evening & back', const [GeoPoint(46, 7), GeoPoint(46.001, 7.002)],
-          time: DateTime.utc(2026, 12, 17, 18, 4));
+      final text = writeGpx('Evening & back', const [
+        GeoPoint(46, 7),
+        GeoPoint(46.001, 7.002),
+      ], time: DateTime.utc(2026, 12, 17, 18, 4));
       expect(text, contains('<time>2026-12-17T18:04:00.000Z</time>'));
       final back = parseGpx(text);
       expect(back.name, 'Evening & back');

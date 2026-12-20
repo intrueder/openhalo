@@ -29,7 +29,9 @@ void main() {
 
   /// Drags the handle of [name] down by [dy].
   Future<void> drag(WidgetTester tester, String name, double dy) async {
-    final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsLabel('Drag to reorder $name')));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Drag to reorder $name')),
+    );
     await tester.pump(const Duration(milliseconds: 50));
     for (var moved = 0.0; moved.abs() < dy.abs(); moved += dy / 8) {
       await gesture.moveBy(Offset(0, dy / 8));
@@ -41,7 +43,9 @@ void main() {
 
   /// What the picture of the card [name] shows, as a screen reader says it.
   String preview(WidgetTester tester, String name) {
-    final label = tester.getSemantics(find.byWidgetPredicate((w) => w is CardPreview && w.name == name)).label;
+    final label = tester
+        .getSemantics(find.byWidgetPredicate((w) => w is CardPreview && w.name == name))
+        .label;
     expect(label, startsWith('$name card preview: '));
     return label.substring('$name card preview: '.length);
   }
@@ -53,7 +57,15 @@ void main() {
 
       expect(find.text('Ring cards'), findsOneWidget);
       expect(find.text('Swipe on the device to change cards.'), findsOneWidget);
-      for (final name in ['Clock', 'Battery', 'Speed', 'Distance', 'Ride time', 'Average speed', 'Navigation']) {
+      for (final name in [
+        'Clock',
+        'Battery',
+        'Speed',
+        'Distance',
+        'Ride time',
+        'Average speed',
+        'Navigation',
+      ]) {
         expect(find.text(name), findsOneWidget);
       }
       expect(preview(tester, 'Clock'), '18:42');
@@ -89,7 +101,11 @@ void main() {
 
     await drag(tester, 'Clock', 150);
     expect(cards.order.take(3), [HaloCard.battery, HaloCard.speed, HaloCard.clock]);
-    expect(CardSettings(store).order.take(3), [HaloCard.battery, HaloCard.speed, HaloCard.clock], reason: 'saved');
+    expect(CardSettings(store).order.take(3), [
+      HaloCard.battery,
+      HaloCard.speed,
+      HaloCard.clock,
+    ], reason: 'saved');
     expect(
       tester.getTopLeft(find.text('Clock')).dy,
       greaterThan(tester.getTopLeft(find.text('Speed')).dy),
@@ -101,7 +117,9 @@ void main() {
 
   testWidgets('a card in the air', (tester) async {
     await open(tester);
-    final gesture = await tester.startGesture(tester.getCenter(find.bySemanticsLabel('Drag to reorder Speed')));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Drag to reorder Speed')),
+    );
     await tester.pump(const Duration(milliseconds: 50));
     for (var i = 0; i < 6; i++) {
       await gesture.moveBy(const Offset(0, 18));
@@ -134,8 +152,11 @@ void main() {
     await h.settle(tester);
     await h.shoot(tester, 'cards_main_large_text');
 
-    await tester.scrollUntilVisible(find.text('Daily goal'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Daily goal'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Navigation'), findsOneWidget);
   });
 }

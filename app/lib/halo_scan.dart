@@ -41,31 +41,38 @@ abstract class HaloScanner extends ChangeNotifier {
 class BleHaloScanner extends HaloScanner {
   BleHaloScanner() {
     _subscriptions
-      ..add(FlutterBluePlus.adapterState.listen((state) {
-        _bluetooth = switch (state) {
-          BluetoothAdapterState.on => BluetoothAvailability.on,
-          BluetoothAdapterState.off || BluetoothAdapterState.turningOff => BluetoothAvailability.off,
-          BluetoothAdapterState.unauthorized => BluetoothAvailability.denied,
-          BluetoothAdapterState.unavailable => BluetoothAvailability.unsupported,
-          _ => BluetoothAvailability.unknown,
-        };
-        notifyListeners();
-      }))
-      ..add(FlutterBluePlus.onScanResults.listen((results) {
-        _found = [
-          for (final r in results)
-            FoundHalo(
-              id: r.device.remoteId.str,
-              name: r.device.platformName.isEmpty ? 'SmartHalo' : r.device.platformName,
-              rssi: r.rssi,
-            ),
-        ]..sort((a, b) => b.rssi.compareTo(a.rssi));
-        notifyListeners();
-      }))
-      ..add(FlutterBluePlus.isScanning.listen((scanning) {
-        _scanning = scanning;
-        notifyListeners();
-      }));
+      ..add(
+        FlutterBluePlus.adapterState.listen((state) {
+          _bluetooth = switch (state) {
+            BluetoothAdapterState.on => BluetoothAvailability.on,
+            BluetoothAdapterState.off ||
+            BluetoothAdapterState.turningOff => BluetoothAvailability.off,
+            BluetoothAdapterState.unauthorized => BluetoothAvailability.denied,
+            BluetoothAdapterState.unavailable => BluetoothAvailability.unsupported,
+            _ => BluetoothAvailability.unknown,
+          };
+          notifyListeners();
+        }),
+      )
+      ..add(
+        FlutterBluePlus.onScanResults.listen((results) {
+          _found = [
+            for (final r in results)
+              FoundHalo(
+                id: r.device.remoteId.str,
+                name: r.device.platformName.isEmpty ? 'SmartHalo' : r.device.platformName,
+                rssi: r.rssi,
+              ),
+          ]..sort((a, b) => b.rssi.compareTo(a.rssi));
+          notifyListeners();
+        }),
+      )
+      ..add(
+        FlutterBluePlus.isScanning.listen((scanning) {
+          _scanning = scanning;
+          notifyListeners();
+        }),
+      );
   }
 
   final _subscriptions = <StreamSubscription<Object?>>[];
@@ -129,8 +136,10 @@ class BleHaloScanner extends HaloScanner {
 
 /// A scanner with no radio behind it: for the demo mode, tests and screenshots.
 class FakeHaloScanner extends HaloScanner {
-  FakeHaloScanner({this.results = const [], BluetoothAvailability bluetooth = BluetoothAvailability.on})
-      : _bluetooth = bluetooth;
+  FakeHaloScanner({
+    this.results = const [],
+    BluetoothAvailability bluetooth = BluetoothAvailability.on,
+  }) : _bluetooth = bluetooth;
 
   /// What a scan finds.
   List<FoundHalo> results;

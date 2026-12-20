@@ -59,7 +59,14 @@ void main() {
       goal: goal,
       clock: () => now,
     );
-    ring = RingCards(halo: halo, settings: settings, cards: cards, nav: nav, goal: goal, clock: () => now);
+    ring = RingCards(
+      halo: halo,
+      settings: settings,
+      cards: cards,
+      nav: nav,
+      goal: goal,
+      clock: () => now,
+    );
   });
 
   tearDown(() {
@@ -136,18 +143,21 @@ void main() {
       expect(card[15], inInclusiveRange(23, 24));
     });
 
-    test('the navigation card is the header alone without guidance, the next turn with it', () async {
-      expect(await ask(HaloCard.navigation), [1, 35, 0, 0xdd, 0x02, 0, 0]);
-      await cards.setEnabled(HaloCard.battery, false);
-      await nav.choose(Place(name: 'Bakery', detail: '', position: at(500, -300)));
-      await nav.startRide();
-      location.fixes.add(GpsFix(at(100, 0)));
-      await pumpEventQueue();
-      final card = await ask(HaloCard.navigation);
-      expect(card.sublist(0, 7), [1, 35, 0, 0xdd, 0x00, 0, 0]);
-      expect(card.sublist(7, 13), [0, 0, 1, 144, 0, 90], reason: '400 m to a right turn');
-      expect(String.fromCharCodes(card.sublist(16, card.length - 1)), 'Mill Lane');
-    });
+    test(
+      'the navigation card is the header alone without guidance, the next turn with it',
+      () async {
+        expect(await ask(HaloCard.navigation), [1, 35, 0, 0xdd, 0x02, 0, 0]);
+        await cards.setEnabled(HaloCard.battery, false);
+        await nav.choose(Place(name: 'Bakery', detail: '', position: at(500, -300)));
+        await nav.startRide();
+        location.fixes.add(GpsFix(at(100, 0)));
+        await pumpEventQueue();
+        final card = await ask(HaloCard.navigation);
+        expect(card.sublist(0, 7), [1, 35, 0, 0xdd, 0x00, 0, 0]);
+        expect(card.sublist(7, 13), [0, 0, 1, 144, 0, 90], reason: '400 m to a right turn');
+        expect(String.fromCharCodes(card.sublist(16, card.length - 1)), 'Mill Lane');
+      },
+    );
 
     test('cards the app cannot fill, and unknown ones, get no answer', () async {
       final mark = halo.sent.length;

@@ -94,18 +94,19 @@ class Oh extends ThemeExtension<Oh> {
   Color get onLit => light ? const Color(0xFFFFFFFF) : voidColor;
 
   Color hue(HaloHue hue) => switch (hue) {
-        HaloHue.beam => beam,
-        HaloHue.go => go,
-        HaloHue.stray => stray,
-        HaloHue.stop => stop,
-        HaloHue.call => call,
-        HaloHue.rain => rain,
-      };
+    HaloHue.beam => beam,
+    HaloHue.go => go,
+    HaloHue.stray => stray,
+    HaloHue.stop => stop,
+    HaloHue.call => call,
+    HaloHue.rain => rain,
+  };
 
   static const sans = 'Instrument Sans';
   static const numerals = 'Barlow Semi Condensed';
 
-  TextStyle _sans(double size, double height, int weight, {Color? color, double spacing = 0}) => TextStyle(
+  TextStyle _sans(double size, double height, int weight, {Color? color, double spacing = 0}) =>
+      TextStyle(
         fontFamily: sans,
         fontSize: size,
         height: height / size,
@@ -118,14 +119,14 @@ class Oh extends ThemeExtension<Oh> {
 
   /// A numeral: tabular figures, so digits do not shift as they change.
   TextStyle num(double size, {int weight = 600, Color? color}) => TextStyle(
-        fontFamily: numerals,
-        fontSize: size,
-        height: 0.9,
-        fontWeight: FontWeight.values[weight ~/ 100 - 1],
-        letterSpacing: -0.02 * size,
-        fontFeatures: const [FontFeature.tabularFigures()],
-        color: color ?? text,
-      );
+    fontFamily: numerals,
+    fontSize: size,
+    height: 0.9,
+    fontWeight: FontWeight.values[weight ~/ 100 - 1],
+    letterSpacing: -0.02 * size,
+    fontFeatures: const [FontFeature.tabularFigures()],
+    color: color ?? text,
+  );
 
   /// 168: the distance on the riding screen.
   TextStyle get numRide => num(168);
@@ -205,7 +206,9 @@ ThemeData ohTheme(Oh oh) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: oh.surface,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
     ),
     dialogTheme: DialogThemeData(backgroundColor: oh.surface, surfaceTintColor: Colors.transparent),
     snackBarTheme: SnackBarThemeData(
@@ -214,7 +217,10 @@ ThemeData ohTheme(Oh oh) {
       behavior: SnackBarBehavior.floating,
       shape: const StadiumBorder(),
     ),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: oh.text, selectionColor: oh.beam.withValues(alpha: 0.3)),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: oh.text,
+      selectionColor: oh.beam.withValues(alpha: 0.3),
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
     ),

@@ -8,10 +8,10 @@ class Place {
   const Place({required this.name, required this.detail, required this.position});
 
   factory Place.fromJson(Map<String, dynamic> json) => Place(
-        name: json['name'] as String,
-        detail: json['detail'] as String? ?? '',
-        position: GeoPoint((json['lat'] as num).toDouble(), (json['lon'] as num).toDouble()),
-      );
+    name: json['name'] as String,
+    detail: json['detail'] as String? ?? '',
+    position: GeoPoint((json['lat'] as num).toDouble(), (json['lon'] as num).toDouble()),
+  );
 
   final String name;
 
@@ -23,11 +23,11 @@ class Place {
   bool sameAs(Place other) => name == other.name && Geo.distance(position, other.position) < 30;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'detail': detail,
-        'lat': position.latitude,
-        'lon': position.longitude,
-      };
+    'name': name,
+    'detail': detail,
+    'lat': position.latitude,
+    'lon': position.longitude,
+  };
 }
 
 class RoutingException implements Exception {
@@ -52,7 +52,12 @@ enum RidingStyle {
   /// Paths and tracks, away from traffic, whatever the surface.
   trails('Mountain', useRoads: 0.1, useHills: 0.8, avoidBadSurfaces: 0);
 
-  const RidingStyle(this.bicycleType, {required this.useRoads, required this.useHills, required this.avoidBadSurfaces});
+  const RidingStyle(
+    this.bicycleType, {
+    required this.useRoads,
+    required this.useHills,
+    required this.avoidBadSurfaces,
+  });
 
   final String bicycleType;
   final double useRoads;
@@ -61,11 +66,11 @@ enum RidingStyle {
 
   /// Valhalla's `costing_options.bicycle`.
   Map<String, dynamic> get costing => {
-        'bicycle_type': bicycleType,
-        'use_roads': useRoads,
-        'use_hills': useHills,
-        'avoid_bad_surfaces': avoidBadSurfaces,
-      };
+    'bicycle_type': bicycleType,
+    'use_roads': useRoads,
+    'use_hills': useHills,
+    'avoid_bad_surfaces': avoidBadSurfaces,
+  };
 }
 
 /// One way to the destination.
@@ -87,7 +92,8 @@ class RouteOption {
   double? get climb => profile?.climb;
   int get turns => route.maneuvers.length;
 
-  RouteOption withProfile(ElevationProfile? profile) => RouteOption(route: route, time: time, profile: profile);
+  RouteOption withProfile(ElevationProfile? profile) =>
+      RouteOption(route: route, time: time, profile: profile);
 }
 
 /// What sets one option apart from the others, for a word next to it.
@@ -137,8 +143,13 @@ class RoutingService {
   /// The named place nearest to [point], to describe a pin dropped on the map; null when there
   /// is none.
   Future<Place?> reverse(GeoPoint point) async {
-    final uri = Uri.https('photon.komoot.io', '/reverse', {'lat': '${point.latitude}', 'lon': '${point.longitude}'});
-    return parsePhoton(await _getJson(() => _client.get(uri, headers: _headers), 'Place search')).firstOrNull;
+    final uri = Uri.https('photon.komoot.io', '/reverse', {
+      'lat': '${point.latitude}',
+      'lon': '${point.longitude}',
+    });
+    return parsePhoton(
+      await _getJson(() => _client.get(uri, headers: _headers), 'Place search'),
+    ).firstOrNull;
   }
 
   /// The best route for [style].
@@ -185,7 +196,8 @@ class RoutingService {
     }
   }
 
-  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body, String what) => _getJson(
+  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body, String what) =>
+      _getJson(
         () => _client.post(
           Uri.https('valhalla1.openstreetmap.de', path),
           headers: {..._headers, 'Content-Type': 'application/json'},
@@ -194,13 +206,18 @@ class RoutingService {
         what,
       );
 
-  Future<Map<String, dynamic>> _getJson(Future<http.Response> Function() request, String what) async {
+  Future<Map<String, dynamic>> _getJson(
+    Future<http.Response> Function() request,
+    String what,
+  ) async {
     final http.Response response;
     try {
       response = await request().timeout(_timeout);
     } on Object {
-      throw RoutingException('$what failed: no answer from the server. Check the internet connection.',
-          offline: true);
+      throw RoutingException(
+        '$what failed: no answer from the server. Check the internet connection.',
+        offline: true,
+      );
     }
     Object? json;
     try {
@@ -227,13 +244,17 @@ List<Place> parsePhoton(Map<String, dynamic> json) {
       final street = [p['street'], p['housenumber']].whereType<String>().join(' ');
       final name = p['name'] as String? ?? (street.isEmpty ? null : street);
       if (name == null) continue;
-      places.add(Place(
-        name: name,
-        detail: [if (p['name'] != null && street.isNotEmpty) street, p['city'], p['country']]
-            .whereType<String>()
-            .join(', '),
-        position: GeoPoint(lat.toDouble(), lon.toDouble()),
-      ));
+      places.add(
+        Place(
+          name: name,
+          detail: [
+            if (p['name'] != null && street.isNotEmpty) street,
+            p['city'],
+            p['country'],
+          ].whereType<String>().join(', '),
+          position: GeoPoint(lat.toDouble(), lon.toDouble()),
+        ),
+      );
     }
   }
   return places;
@@ -324,17 +345,21 @@ NavRoute parseValhalla(Map<String, dynamic> json, String destination) {
       final after = i + 1 < steps.length ? steps[i + 1] : null;
       final exitStreet = (after?['street_names'] as List?)?.cast<String>().firstOrNull;
       final count = step['roundabout_exit_count'];
-      maneuvers.add(Maneuver(
-        pointIndex: index,
-        angle: _directionChange(line, line.along(index), line.along(exitIndex)),
-        text: ['Exit${count == null ? '' : ' $count'}', ?exitStreet].join(' · '),
-      ));
+      maneuvers.add(
+        Maneuver(
+          pointIndex: index,
+          angle: _directionChange(line, line.along(index), line.along(exitIndex)),
+          text: ['Exit${count == null ? '' : ' $count'}', ?exitStreet].join(' · '),
+        ),
+      );
       continue;
     }
     final angle = line.angleAt(index);
     // Street name changes and gentle bends are not announced.
     if (angle.abs() < (turnTypes.contains(type) ? 15 : 30)) continue;
-    maneuvers.add(Maneuver(pointIndex: index, angle: angle, text: street ?? Maneuver.plainText(angle)));
+    maneuvers.add(
+      Maneuver(pointIndex: index, angle: angle, text: street ?? Maneuver.plainText(angle)),
+    );
   }
   return NavRoute(points: points, maneuvers: maneuvers, destination: destination);
 }

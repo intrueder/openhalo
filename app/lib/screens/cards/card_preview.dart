@@ -18,14 +18,19 @@ class CardSample {
   /// Read out in place of the drawing.
   String get spoken => [?large, ...small].join(' ');
 
-  static CardSample of(HaloCard card, {required bool metric, required bool is24h}) => switch (card) {
+  static CardSample of(HaloCard card, {required bool metric, required bool is24h}) =>
+      switch (card) {
         HaloCard.clock => CardSample(is24h ? '18:42' : '6:42'),
         HaloCard.battery => const CardSample('82%', bar: 0.82),
-        HaloCard.speed => metric ? const CardSample('24', small: ['KM/H']) : const CardSample('15', small: ['MPH']),
-        HaloCard.distance => metric ? const CardSample('12.4', small: ['KM']) : const CardSample('7.7', small: ['MI']),
+        HaloCard.speed =>
+          metric ? const CardSample('24', small: ['KM/H']) : const CardSample('15', small: ['MPH']),
+        HaloCard.distance =>
+          metric ? const CardSample('12.4', small: ['KM']) : const CardSample('7.7', small: ['MI']),
         HaloCard.time => const CardSample('0:38'),
         HaloCard.averageSpeed =>
-          metric ? const CardSample('21.6', small: ['AVG KM/H']) : const CardSample('13.4', small: ['AVG MPH']),
+          metric
+              ? const CardSample('21.6', small: ['AVG KM/H'])
+              : const CardSample('13.4', small: ['AVG MPH']),
         HaloCard.navigation => CardSample(null, small: [metric ? '80 M' : '260 FT', 'RUE RACHEL']),
         HaloCard.goal => const CardSample('64%', small: ['GOAL']),
         HaloCard.calories || HaloCard.co2 => const CardSample(null),
@@ -69,7 +74,8 @@ class CardPreview extends StatelessWidget {
       if (sample.bar != null) 7.0,
       for (final _ in sample.small) _glyphHeight * 1.0,
     ];
-    var y = ((64 - heights.fold(0.0, (sum, h) => sum + h) - gap * (heights.length - 1)) / 2).floorToDouble();
+    var y = ((64 - heights.fold(0.0, (sum, h) => sum + h) - gap * (heights.length - 1)) / 2)
+        .floorToDouble();
     if (large != null) {
       _drawText(canvas, ink, large, y, 2);
       y += _glyphHeight * 2 + gap;
@@ -138,7 +144,10 @@ void _drawText(Canvas canvas, Paint ink, String text, double y, int scale) {
       for (var row = 0; row < _glyphHeight; row++) {
         for (var column = 0; column < _glyphWidth; column++) {
           if (rows[row] & (0x10 >> column) == 0) continue;
-          canvas.drawRect(Rect.fromLTWH(x + column * scale, y + row * scale, scale * 1.0, scale * 1.0), ink);
+          canvas.drawRect(
+            Rect.fromLTWH(x + column * scale, y + row * scale, scale * 1.0, scale * 1.0),
+            ink,
+          );
         }
       }
     }
