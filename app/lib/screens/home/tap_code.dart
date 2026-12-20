@@ -9,7 +9,6 @@ import '../../halo_controller.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import 'home_parts.dart';
 
 /// Taps in an alarm code. The firmware accepts nothing else.
 const tapCodeLength = 5;
@@ -110,7 +109,7 @@ class _TapCodeScreenState extends State<TapCodeScreen> {
     final halo = _halo!;
     final code = _taps.map((long) => long ? 'L' : 'S').join();
     setState(() => _saving = true);
-    await attempt(
+    await halo.attempt(
       () => halo.setAlarm(armed: widget.arm || (halo.saved?.alarmArmed ?? false), tapCode: code),
     );
     if (!mounted) return;

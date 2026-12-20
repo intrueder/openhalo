@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import '../../app_scope.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
-import 'home_parts.dart';
+import '../../ui/widgets.dart';
 
 /// Opens a sheet of Home. Unlike a plain sheet it covers the whole screen, so that it can hold a
 /// halo above the panel. That halo stays put and fades in while the panel rises.

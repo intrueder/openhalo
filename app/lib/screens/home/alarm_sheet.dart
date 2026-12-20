@@ -7,7 +7,6 @@ import '../../app_scope.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import 'home_parts.dart';
 import 'home_sheet.dart';
 import 'tap_code.dart';
 
@@ -47,7 +46,7 @@ class AlarmSheet extends StatelessWidget {
                 if (value && !hasCode) {
                   open(const TapCodeScreen(arm: true));
                 } else {
-                  unawaited(attempt(() => halo.setAlarm(armed: value)));
+                  unawaited(halo.attempt(() => halo.setAlarm(armed: value)));
                 }
               },
             ),
@@ -60,7 +59,8 @@ class AlarmSheet extends StatelessWidget {
                 options: const {true: 'Vigilant', false: 'Lenient'},
                 value: saved?.alarmVigilant ?? false,
                 onChanged: hasCode
-                    ? (vigilant) => attempt(() => halo.setAlarm(armed: armed, vigilant: vigilant))
+                    ? (vigilant) =>
+                          halo.attempt(() => halo.setAlarm(armed: armed, vigilant: vigilant))
                     : null,
               ),
             ),
@@ -89,7 +89,7 @@ class AlarmSheet extends StatelessWidget {
               kind: OhButtonKind.secondary,
               icon: OhIcons.play,
               // Only the warning: the siren is the real one at full volume and counts as a trigger.
-              onTap: () => attempt(() => halo.alarmDemo(AlarmDemo.warning)),
+              onTap: () => halo.attempt(() => halo.alarmDemo(AlarmDemo.warning)),
             ),
             const SizedBox(height: 10),
             const FinePrint('Plays the warning sound only.', center: true),

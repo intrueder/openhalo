@@ -70,6 +70,7 @@ class HaloController extends ChangeNotifier {
   late final TapShortcuts _shortcuts;
   late final HaloDevice _device;
   late final HaloConnection _connection;
+  Future<void> Function()? _lastAttempt;
   bool _disposed = false;
 
   // The connection, from [HaloConnection].
@@ -195,6 +196,16 @@ class HaloController extends ChangeNotifier {
 
   /// Sends display commands in order, for navigation. A command the device refuses is skipped.
   Future<void> sendCommands(Iterable<Uint8List> commands) => _device.sendCommands(commands);
+
+  /// Runs a command for the device and remembers it, so that "Try again" on a refusal can repeat
+  /// it with [retryLast].
+  Future<void> attempt(Future<void> Function() action) {
+    _lastAttempt = action;
+    return action();
+  }
+
+  /// Repeats the command that [attempt] ran last; does nothing if there is none.
+  Future<void> retryLast() async => _lastAttempt?.call();
 
   /// Turns the device off. It wakes when it is plugged in or tapped.
   Future<void> shutdown() async {

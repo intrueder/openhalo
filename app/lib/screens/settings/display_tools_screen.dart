@@ -5,7 +5,6 @@ import '../../halo_controller.dart';
 import '../../nav/format.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 
 /// Things to make the device show, just for looking.
 class DisplayToolsScreen extends StatefulWidget {

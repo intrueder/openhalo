@@ -5,7 +5,6 @@ import '../../app_scope.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import 'home_parts.dart';
 import 'home_sheet.dart';
 
 /// The front light: on or off, steady or blinking, how bright, and whether the device switches
@@ -39,14 +38,14 @@ class _LightSheetState extends State<LightSheet> {
               strong: true,
               value: on,
               color: oh.beam,
-              onChanged: (value) => attempt(() => halo.setLight(value)),
+              onChanged: (value) => halo.attempt(() => halo.setLight(value)),
             ),
             const SizedBox(height: 14),
             OhSegments<LightMode>(
               options: const {LightMode.steady: 'Steady', LightMode.blinking: 'Blinking'},
               value: halo.lightMode,
               color: oh.beam,
-              onChanged: (mode) => attempt(() => halo.setLightSettings(mode: mode)),
+              onChanged: (mode) => halo.attempt(() => halo.setLightSettings(mode: mode)),
             ),
             const SizedBox(height: 14),
             OhSlider(
@@ -58,7 +57,7 @@ class _LightSheetState extends State<LightSheet> {
               onChanged: (value) => setState(() => _dragged = value.roundToDouble()),
               onChangeEnd: (value) async {
                 final percent = value.round();
-                await attempt(() => halo.setLightSettings(brightness: percent));
+                await halo.attempt(() => halo.setLightSettings(brightness: percent));
                 if (mounted) setState(() => _dragged = null);
               },
             ),
@@ -67,7 +66,7 @@ class _LightSheetState extends State<LightSheet> {
               title: 'Only while moving',
               detail: 'On when you ride, off when you stop.',
               value: halo.saved?.lightAuto ?? false,
-              onChanged: (value) => attempt(() => halo.setLightAuto(value)),
+              onChanged: (value) => halo.attempt(() => halo.setLightAuto(value)),
             ),
           ],
         );

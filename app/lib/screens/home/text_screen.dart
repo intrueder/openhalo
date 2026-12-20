@@ -5,7 +5,6 @@ import '../../app_scope.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import 'home_parts.dart';
 
 /// Sends a short text to the device's display.
 class HomeTextScreen extends StatefulWidget {
@@ -52,7 +51,7 @@ class _HomeTextScreenState extends State<HomeTextScreen> {
   Future<void> _send() async {
     final halo = AppScope.of(context).halo;
     setState(() => _sending = true);
-    await attempt(() => halo.showMessage(_text.text.trim(), NotificationIcon.message));
+    await halo.attempt(() => halo.showMessage(_text.text.trim(), NotificationIcon.message));
     if (!mounted) return;
     if (halo.error == null) {
       await Navigator.of(context).maybePop();

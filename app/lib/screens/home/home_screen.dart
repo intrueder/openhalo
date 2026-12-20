@@ -11,7 +11,7 @@ import '../../ui/widgets.dart';
 import '../settings/live_log_screen.dart';
 import '../settings/settings_screen.dart';
 import 'alarm_sheet.dart';
-import 'home_parts.dart';
+import 'home_header.dart';
 import 'home_sheet.dart';
 import 'light_sheet.dart';
 import 'text_screen.dart';
@@ -273,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: OhIcons.light,
                     label: 'Light',
                     lit: halo.lightOn,
-                    onTap: () => attempt(() => halo.setLight(!halo.lightOn)),
+                    onTap: () => halo.attempt(() => halo.setLight(!halo.lightOn)),
                   ),
                 ),
               ),
@@ -283,8 +283,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ring: halo.saved?.alarmArmed ?? false ? oh.stop : null,
                 onTap: () => _openSheet(const AlarmSheet()),
               ),
-              OhRoundControl(icon: OhIcons.horn, label: 'Horn', onTap: () => attempt(halo.horn)),
-              OhRoundControl(icon: OhIcons.bell, label: 'Chime', onTap: () => attempt(halo.chime)),
+              OhRoundControl(
+                icon: OhIcons.horn,
+                label: 'Horn',
+                onTap: () => halo.attempt(halo.horn),
+              ),
+              OhRoundControl(
+                icon: OhIcons.bell,
+                label: 'Chime',
+                onTap: () => halo.attempt(halo.chime),
+              ),
               OhRoundControl(
                 icon: OhIcons.text,
                 label: 'Text',
@@ -442,7 +450,7 @@ class _RefusalState extends State<_Refusal> {
           height: 56,
           onTap: () {
             halo.clearError();
-            unawaited(retryLastAttempt());
+            unawaited(halo.retryLast());
           },
         ),
         OhButton(

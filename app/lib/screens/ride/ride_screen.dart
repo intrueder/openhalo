@@ -14,7 +14,6 @@ import '../../settings.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 import 'ride_parts.dart';
 import 'ride_summary_screen.dart';
 

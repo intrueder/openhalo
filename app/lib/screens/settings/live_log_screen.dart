@@ -5,7 +5,6 @@ import '../../app_scope.dart';
 import '../../halo_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
 

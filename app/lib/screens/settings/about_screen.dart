@@ -9,7 +9,6 @@ import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../version.dart';
-import '../home/home_parts.dart';
 import 'live_log_screen.dart';
 
 export '../../version.dart' show appVersion;

@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 
 /// The device's password: hidden until asked for, and copyable.
 class PasswordScreen extends StatefulWidget {

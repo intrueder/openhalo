@@ -173,6 +173,19 @@ void main() {
     controller.dispose();
   });
 
+  test('retryLast repeats the command that attempt ran last', () async {
+    device = MockDevice();
+    controller = create();
+    await controller.retryLast();
+    final runs = <String>[];
+    await controller.attempt(() async => runs.add('light'));
+    await controller.attempt(() async => runs.add('horn'));
+    await controller.retryLast();
+    await controller.retryLast();
+    expect(runs, ['light', 'horn', 'horn', 'horn']);
+    controller.dispose();
+  });
+
   test('a lost connection is reported and the app goes back to disconnected', () async {
     device = MockDevice();
     controller = create();

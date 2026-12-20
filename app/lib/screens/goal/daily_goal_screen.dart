@@ -9,7 +9,6 @@ import '../../nav/format.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 
 const _metresPerMile = 1609.344;
 

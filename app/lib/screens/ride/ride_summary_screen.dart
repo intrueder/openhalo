@@ -13,7 +13,6 @@ import '../../settings.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 import 'ride_parts.dart';
 
 /// What a ride gives to another app: a line of text, and a picture of the summary when one
