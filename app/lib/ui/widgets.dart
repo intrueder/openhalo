@@ -10,6 +10,7 @@ export 'core/controls/oh_switch.dart';
 export 'core/device/oled_preview.dart';
 export 'core/device/signal_bars.dart';
 export 'core/device/tap_marks.dart';
+export 'core/feedback/oh_alert_card.dart';
 export 'core/icons/oh_icons.dart';
 export 'core/indicators/oh_dot.dart';
 export 'core/layout/oh_page.dart';

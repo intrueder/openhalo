@@ -50,6 +50,10 @@ abstract final class OhIcons {
   static const stop = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
   static const north = '<path d="M12 3l5 16-5-3.500L7 19z"/>';
   static const file = '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>';
+  static const play = '<path d="M8 5l11 7-11 7z"/>';
+
+  /// Two stacked sheets: map layers, and the SmartHalo logo on the device.
+  static const layers = '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>';
 
   /// Heavy turn shapes of the riding screen, on a 100 grid with a 12 stroke.
   static const turnStraight = '<path d="M50 84V20M24 44l26-26 26 26"/>';

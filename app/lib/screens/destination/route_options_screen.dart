@@ -169,7 +169,7 @@ class _Way extends StatelessWidget {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     final distance = formatDistance(option.distance, metric: metric);
-    final minutes = option.time.inSeconds <= 60 ? 1 : (option.time.inSeconds / 60).round();
+    final time = formatTimeSpan(option.time);
     final climb = option.climb == null ? null : formatHeight(option.climb!, metric: metric);
     return Semantics(
       button: true,
@@ -186,7 +186,7 @@ class _Way extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             color: selected ? oh.raised : oh.raised.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(Radii.card),
           ),
           child: Row(
             children: [
@@ -221,9 +221,7 @@ class _Way extends StatelessWidget {
               const SizedBox(width: 14),
               _Figure(distance.value, distance.unit),
               const SizedBox(width: 14),
-              minutes < 60
-                  ? _Figure('$minutes', 'min')
-                  : _Figure('${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}', 'h'),
+              _Figure(time.value, time.unit),
               const SizedBox(width: 14),
               _Figure(climb?.value ?? '–', '${climb?.unit ?? (metric ? 'm' : 'ft')} up'),
             ],

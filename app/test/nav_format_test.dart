@@ -55,6 +55,29 @@ void main() {
     expect(formatClock(DateTime(2026, 12, 17, 7, 5), is24h: true), '07:05');
   });
 
+  test('time spans as a figure and a unit', () {
+    String span(Duration d, {bool rounded = true}) {
+      final q = formatTimeSpan(d, rounded: rounded);
+      return '${q.value}|${q.unit}';
+    }
+
+    // A planned route: rounded, at least a minute.
+    expect(span(const Duration(minutes: 16, seconds: 30)), '17|min');
+    expect(span(const Duration(seconds: 20)), '1|min');
+    expect(span(const Duration(minutes: 59, seconds: 40)), '1:00|h');
+    expect(span(const Duration(hours: 1, minutes: 5)), '1:05|h');
+    // Time already ridden: whole minutes, from zero.
+    expect(span(const Duration(seconds: 50), rounded: false), '0|min');
+    expect(span(const Duration(minutes: 16, seconds: 59), rounded: false), '16|min');
+    expect(span(const Duration(hours: 2, minutes: 7, seconds: 30), rounded: false), '2:07|h');
+  });
+
+  test('clock without am or pm, as the device shows it', () {
+    expect(formatClock(DateTime(2026, 12, 17, 18, 4), is24h: false, meridiem: false), '6:04');
+    expect(formatClock(DateTime(2026, 12, 17, 0, 30), is24h: false, meridiem: false), '12:30');
+    expect(formatClock(DateTime(2026, 12, 17, 7, 5), is24h: true, meridiem: false), '07:05');
+  });
+
   test('compass points', () {
     expect(compassPoint(0), 'North');
     expect(compassPoint(45), 'North-east');

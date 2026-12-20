@@ -164,7 +164,7 @@ class _MapScreenState extends State<MapScreen> {
                                   ),
                                   const SizedBox(height: 8),
                                   _Round(
-                                    NavIcons.layers,
+                                    OhIcons.layers,
                                     label: 'Map style',
                                     onTap: () => _chooseLook(settings),
                                   ),
@@ -198,7 +198,9 @@ class _MapScreenState extends State<MapScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: oh.surface,
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(Radii.card),
+                            ),
                           ),
                           child: SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(
@@ -388,7 +390,7 @@ class _Round extends StatelessWidget {
         child: Container(
           width: 56,
           height: 56,
-          decoration: _floating(oh, BorderRadius.circular(28)),
+          decoration: _floating(oh, BorderRadius.circular(Radii.card)),
           child: Center(child: OhIcon(icon, color: oh.text)),
         ),
       ),

@@ -64,11 +64,7 @@ class RingCardsScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'Swipe on the device to change cards.',
-                        style: oh.body.copyWith(
-                          fontSize: 15,
-                          height: 1.5,
-                          color: Color.lerp(oh.text, oh.text2, 0.55),
-                        ),
+                        style: oh.body.copyWith(fontSize: 15, height: 1.5, color: oh.soft),
                       ),
                     ],
                   ),

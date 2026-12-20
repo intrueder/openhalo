@@ -87,7 +87,7 @@ class AlarmSheet extends StatelessWidget {
             OhButton(
               'Try the alarm',
               kind: OhButtonKind.secondary,
-              icon: HomeIcons.play,
+              icon: OhIcons.play,
               // Only the warning: the siren is the real one at full volume and counts as a trigger.
               onTap: () => attempt(() => halo.alarmDemo(AlarmDemo.warning)),
             ),

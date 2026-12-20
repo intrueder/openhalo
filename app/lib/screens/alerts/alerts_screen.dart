@@ -28,13 +28,7 @@ extension _AlertsType on Oh {
 
   TextStyle get rowStrong => _semibold(rowTitle);
   TextStyle get rowDetail => small.copyWith(height: 1.35);
-
-  /// The paragraph colour: between text and text-2 (#C9D1D9 in the dark theme).
-  Color get leadColor => Color.lerp(text, text2, 0.55)!;
-  TextStyle get lead => body.copyWith(color: leadColor);
-  TextStyle get cardText => body.copyWith(fontSize: 14, height: 1.45, color: leadColor);
-  TextStyle get note => body.copyWith(fontSize: 14, height: 1.5, color: text2);
-  TextStyle get display => title.copyWith(fontSize: 34, height: 1.12, letterSpacing: -0.02 * 34);
+  TextStyle get cardText => body.copyWith(fontSize: 14, height: 1.45, color: soft);
 }
 
 /// The Alerts screen: what the halo tells the rider about the phone, and what the phone tells
@@ -154,7 +148,7 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: oh.surface,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(Radii.card),
                   boxShadow: oh.light
                       ? const []
                       : [BoxShadow(color: oh.beam.withValues(alpha: 0.07), blurRadius: 44)],

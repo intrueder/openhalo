@@ -49,19 +49,37 @@ String formatDuration(Duration duration) {
   return h > 0 ? '$h:${two(m)}:${two(s)}' : '$m:${two(s)}';
 }
 
+/// Whole minutes to plan with: rounded, and never less than one.
+int _planMinutes(Duration duration) =>
+    duration.inSeconds <= 60 ? 1 : (duration.inSeconds / 60).round();
+
 /// A length of time to plan with: `16 min`, `1 h 05`. Anything under a minute is `1 min`.
 String formatMinutes(Duration duration) {
-  final minutes = duration.inSeconds <= 60 ? 1 : (duration.inSeconds / 60).round();
+  final minutes = _planMinutes(duration);
   return minutes < 60
       ? '$minutes min'
       : '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
 }
 
-/// The time of day: `18:42`, or `6:42 pm`.
-String formatClock(DateTime time, {required bool is24h}) {
+/// A length of time as a figure and its unit, for a screen that sets them apart: `16` `min`, and
+/// `1:05` `h` from an hour on.
+///
+/// A time to plan with is [rounded] as in [formatMinutes]; a time already ridden is not, so that it
+/// counts whole minutes from `0`.
+Quantity formatTimeSpan(Duration duration, {bool rounded = true}) {
+  final minutes = rounded ? _planMinutes(duration) : duration.inMinutes;
+  return minutes < 60
+      ? Quantity('$minutes', 'min')
+      : Quantity('${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}', 'h');
+}
+
+/// The time of day: `18:42`, or `6:42 pm`. Without [meridiem] the 12-hour clock is a bare `6:42`,
+/// as the device's own display shows it.
+String formatClock(DateTime time, {required bool is24h, bool meridiem = true}) {
   final minute = time.minute.toString().padLeft(2, '0');
   if (is24h) return '${time.hour.toString().padLeft(2, '0')}:$minute';
-  return '${time.hour % 12 == 0 ? 12 : time.hour % 12}:$minute ${time.hour < 12 ? 'am' : 'pm'}';
+  final clock = '${time.hour % 12 == 0 ? 12 : time.hour % 12}:$minute';
+  return meridiem ? '$clock ${time.hour < 12 ? 'am' : 'pm'}' : clock;
 }
 
 /// The compass point of a bearing in degrees: `North-east` for 45.

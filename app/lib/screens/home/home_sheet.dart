@@ -80,7 +80,7 @@ class HomeSheetFrame extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: oh.surface,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.card)),
             ),
             padding: EdgeInsets.fromLTRB(24, 12, 24, 28 + media.padding.bottom),
             child: SingleChildScrollView(

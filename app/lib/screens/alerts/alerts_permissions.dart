@@ -43,7 +43,7 @@ class _PermissionPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 48),
-          Semantics(header: true, child: Text(title, style: oh.display)),
+          Semantics(header: true, child: Text(title, style: oh.headline(34))),
           const SizedBox(height: 14),
           Text(reason, style: oh.lead),
           const SizedBox(height: 14),

@@ -6,7 +6,6 @@ import '../../app_scope.dart';
 import '../../halo_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 
 /// What each tap pattern on the device does.
 class TapShortcutsScreen extends StatelessWidget {

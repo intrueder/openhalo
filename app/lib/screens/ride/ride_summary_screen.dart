@@ -184,7 +184,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
                     _Reveal(
                       enabled: widget.reveal,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(Radii.card),
                         child: Container(
                           height: 300,
                           color: oh.surface,

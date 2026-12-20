@@ -247,12 +247,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   }
 
   /// Time ridden today: minutes, then hours and minutes.
-  static Quantity _ridden(int seconds) {
-    final minutes = seconds ~/ 60;
-    return minutes < 60
-        ? Quantity('$minutes', 'min')
-        : Quantity('${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}', 'h');
-  }
+  static Quantity _ridden(int seconds) =>
+      formatTimeSpan(Duration(seconds: seconds), rounded: false);
 
   /// The time goal: "45 min", or "1 h 30" with no unit after it.
   static Quantity _timeGoal(Duration time) {

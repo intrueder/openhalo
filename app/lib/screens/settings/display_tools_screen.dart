@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
 import '../../halo_controller.dart';
+import '../../nav/format.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../home/home_parts.dart';
@@ -26,11 +27,7 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
     if (mounted) setState(() => _shown = halo.error == null ? lines : const []);
   }
 
-  String _clock(bool is24h) {
-    final now = TimeOfDay.now();
-    final hour = is24h ? now.hour : (now.hourOfPeriod == 0 ? 12 : now.hourOfPeriod);
-    return '${is24h ? hour.toString().padLeft(2, '0') : hour}:${now.minute.toString().padLeft(2, '0')}';
-  }
+  String _clock(bool is24h) => formatClock(DateTime.now(), is24h: is24h, meridiem: false);
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +40,7 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
         final battery = halo.state?.batteryPercent;
         final tools = <(String, String, List<String>, Future<void> Function())>[
           ('Clock', OhIcons.clock, [_clock(scope.settings.is24h), 'clock'], halo.showClock),
-          ('Logo', HomeIcons.logo, ['SmartHalo', 'logo'], halo.showLogo),
+          ('Logo', OhIcons.layers, ['SmartHalo', 'logo'], halo.showLogo),
           (
             'Battery',
             OhIcons.battery,
@@ -56,7 +53,7 @@ class _DisplayToolsScreenState extends State<DisplayToolsScreen> {
             ['${DisplayToolsScreen.progressPercent}%', 'progress'],
             () => halo.showProgress(DisplayToolsScreen.progressPercent),
           ),
-          ('Touch tutorial', HomeIcons.play, ['Taps', 'tutorial'], halo.touchTutorial),
+          ('Touch tutorial', OhIcons.play, ['Taps', 'tutorial'], halo.touchTutorial),
         ];
         Widget tile(int i) {
           if (i >= tools.length) return const SizedBox.shrink();

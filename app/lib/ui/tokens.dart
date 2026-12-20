@@ -90,6 +90,9 @@ class Oh extends ThemeExtension<Oh> {
   final Color call;
   final Color rain;
 
+  /// Paragraph text: between [text] and [text2] (#C9D1D9 in the dark theme).
+  Color get soft => Color.lerp(text, text2, 0.55)!;
+
   /// Text or an icon on top of [beam], [go] or another lit colour.
   Color get onLit => light ? const Color(0xFFFFFFFF) : voidColor;
 
@@ -147,6 +150,16 @@ class Oh extends ThemeExtension<Oh> {
   TextStyle get label => _sans(13, 16, 500);
   TextStyle get button => _sans(16, 20, 600);
 
+  /// The paragraph under a title, in [soft].
+  TextStyle get lead => body.copyWith(color: soft);
+
+  /// A quieter paragraph after the [lead]: what happens without this.
+  TextStyle get note => body.copyWith(fontSize: 14, height: 1.5, color: text2);
+
+  /// The large title of a screen or a step, such as "Tap your code".
+  TextStyle headline(double size, {double height = 1.12}) =>
+      title.copyWith(fontSize: size, height: height, letterSpacing: -0.02 * size);
+
   /// Section headings and the word under a numeral: upper case, widely spaced, never below 12.
   TextStyle get caps => _sans(12, 16, 600, color: text2, spacing: 0.14);
 
@@ -163,6 +176,21 @@ abstract final class Space {
 
   /// Left and right margin of every screen.
   static const screen = 24.0;
+}
+
+/// Corner radii that recur across the screens.
+abstract final class Radii {
+  /// Cards, sheets, alerts and the selected row of a list.
+  static const card = 28.0;
+
+  /// Text fields and slider tracks.
+  static const field = 30.0;
+}
+
+/// Widths the layout is measured against.
+abstract final class Breakpoints {
+  /// The phone width the layout is drawn for; narrower phones scale sizes down.
+  static const designWidth = 412.0;
 }
 
 /// Springs for the app's motion. Always start them from the current value and velocity.
@@ -207,7 +235,7 @@ ThemeData ohTheme(Oh oh) {
       backgroundColor: oh.surface,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
       ),
     ),
     dialogTheme: DialogThemeData(backgroundColor: oh.surface, surfaceTintColor: Colors.transparent),

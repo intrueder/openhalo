@@ -36,7 +36,7 @@ class OhField extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 60),
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(30)),
+      decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(Radii.field)),
       child: Row(
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],

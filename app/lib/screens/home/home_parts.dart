@@ -3,28 +3,9 @@ import 'package:flutter/material.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-/// Icons of Home and Settings that [OhIcons] lacks.
-abstract final class HomeIcons {
-  static const play = '<path d="M8 5l11 7-11 7z"/>';
-  static const logo = '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>';
-}
-
-/// Text styles that the screens use next to the tokens.
-extension OhLead on Oh {
-  /// Paragraph text of a screen: between the text and the muted text.
-  Color get soft => Color.lerp(text, text2, 0.55)!;
-
-  /// The paragraph under a title.
-  TextStyle get lead => body.copyWith(color: soft);
-
-  /// The large title of a step, such as "Tap your code".
-  TextStyle headline(double size) =>
-      title.copyWith(fontSize: size, height: 1.12, letterSpacing: -0.02 * size);
-}
-
-/// How far sizes shrink on a phone narrower than 412 dp, the width the layout is drawn for.
+/// How far sizes shrink on a phone narrower than [Breakpoints.designWidth].
 double screenScale(BuildContext context) =>
-    (MediaQuery.sizeOf(context).width / 412).clamp(0.7, 1.0);
+    (MediaQuery.sizeOf(context).width / Breakpoints.designWidth).clamp(0.7, 1.0);
 
 Future<void> Function()? _lastAttempt;
 

@@ -161,7 +161,7 @@ class RideBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
           color: oh.raised,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(color: color, width: 2),
         ),
         child: Row(

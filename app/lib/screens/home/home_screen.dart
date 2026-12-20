@@ -429,71 +429,43 @@ class _RefusalState extends State<_Refusal> {
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
     final halo = widget.halo;
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: oh.raised,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: oh.stop, width: 2),
+    return OhAlertCard(
+      padding: const EdgeInsets.all(22),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      iconPadding: const EdgeInsets.only(top: 2),
+      // Tucked into the corner, so that the message can be put away without taking room.
+      dismissOffset: const Offset(12, -12),
+      onDismiss: halo.clearError,
+      footer: ButtonPair(
+        OhButton(
+          'Try again',
+          height: 56,
+          onTap: () {
+            halo.clearError();
+            unawaited(retryLastAttempt());
+          },
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: OhIcon(OhIcons.warning, size: 26, stroke: 2, color: oh.stop),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_title, style: oh.heading),
-                      const SizedBox(height: 6),
-                      Text(
-                        halo.refused != null
-                            ? 'The halo turned the command down. That usually means it is still starting up. '
-                                  'Give it a few seconds and try again.'
-                            : halo.error ?? '',
-                        style: oh.lead.copyWith(fontSize: 15, height: 1.45),
-                      ),
-                    ],
-                  ),
-                ),
-                // Tucked into the corner, so that the message can be put away without taking room.
-                Transform.translate(
-                  offset: const Offset(12, -12),
-                  child: OhIconButton(OhIcons.close, label: 'Dismiss', onTap: halo.clearError),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            ButtonPair(
-              OhButton(
-                'Try again',
-                height: 56,
-                onTap: () {
-                  halo.clearError();
-                  unawaited(retryLastAttempt());
-                },
-              ),
-              OhButton(
-                _copied ? 'Copied' : 'Copy details',
-                kind: OhButtonKind.secondary,
-                height: 56,
-                onTap: _copy,
-              ),
-            ),
-          ],
+        OhButton(
+          _copied ? 'Copied' : 'Copy details',
+          kind: OhButtonKind.secondary,
+          height: 56,
+          onTap: _copy,
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_title, style: oh.heading),
+          const SizedBox(height: 6),
+          Text(
+            halo.refused != null
+                ? 'The halo turned the command down. That usually means it is still starting up. '
+                      'Give it a few seconds and try again.'
+                : halo.error ?? '',
+            style: oh.lead.copyWith(fontSize: 15, height: 1.45),
+          ),
+        ],
       ),
     );
   }

@@ -4,7 +4,6 @@ import '../../app_scope.dart';
 import '../../halo_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../home/home_parts.dart';
 import 'password_screen.dart';
 
 /// The firmware keeps a name of at most this many characters.

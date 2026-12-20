@@ -18,7 +18,6 @@ abstract final class NavIcons {
   static const importFile =
       '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9.5 14.5L12 17l2.5-2.5"/>';
   static const edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>';
-  static const layers = '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>';
 }
 
 /// Shrinks a little under a finger and ticks when tapped, like [OhButton].

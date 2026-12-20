@@ -54,7 +54,10 @@ class OhSlider extends StatelessWidget {
             child: Container(
               height: 60,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(30)),
+              decoration: BoxDecoration(
+                color: oh.raised,
+                borderRadius: BorderRadius.circular(Radii.field),
+              ),
               child: Stack(
                 children: [
                   FractionallySizedBox(
@@ -62,7 +65,7 @@ class OhSlider extends StatelessWidget {
                     heightFactor: 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(Radii.field),
                         gradient: LinearGradient(
                           colors: [c.withValues(alpha: 0.25), c.withValues(alpha: 0.75)],
                         ),

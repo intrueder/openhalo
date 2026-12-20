@@ -51,7 +51,7 @@ class _PermissionCopy {
       'Allow nearby devices',
     ),
     AppPermission.location => const _PermissionCopy(
-      _iconPin,
+      OhIcons.pin,
       'Your location',
       'Navigation needs your position to show the next turn on the ring.',
       'Choose "all the time" to keep turns coming with the phone in your pocket. Without it, compass and '
@@ -387,7 +387,7 @@ class _FoundRow extends StatelessWidget {
       container: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(Radii.card),
           boxShadow: first && !oh.light
               ? [BoxShadow(color: oh.beam.withValues(alpha: 0.10), blurRadius: 40)]
               : const [],

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app_scope.dart';
 import '../../halo_controller.dart';
 import '../../halo_scan.dart';
+import '../../nav/format.dart';
 import '../../permissions.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
@@ -360,12 +361,7 @@ class _PairingFlowState extends State<PairingFlow> with WidgetsBindingObserver {
     );
   }
 
-  String _clock(DateTime time) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    if (_scope!.settings.is24h) return '${two(time.hour)}:${two(time.minute)}';
-    final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
-    return '$hour:${two(time.minute)} ${time.hour < 12 ? 'am' : 'pm'}';
-  }
+  String _clock(DateTime time) => formatClock(time, is24h: _scope!.settings.is24h);
 
   /// The failure to show, if any: the controller's, or the reason a search could not start.
   Widget? _alert() {

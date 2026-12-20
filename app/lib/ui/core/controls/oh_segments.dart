@@ -43,7 +43,7 @@ class OhSegments<T> extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     color: entry.key == value ? (color ?? oh.text) : oh.raised,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(Radii.card),
                   ),
                   child: Text(
                     entry.value,
