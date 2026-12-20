@@ -472,4 +472,20 @@ void main() {
     expect(controller.log, isNotEmpty);
     controller.dispose();
   });
+
+  test('the clock and the log follow the injected time', () async {
+    device = MockDevice();
+    final noon = DateTime(2026, 12, 20, 13, 45);
+    controller = HaloController(
+      store: store,
+      connector: (id) async => MockLink(device),
+      clock: () => noon,
+    );
+    await controller.load();
+    await controller.connect(id: 'AA:BB');
+    await controller.showClock();
+    expect(device.commands.last.sublist(0, 7), [1, 28, 13, 128, 255, 128, 45]);
+    expect(controller.log.last.time, noon);
+    controller.dispose();
+  });
 }
