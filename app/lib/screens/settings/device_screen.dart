@@ -10,7 +10,7 @@ import 'password_screen.dart';
 /// The firmware keeps a name of at most this many characters.
 const deviceNameLength = 19;
 
-/// The SettingsDevice board: the device's name and facts, its clock, and the ways to part
+/// The device's settings: its name and facts, its clock, and the ways to part
 /// from it.
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});

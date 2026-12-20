@@ -13,8 +13,7 @@ import '../destination/nav_parts.dart';
 import '../home/home_parts.dart';
 import 'route_parts.dart';
 
-/// One saved route: its figures, its heights, and the two ways to ride it (the RouteDetail
-/// board). The pencil renames or deletes it.
+/// One saved route: its figures, its heights, and the two ways to ride it. The pencil renames or deletes it.
 class RouteDetailScreen extends StatefulWidget {
   const RouteDetailScreen({super.key, required this.id});
 

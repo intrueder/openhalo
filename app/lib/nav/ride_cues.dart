@@ -12,7 +12,7 @@ import 'nav_controller.dart';
 enum RideMode { gps, onRoute, approach, offRoute, rerouting, wrongWay, arrived, compass, free }
 
 /// From this many metres the screen names the coming turn, and the arc on the ring starts to
-/// grow, as on the Motion board.
+/// grow.
 const approachWithin = 300.0;
 
 /// Metres to the coming turn, or to the destination when no turn is left. The state the

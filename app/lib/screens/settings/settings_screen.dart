@@ -13,7 +13,7 @@ import 'tap_shortcuts_screen.dart';
 /// Where the app keeps "Vibrate before each turn"; the riding screen reads it.
 const turnVibrationKey = 'turnVibration';
 
-/// The Settings board: the device, what it shows and does, and the choices for the app.
+/// Settings: the device, what it shows and does, and the choices for the app.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 

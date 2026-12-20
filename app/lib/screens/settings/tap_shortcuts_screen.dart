@@ -6,7 +6,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../home/home_parts.dart';
 
-/// What each tap pattern on the device does (the TapShortcuts board).
+/// What each tap pattern on the device does.
 class TapShortcutsScreen extends StatelessWidget {
   const TapShortcutsScreen({super.key});
 

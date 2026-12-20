@@ -26,7 +26,7 @@ void main() {
   Finder rich(String text) => find.textContaining(text, findRichText: true);
   HaloScene scene(WidgetTester tester) => tester.widget<HaloSlot>(find.byType(HaloSlot)).scene;
 
-  /// Thursday 17 December 2026, with the week of the board: Monday full, Tuesday about half,
+  /// Thursday 17 December 2026, with a sample week: Monday full, Tuesday about half,
   /// nothing on Wednesday, 12.4 km so far today.
   Future<(Harness, DailyGoal)> open(WidgetTester tester, {bool light = false}) async {
     final h = Harness.paired();

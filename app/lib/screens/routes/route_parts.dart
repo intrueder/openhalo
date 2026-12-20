@@ -118,7 +118,7 @@ class _ProfilePainter extends CustomPainter {
     final low = profile.lowest.elevation;
     // A flat route is a flat line, not noise blown up to the full height.
     final range = math.max(profile.highest.elevation - low, 20.0);
-    // As on the board: the highest point 26 from the top, the lowest 22 above the base line.
+    // The highest point 26 from the top, the lowest 22 above the base line.
     const top = 26.0, bottom = 22.0;
     final line = Path();
     for (final (i, s) in samples.indexed) {

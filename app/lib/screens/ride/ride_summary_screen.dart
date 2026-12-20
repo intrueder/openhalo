@@ -64,7 +64,7 @@ String rideWhen(RideSummary ride, {required bool is24h}) =>
     '${_weekdays[ride.start.weekday - 1]} ${ride.start.day} ${_months[ride.start.month - 1]} · '
     '${formatClock(ride.start, is24h: is24h)} to ${formatClock(ride.end, is24h: is24h)}';
 
-/// The numbers of a finished ride and the line it drew (the RideSummary board).
+/// The numbers of a finished ride and the line it drew.
 class RideSummaryScreen extends StatefulWidget {
   const RideSummaryScreen({
     super.key,

@@ -18,7 +18,7 @@ import 'text_screen.dart';
 
 /// Home, shown while the device is connected: its state inside the halo, the five controls and
 /// the way to a destination. The same screen shows the alarm recap, a refused command, a low
-/// battery and the demo mode, as their boards do.
+/// battery and the demo mode.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// A refusal is felt as two short heavy pulses (Motion board).
+  /// A refusal is felt as two short heavy pulses.
   void _onHalo() {
     final refused = _halo!.refused;
     if (refused != null && _lastRefused == null) {
@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         : low
                             ? const HaloScene.lowBattery()
                             : const HaloScene.idle();
-        // Size of the halo, its distance from the header and the numeral in it, per board.
+        // Size of the halo, its distance from the header and the numeral in it, per state.
         final (double size, double top, double numeral) = recap
             ? (280, 28, 120)
             : failed
@@ -196,8 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// What the AlarmRecap board puts under the halo. The device reports how often the alarm went
-  /// off, not when, so the board's list of times is left out.
+  /// The alarm recap under the halo: how often the alarm went off. The device reports the count,
+  /// not the times.
   List<Widget> _recap(Oh oh, HaloController halo, int triggers) => [
         const SizedBox(height: 32),
         Semantics(
@@ -352,7 +352,7 @@ class _WhereTo extends StatelessWidget {
   }
 }
 
-/// How a command that the device turned down, or that failed, appears (the ErrRefused board).
+/// How a command that the device turned down, or that failed, appears.
 class _Refusal extends StatefulWidget {
   const _Refusal({required this.halo});
 
@@ -418,7 +418,7 @@ class _RefusalState extends State<_Refusal> {
                 ),
               ]),
             ),
-            // Tucked into the corner: the board has no way to put the message away.
+            // Tucked into the corner, so that the message can be put away without taking room.
             Transform.translate(
               offset: const Offset(12, -12),
               child: OhIconButton(OhIcons.close, label: 'Dismiss', onTap: halo.clearError),

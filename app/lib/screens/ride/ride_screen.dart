@@ -375,7 +375,7 @@ class _RideView extends StatelessWidget {
     );
   }
 
-  /// The boards with a route: the shape of the turn in the ring, the distance under it.
+  /// A ride with a route: the shape of the turn in the ring, the distance under it.
   List<Widget> _turns(BuildContext context, Oh oh, double halo, {required double top}) {
     final guide = _guide();
     final color = oh.hue(guide.hue);
@@ -476,7 +476,7 @@ class _RideView extends StatelessWidget {
         RidePill(action, minWidth: minWidth, onTap: onEnd),
       ]);
 
-  /// The boards without a route: a figure inside the ring. In compass mode a pointer shows
+  /// A ride without a route: a figure inside the ring. In compass mode a pointer shows
   /// where the place is; on a free ride the ring rests, as the device shows its own cards.
   List<Widget> _dial(BuildContext context, Oh oh, double halo, {required double top}) {
     final compass = mode == RideMode.compass ? nav.compass : null;

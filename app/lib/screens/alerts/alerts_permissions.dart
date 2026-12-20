@@ -1,7 +1,7 @@
 part of 'alerts_screen.dart';
 
-/// The layout of the PermPhone and PermAccess boards: why the app wants something, before
-/// Android is asked for it.
+/// The page shown before Android is asked for the phone or notification permission: why the
+/// app wants it.
 class _PermissionPage extends StatelessWidget {
   const _PermissionPage({
     required this.caption,

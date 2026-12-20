@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// The colours a lit halo can take. Screens name the role; the theme supplies the colour.
 enum HaloHue { beam, go, stray, stop, call, rain }
 
-/// Design tokens of OpenHalo, from the Tokens board. Read them with `Oh.of(context)`.
+/// Design tokens of OpenHalo. Read them with `Oh.of(context)`.
 @immutable
 class Oh extends ThemeExtension<Oh> {
   const Oh({
@@ -164,7 +164,7 @@ abstract final class Space {
   static const screen = 24.0;
 }
 
-/// Springs of the Motion board. Always start them from the current value and velocity.
+/// Springs for the app's motion. Always start them from the current value and velocity.
 abstract final class Springs {
   /// Halo travel and sheets: about 450 ms.
   static const standard = SpringDescription(mass: 1, stiffness: 180, damping: 22);

@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-/// Icons the boards of Home and Settings use that [OhIcons] lacks.
+/// Icons of Home and Settings that [OhIcons] lacks.
 abstract final class HomeIcons {
   static const play = '<path d="M8 5l11 7-11 7z"/>';
   static const logo = '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>';
 }
 
-/// Styles the boards use next to the tokens.
+/// Text styles that the screens use next to the tokens.
 extension OhLead on Oh {
   /// Paragraph text of a screen: between the text and the muted text.
   Color get soft => Color.lerp(text, text2, 0.55)!;
@@ -21,7 +21,7 @@ extension OhLead on Oh {
   TextStyle headline(double size) => title.copyWith(fontSize: size, height: 1.12, letterSpacing: -0.02 * size);
 }
 
-/// How far sizes shrink on a phone narrower than the 412 of the boards.
+/// How far sizes shrink on a phone narrower than 412 dp, the width the layout is drawn for.
 double screenScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 412).clamp(0.7, 1.0);
 
 Future<void> Function()? _lastAttempt;
@@ -101,7 +101,7 @@ class HaloNumeral extends StatelessWidget {
 }
 
 /// What goes inside the halo of Home and of its sheets. In the light theme the ring sits on a
-/// white disc, as on the HomeLightTheme board.
+/// white disc.
 class HaloFace extends StatelessWidget {
   const HaloFace({super.key, required this.size, required this.child});
 
@@ -129,7 +129,7 @@ class HaloFace extends StatelessWidget {
   }
 }
 
-/// Two buttons side by side, as at the bottom of several boards.
+/// Two buttons side by side, as at the bottom of several screens.
 class ButtonPair extends StatelessWidget {
   const ButtonPair(this.left, this.right, {super.key});
 

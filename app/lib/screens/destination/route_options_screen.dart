@@ -8,7 +8,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'nav_parts.dart';
 
-/// The riding style and the ways to the destination that it gives (the RouteOptions board).
+/// The riding style and the ways to the destination that it gives.
 class RouteOptionsScreen extends StatelessWidget {
   const RouteOptionsScreen({super.key});
 

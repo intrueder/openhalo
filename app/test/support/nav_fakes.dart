@@ -146,36 +146,36 @@ class FakeRouting extends RoutingService {
       : null;
 }
 
-// What follows reproduces the data of the destination, map and routes boards.
+// Sample data for the destination, map and routes screens, around Montréal.
 
-/// The places of the DestResults board, each as far from `at(0, 0)` as the board says.
-final boardPlaces = [
+/// The places found for "marché", each at a fixed distance from `at(0, 0)`.
+final samplePlaces = [
   Place(name: 'Marché Jean-Talon', detail: 'Avenue Henri-Julien, Montréal', position: at(2000, 3693)),
   Place(name: 'Marché Atwater', detail: 'Avenue Atwater, Montréal', position: at(-4000, -3919)),
   Place(name: 'Marché Maisonneuve', detail: 'Avenue Morgan, Montréal', position: at(7000, 3662)),
   Place(name: 'Marché Bonsecours', detail: 'Rue Saint-Paul Est, Montréal', position: at(2000, -1814)),
 ];
 
-/// The places of the DestRecents board, most recent first.
-final boardRecents = [
+/// The recent destinations, most recent first.
+final sampleRecents = [
   Place(name: 'Marché Jean-Talon', detail: 'Avenue Henri-Julien', position: at(2000, 3693)),
   Place(name: 'Parc La Fontaine', detail: 'Avenue du Parc-La Fontaine', position: at(1500, 995)),
   Place(name: 'Gare Centrale', detail: 'Rue De La Gauchetière Ouest', position: at(-1200, -2858)),
   Place(name: 'Home', detail: 'Rue Saint-Denis', position: at(-390, 520)),
 ];
 
-/// Answers like the boards: four markets for "marché", and three ways of 4.2, 3.8 and 4.9 km
+/// Answers with sample data: four markets for "marché", and three ways of 4.2, 3.8 and 4.9 km
 /// that take 16, 14 and 19 minutes and climb 38, 41 and 22 m. The ways are drawn from the start
 /// for their lengths, not to where the place is. A route to the start of a saved route is the
 /// plain one of [FakeRouting].
-class BoardRouting extends FakeRouting {
+class SampleRouting extends FakeRouting {
   final _climbs = <NavRoute, double>{};
 
   @override
   Future<List<Place>> search(String query, {GeoPoint? near}) async {
     if (!query.toLowerCase().contains('march')) return super.search(query, near: near);
     await super.search(query, near: near);
-    return boardPlaces;
+    return samplePlaces;
   }
 
   @override
@@ -233,7 +233,7 @@ class BoardRouting extends FakeRouting {
 
 /// A GPX file of [km] kilometres whose line has the given [shape] and whose heights go through
 /// [heights], spread evenly along it and joined smoothly.
-String boardGpx(String name, {required double km, required String shape, required List<double> heights}) {
+String sampleGpx(String name, {required double km, required String shape, required List<double> heights}) {
   const count = 240;
   final line = <(double, double)>[
     for (var i = 0; i <= count; i++)
@@ -269,10 +269,10 @@ String boardGpx(String name, {required double km, required String shape, require
       '</trk></gpx>';
 }
 
-/// The street grid of the Map board, in the colours of the MapStyle board. Given to the map in
+/// A street grid in the colours of the dim map. Given to the map in
 /// place of tiles, which a test cannot fetch: it does not move with the map.
-class BoardStreets extends StatelessWidget {
-  const BoardStreets({super.key});
+class SampleStreets extends StatelessWidget {
+  const SampleStreets({super.key});
 
   @override
   Widget build(BuildContext context) => SizedBox.expand(

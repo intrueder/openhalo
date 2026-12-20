@@ -9,7 +9,7 @@ import 'support/harness.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  test('scenes light the lights the motion board describes', () {
+  test('scenes light the expected lights', () {
     final turn = HaloScene.turn(angle: 90, distance: 0);
     expect(turn.span, 11);
     expect(turn.intensity(6, 0), 1, reason: 'light 6 sits at 90 degrees');

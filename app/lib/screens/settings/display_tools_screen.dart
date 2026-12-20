@@ -6,7 +6,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../home/home_parts.dart';
 
-/// Things to make the device show, just for looking (the DisplayTools board).
+/// Things to make the device show, just for looking.
 class DisplayToolsScreen extends StatefulWidget {
   const DisplayToolsScreen({super.key});
 

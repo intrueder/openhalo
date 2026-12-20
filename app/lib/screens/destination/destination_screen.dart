@@ -19,8 +19,7 @@ import 'nav_parts.dart';
 import 'route_preview_screen.dart';
 
 /// "Where to?": the search field with the last destinations under it, then the places found
-/// (the DestEmpty, DestRecents, DestResults and DestOffline boards). Choosing a place opens the
-/// route preview. The map, a ride with no destination and the saved routes start here too.
+/// (or, when offline, a note saying so). Choosing a place opens the route preview. The map, a ride with no destination and the saved routes start here too.
 class DestinationScreen extends StatefulWidget {
   const DestinationScreen({super.key, this.clock});
 
@@ -283,7 +282,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
   }
 }
 
-/// The search field of the boards: a tall pill ringed in green while it can be typed in.
+/// The search field: a tall pill ringed in green while it can be typed in.
 class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,

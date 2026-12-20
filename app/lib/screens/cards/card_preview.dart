@@ -32,7 +32,7 @@ class CardSample {
       };
 }
 
-/// The 96 by 48 picture of a card in a row of the Ring cards board, drawn on the display's own
+/// The 96 by 48 picture of a card in a row of the Ring cards screen, drawn on the display's own
 /// 128 by 64 grid.
 class CardPreview extends StatelessWidget {
   const CardPreview({super.key, required this.name, required this.sample});

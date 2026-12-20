@@ -176,8 +176,8 @@ class _Home extends StatelessWidget {
       );
 }
 
-RideSummary boardRide() {
-  // The line of the RideSummary board: a staircase to the north-east.
+RideSummary sampleRide() {
+  // A sample line: a staircase to the north-east.
   const corners = [(0.0, 0.0), (0.0, 2500.0), (1250.0, 2500.0), (1250.0, 5000.0), (2500.0, 5000.0), (2500.0, 6900.0)];
   return RideSummary(
     title: 'Marché Jean-Talon',
@@ -583,10 +583,10 @@ void main() {
   });
 
   for (final light in [false, true]) {
-    testWidgets('the summary of the board${light ? ', light theme' : ''}', (tester) async {
+    testWidgets('the summary of a sample ride${light ? ', light theme' : ''}', (tester) async {
       final h = Harness.paired();
       addTearDown(h.dispose);
-      await h.show(tester, RideSummaryScreen(ride: boardRide(), onDone: () {}, share: (_) async {}), light: light);
+      await h.show(tester, RideSummaryScreen(ride: sampleRide(), onDone: () {}, share: (_) async {}), light: light);
       expect(find.text(market), findsOneWidget);
       expect(find.text('Thursday 17 December · 18:04 to 18:42'), findsOneWidget);
       expect(rich('12.4'), findsOneWidget);

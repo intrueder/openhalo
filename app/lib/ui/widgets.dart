@@ -4,8 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'tokens.dart';
 
-/// Line icons of the design: a 24 grid, 1.75 stroke, round caps and joins, never filled. Each
-/// constant is the inside of an `<svg>` element, as drawn on the boards.
+/// Line icons of the app: a 24 grid, 1.75 stroke, round caps and joins, never filled. Each
+/// constant is the inside of an `<svg>` element.
 abstract final class OhIcons {
   static const settings =
       '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>';

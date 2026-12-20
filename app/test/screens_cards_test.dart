@@ -47,7 +47,7 @@ void main() {
   }
 
   for (final light in [false, true]) {
-    testWidgets('the Ring cards board${light ? ', light' : ''}', (tester) async {
+    testWidgets('the Ring cards screen${light ? ', light' : ''}', (tester) async {
       await cards.setEnabled(HaloCard.averageSpeed, false);
       await open(tester, light: light);
 

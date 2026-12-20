@@ -14,7 +14,7 @@ import 'live_log_screen.dart';
 /// The version shown to the user.
 const appVersion = '0.3.5';
 
-/// What the app is, what leaves the phone, and whose work it stands on (the About board).
+/// What the app is, what leaves the phone, and whose work it stands on.
 /// Five taps on the version show the developer tools: the live log and the demo mode.
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});

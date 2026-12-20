@@ -24,7 +24,7 @@ String logLine(LogEntry entry) => '${_time(entry.time)} ${entry.kind} ${logText(
 bool _isProblem(LogEntry entry) =>
     entry.kind == 'app' && (entry.text.contains('failed') || entry.text.contains('refused'));
 
-/// What the app and the device say to each other, as it happens (the LiveLog board).
+/// What the app and the device say to each other, as it happens.
 class LiveLogScreen extends StatefulWidget {
   const LiveLogScreen({super.key});
 

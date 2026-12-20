@@ -40,7 +40,7 @@ Future<void> _settle(WidgetTester tester, [Duration time = const Duration(second
 
 Future<void> _shoot(WidgetTester tester, String name) => shootScreen(tester, name);
 
-/// Shows the flow on a controller the test built itself, on the 412 by 915 phone of the boards.
+/// Shows the flow on a controller the test built itself, on a 412 by 915 phone.
 Future<void> _show(
   WidgetTester tester, {
   required HaloController halo,

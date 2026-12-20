@@ -11,8 +11,7 @@ import '../map/map_screen.dart';
 import 'nav_parts.dart';
 import 'route_options_screen.dart';
 
-/// The route to the chosen place in three figures, and the button that starts the ride (the
-/// DestRoute board). The map and the other ways there are one tap away.
+/// The route to the chosen place in three figures, and the button that starts the ride. The map and the other ways there are one tap away.
 class RoutePreviewScreen extends StatefulWidget {
   const RoutePreviewScreen({super.key, this.clock});
 

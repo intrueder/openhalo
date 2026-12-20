@@ -1,5 +1,5 @@
-// The destination, route preview, route options and map screens, on fakes that answer like the
-// design boards.
+// The destination, route preview, route options and map screens, on fakes that answer with the
+// sample places and routes of support/nav_fakes.dart.
 import 'dart:async';
 
 import 'dart:io';
@@ -29,10 +29,10 @@ class Rig {
     nav = NavController(halo: halo, routing: routing, location: location, settings: h.settings, recents: recents);
     h.extras[NavController] = nav;
     h.extras[Recents] = recents;
-    h.extras[MapTiles] = MapTiles(layer: (_) => const BoardStreets());
+    h.extras[MapTiles] = MapTiles(layer: (_) => const SampleStreets());
     if (ride) h.links['ride'] = (_) => const OhPage(child: Text('Riding screen'));
     if (recent) {
-      for (final place in boardRecents.reversed) {
+      for (final place in sampleRecents.reversed) {
         recents.add(place);
       }
     }
@@ -41,7 +41,7 @@ class Rig {
   final h = Harness.paired();
   final halo = FakeHalo();
   final location = FakeLocation();
-  final routing = BoardRouting();
+  final routing = SampleRouting();
   late final Recents recents;
   late final NavController nav;
 
@@ -52,7 +52,7 @@ class Rig {
   }
 }
 
-/// 18:26, so that a ride of 16 minutes arrives at 18:42 as on the board.
+/// 18:26, so that a ride of 16 minutes arrives at 18:42.
 DateTime clock() => DateTime(2026, 12, 17, 18, 26);
 
 void main() {
@@ -217,7 +217,7 @@ void main() {
 
   testWidgets('the options show three ways and follow the riding style', (tester) async {
     final rig = Rig();
-    await tester.runAsync(() => rig.nav.choose(boardPlaces.first));
+    await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
     await rig.h.show(tester, RoutePreviewScreen(clock: clock));
     await tap(tester, rig, find.text('3 routes'));
     expect(find.text('THREE WAYS THERE'), findsOneWidget);
@@ -246,7 +246,7 @@ void main() {
   for (final light in [false, true]) {
     testWidgets('the map shows the route and starts the ride${light ? ', light theme' : ''}', (tester) async {
       final rig = Rig();
-      await tester.runAsync(() => rig.nav.choose(boardPlaces.first));
+      await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
       await rig.h.show(tester, RoutePreviewScreen(clock: clock), light: light);
       await tap(tester, rig, find.text('Map'));
       expect(find.text('Marché Jean-Talon'), findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
   testWidgets('the map credits its source', (tester) async {
     final rig = Rig();
     rig.h.extras[MapTiles] =
-        MapTiles(attribution: const MapTiles.osm().attribution, layer: (_) => const BoardStreets());
+        MapTiles(attribution: const MapTiles.osm().attribution, layer: (_) => const SampleStreets());
     await rig.h.show(tester, const MapScreen());
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     expect(const MapTiles.osm().urlTemplate, startsWith('https://tile.openstreetmap.org/'));
@@ -330,7 +330,7 @@ void main() {
     ]) {
       final rig = Rig(recent: true);
       final screen = build();
-      if (screen is! DestinationScreen) await tester.runAsync(() => rig.nav.choose(boardPlaces.first));
+      if (screen is! DestinationScreen) await tester.runAsync(() => rig.nav.choose(samplePlaces.first));
       await cramped(tester, rig, screen);
       expect(tester.takeException(), isNull, reason: '${screen.runtimeType}');
       if (screen is DestinationScreen) {

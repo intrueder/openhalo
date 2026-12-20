@@ -48,7 +48,7 @@ void main() {
       .toBoolOrNull()!;
 
   for (final light in [false, true]) {
-    testWidgets('the Alerts board${light ? ', light' : ''}', (tester) async {
+    testWidgets('the Alerts screen${light ? ', light' : ''}', (tester) async {
       // Rain alerts on a connected device keep a timer that outlives the test.
       fakes.device.connected = false;
       await alerts.setCallsEnabled(true);

@@ -87,7 +87,7 @@ class Harness {
     await tester.pump();
   }
 
-  /// Shows [screen] on a 412 by 915 phone, as on the design boards. The halo animates for ever,
+  /// Shows [screen] on a 412 by 915 phone, the size the layout is drawn for. The halo animates for ever,
   /// so tests advance time with [settle], never with pumpAndSettle.
   Future<void> show(WidgetTester tester, Widget screen, {bool light = false}) async {
     tester.view.physicalSize = const Size(824, 1830);

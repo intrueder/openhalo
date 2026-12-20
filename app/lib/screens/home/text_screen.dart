@@ -7,7 +7,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'home_parts.dart';
 
-/// Sends a short text to the device's display (the HomeText board).
+/// Sends a short text to the device's display.
 class HomeTextScreen extends StatefulWidget {
   const HomeTextScreen({super.key});
 

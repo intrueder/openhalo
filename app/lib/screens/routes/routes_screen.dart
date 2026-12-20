@@ -16,7 +16,7 @@ import 'gpx_picker.dart';
 import 'route_detail_screen.dart';
 import 'route_parts.dart';
 
-/// The GPX routes kept on this phone, and the way to add one (the Routes board).
+/// The GPX routes kept on this phone, and the way to add one.
 class RoutesScreen extends StatefulWidget {
   const RoutesScreen({super.key, this.pick = pickGpxFile});
 

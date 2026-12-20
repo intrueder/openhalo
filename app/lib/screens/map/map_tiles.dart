@@ -39,7 +39,7 @@ class MapTiles {
 
 /// How the map is coloured.
 enum MapLook {
-  /// The MapStyle board: a dim stage on which the route is the only saturated thing.
+  /// A dim stage on which the route is the only saturated thing.
   dim,
 
   /// The tiles as their source draws them.
@@ -56,7 +56,7 @@ extension MapSettings on AppSettings {
   set mapHeadingUp(bool value) => setBool('map.headingUp', value);
 }
 
-/// The five flat tones of the MapStyle board.
+/// The five flat tones of the dim map.
 class MapPalette {
   const MapPalette._(this.land, this.street, this.mainRoad, this.water, this.park);
 
@@ -73,9 +73,8 @@ class MapPalette {
   final Color water;
   final Color park;
 
-  /// Recolours raster tiles drawn in the usual light map colours towards this palette. It is the
-  /// "raster tiles in the same palette" fallback of the Flutter board: an approximation, since
-  /// only a vector map can be styled feature by feature.
+  /// Recolours raster tiles drawn in the usual light map colours towards this palette. It is an
+  /// approximation, since only a vector map can be styled feature by feature.
   ColorFilter get tint => ColorFilter.matrix(identical(this, dark) ? _dimDark : _dimBright);
 }
 
@@ -90,8 +89,8 @@ List<double> _row(int channel, double gain, double chroma, double offset) => [
       offset * 255,
     ];
 
-/// Maps the cream land of the standard tiles to the board's land and its white streets to the
-/// board's street tone; darker things (water, buildings, lettering) sink below the land.
+/// Maps the cream land of the standard tiles to the palette's land and its white streets to the
+/// palette's street tone; darker things (water, buildings, lettering) sink below the land.
 final _dimDark = <double>[
   ..._row(0, 0.81, 0.6, -0.716),
   ..._row(1, 1.05, 1.2, -0.925),

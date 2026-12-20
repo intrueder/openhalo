@@ -14,16 +14,16 @@ import 'package:sh2_core/sh2_core.dart';
 import 'support/harness.dart';
 import 'support/nav_fakes.dart';
 
-/// The three routes of the Routes board, in the order of the list.
-final boardFiles = [
-  boardGpx('Canal de Lachine loop', km: 28.4, shape: 'loop', heights: [20, 80.6, 20]),
-  boardGpx(
+/// Three sample routes, in the order of the list.
+final sampleRouteFiles = [
+  sampleGpx('Canal de Lachine loop', km: 28.4, shape: 'loop', heights: [20, 80.6, 20]),
+  sampleGpx(
     'Mont-Royal sunrise',
     km: 14.2,
     shape: 'zigzag',
     heights: [21, 60, 105, 150, 200, 233, 215, 185, 150, 110, 70, 40, 23],
   ),
-  boardGpx('Rive-Sud out and back', km: 42.6, shape: 's', heights: [15, 75, 15, 76, 15]),
+  sampleGpx('Rive-Sud out and back', km: 42.6, shape: 's', heights: [15, 75, 15, 76, 15]),
 ];
 
 /// A harness with a route library and the navigation objects.
@@ -44,7 +44,7 @@ class Rig {
   final h = Harness.paired();
   final halo = FakeHalo();
   final location = FakeLocation();
-  final routing = BoardRouting();
+  final routing = SampleRouting();
   late final RouteLibrary library;
   late final NavController nav;
 
@@ -52,9 +52,9 @@ class Rig {
   PickedGpx? picked;
   Future<PickedGpx?> pick() async => picked;
 
-  /// Puts the board's routes into the library, the first of the list last.
+  /// Puts the sample routes into the library, the first of the list last.
   Future<void> fill(WidgetTester tester) async {
-    for (final file in boardFiles.reversed) {
+    for (final file in sampleRouteFiles.reversed) {
       await h.run(tester, () => library.importGpx(file));
     }
   }
@@ -99,7 +99,7 @@ void main() {
     await rig.tap(tester, find.text('Import a GPX file'));
     expect(find.text('This file is not a GPX file.'), findsOneWidget);
 
-    rig.picked = PickedGpx('mont-royal.gpx', boardFiles[1]);
+    rig.picked = PickedGpx('mont-royal.gpx', sampleRouteFiles[1]);
     await rig.tap(tester, find.text('Import a GPX file'));
     expect(rig.library.routes.single.name, 'Mont-Royal sunrise');
     expect(find.text('Mont-Royal sunrise'), findsOneWidget);

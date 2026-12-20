@@ -16,7 +16,7 @@ import '../home/home_parts.dart';
 import 'map_tiles.dart';
 import 'oh_map.dart';
 
-/// The map before a ride (the Map and MapPin boards): the routes on show, or a place to press
+/// The map before a ride: the routes on show, or a place to press
 /// and hold for a pin that a route or the compass can lead to.
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});

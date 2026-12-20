@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import 'tokens.dart';
 
-/// What the halo does, from the Motion board.
+/// What the halo shows.
 enum HaloKind {
   off,
   searching,

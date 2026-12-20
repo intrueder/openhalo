@@ -40,8 +40,7 @@ Duration stepGoalTime(Duration time, {required bool up}) {
   return Duration(minutes: next);
 }
 
-/// A distance or a riding time to reach each day, with today's ring and this week's (the
-/// DailyGoal board).
+/// A distance or a riding time to reach each day, with today's ring and this week's.
 class DailyGoalScreen extends StatefulWidget {
   const DailyGoalScreen({super.key});
 

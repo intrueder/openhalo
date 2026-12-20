@@ -11,7 +11,7 @@ import 'card_preview.dart';
 
 const _iconDrag = '<path d="M5 9h14M5 15h14"/>';
 
-/// A card's name and what its figure covers, as the board words them.
+/// A card's name and what its figure covers, as the list shows them.
 (String, String) _words(HaloCard card) => switch (card) {
       HaloCard.clock => ('Clock', 'Time of day'),
       HaloCard.battery => ('Battery', 'Charge left'),
@@ -25,7 +25,7 @@ const _iconDrag = '<path d="M5 9h14M5 15h14"/>';
       HaloCard.co2 => ('CO2 saved', 'This ride'),
     };
 
-/// The Ring cards board: which cards the device shows, each with a picture of its display, and
+/// The Ring cards screen: which cards the device shows, each with a picture of its display, and
 /// the order the rider keeps them in.
 class RingCardsScreen extends StatelessWidget {
   const RingCardsScreen({super.key});

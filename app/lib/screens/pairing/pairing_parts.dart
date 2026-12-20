@@ -1,19 +1,19 @@
 part of 'pairing_flow.dart';
 
-// Icons the boards of this flow use and `OhIcons` lacks.
+// Icons of the pairing flow that `OhIcons` lacks.
 const _iconBluetooth = '<path d="M7.5 7.5l9 9-4.5 4V3.5l4.5 4-9 9"/>';
 const _iconBluetoothOff = '$_iconBluetooth<path d="M3 3l18 18"/>';
 const _iconPin = '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/>'
     '<circle cx="12" cy="10.5" r="2.2"/>';
 const _iconLock = '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>';
 
-/// The type sizes of the pairing boards that the shared styles do not name.
+/// The type sizes of the pairing steps that the shared styles do not name.
 extension _PairingType on Oh {
-  /// The headline of a step: 34, or 30 where the board has more to say.
+  /// The headline of a step: 34, or 30 where the step has more to say.
   TextStyle display([double size = 34]) =>
       title.copyWith(fontSize: size, height: size >= 34 ? 1.1 : 1.12, letterSpacing: -0.02 * size);
 
-  /// The paragraph under a headline: #C9D1D9 on the dark boards, between text and text-2.
+  /// The paragraph under a headline: between text and text-2 (#C9D1D9 in the dark theme).
   TextStyle get lead => body.copyWith(color: Color.lerp(text, text2, 0.55));
   TextStyle get note => body.copyWith(fontSize: 14, height: 1.5, color: text2);
   TextStyle get explain => body.copyWith(fontSize: 15, height: 1.45, color: text2);
@@ -171,7 +171,7 @@ class _StatusPanel extends StatelessWidget {
   }
 }
 
-/// The last failure, in the style of the "command refused" board. Stays until dismissed.
+/// The last failure, in the style of the refused-command card on Home. Stays until dismissed.
 class _Alert extends StatelessWidget {
   const _Alert(this.message, {required this.onDismiss});
 

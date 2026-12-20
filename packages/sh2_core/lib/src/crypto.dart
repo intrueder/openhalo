@@ -25,8 +25,8 @@ class CentralKeyPair {
 
 /// Link security of the SmartHalo 2: ECDH on NIST P-256, then AES-128-CBC with PKCS#7 padding.
 abstract final class Sh2Crypto {
-  /// Salt of the unauthenticated password reset, a constant of the published firmware
-  /// (auth.c, auth_salt).
+  /// Salt of the unauthenticated password reset: `auth_salt` in `auth.c` of the published
+  /// firmware (github.com/smarthalo-community/smarthalo-firmware).
   static final Uint8List resetSalt = Uint8List.fromList(const [
     0x70, 0x5f, 0x71, 0xc5, 0x90, 0x61, 0x9e, 0x0c, //
     0xb9, 0x9d, 0x34, 0x70, 0x7d, 0x23, 0x60, 0xd8,

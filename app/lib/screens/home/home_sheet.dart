@@ -34,7 +34,7 @@ class HomeSheetFrame extends StatelessWidget {
     final halo = AppScope.of(context).halo;
     final media = MediaQuery.of(context);
     final size = 240 * screenScale(context);
-    // Where the Motion board puts the halo: 88 from the top of the page.
+    // The halo sits 88 from the top of the page, below the status bar.
     final top = media.padding.top + 88;
     final battery = halo.state?.batteryPercent;
     final route = ModalRoute.of(context)?.animation;

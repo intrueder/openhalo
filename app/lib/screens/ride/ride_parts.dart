@@ -5,7 +5,7 @@ import 'package:sh2_core/sh2_core.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-/// Heavy shapes of the riding boards that [OhIcons] lacks: a 100 grid, 12 stroke.
+/// Heavy shapes of the ride screen that [OhIcons] lacks: a 100 grid, 12 stroke.
 abstract final class RideIcons {
   static const gps = '<circle cx="50" cy="50" r="12"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14"/>';
   static const reroute = '<path d="M80 50a30 30 0 11-10-22M82 14v16H66"/>';

@@ -10,7 +10,7 @@ import '../../nav/routing.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-/// Icons the navigation boards use that [OhIcons] lacks.
+/// Icons the navigation screens use that [OhIcons] lacks.
 abstract final class NavIcons {
   static const go = '<path d="M12 20V5M6 11l6-6 6 6"/>';
   static const offline =
@@ -20,7 +20,7 @@ abstract final class NavIcons {
   static const layers = '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>';
 }
 
-/// Shrinks a little under a finger and ticks when tapped, like the buttons of the design system.
+/// Shrinks a little under a finger and ticks when tapped, like [OhButton].
 class Press extends StatefulWidget {
   const Press({super.key, required this.child, required this.onTap, this.onLongPress});
 

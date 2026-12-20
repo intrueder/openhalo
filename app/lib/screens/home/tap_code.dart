@@ -22,8 +22,7 @@ String _words(String code) {
   return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
 }
 
-/// Chooses the alarm's tap code, either on a pad on the phone (the TapRecord board) or by
-/// tapping the device itself (the TapListen board).
+/// Chooses the alarm's tap code, either on a pad on the phone or by tapping the device itself.
 class TapCodeScreen extends StatefulWidget {
   const TapCodeScreen({super.key, this.arm = false});
 
@@ -245,7 +244,7 @@ class _Pad extends StatelessWidget {
   }
 }
 
-/// Shows the saved tap code and plays its rhythm on the ring (the TapSaved board).
+/// Shows the saved tap code and plays its rhythm on the ring.
 class TapSavedScreen extends StatefulWidget {
   const TapSavedScreen({super.key});
 
