@@ -9,20 +9,41 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Jobs get read access only; the release job asks for more.
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its running checks; runs on main and tags always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Actions are pinned to commit SHAs and the image to its digest; Dependabot updates the actions,
+# the image digest is updated by hand together with its tag.
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: ghcr.io/cirruslabs/flutter:3.44.0
+    timeout-minutes: 20
+    container: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # The job runs as root over files owned by another user; let git (and Flutter) work there.
       - run: git config --global --add safe.directory '*'
-      - name: Protocol package tests
+      - name: Protocol package checks
         working-directory: packages/sh2_core
-        run: dart pub get && dart test
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed lib test
+          dart analyze --fatal-infos
+          dart test
       - name: Analyze
         working-directory: app
-        run: flutter pub get && flutter analyze
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
       - name: App tests
         working-directory: app
         run: flutter test
@@ -31,8 +52,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     container:
-      image: ghcr.io/cirruslabs/flutter:3.44.0
+      image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
       # Large tools of the runner that this job does not use; removing them frees the space the
       # NDK and Gradle need (without it the build ran out of disk).
       volumes:
@@ -52,7 +74,9 @@ jobs:
         run: |
           rm -rf /runner-free/android/* /runner-free/dotnet/* /runner-free/ghc/*
           df -h /__w
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: git config --global --add safe.directory '*'
       - name: Version of the tag and of the app agree
         id: version
@@ -85,7 +109,7 @@ jobs:
           "$apksigner" verify --print-certs openhalo-*.apk | tee certs.txt
           grep -q "SHA-256 digest: $CERT_SHA256" certs.txt
       - name: Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: openhalo-*.apk
           generate_release_notes: true

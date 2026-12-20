@@ -1,0 +1,30 @@
+# Weekly update pull requests for the GitHub Actions in .github/workflows and the Dart packages.
+# Minor and patch updates come grouped in one pull request per directory; each major update
+# comes on its own. A release is proposed only once it is a week old.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: pub
+    directories:
+      - /app
+      - /packages/sh2_core
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # 1.x is BSD-licensed; 2.x changed to a licence that restricts commercial use.
+      - dependency-name: flutter_blue_plus
+        versions: ['>=2.0.0']
