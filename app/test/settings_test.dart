@@ -15,6 +15,8 @@ void main() {
     'turnVibration': '0',
     'map.look': 'standard',
     'map.headingUp': '1',
+    'nav.style': 'road',
+    'tap.sl': 'battery',
   };
 
   test('choices stored by an earlier version read back unchanged', () {
@@ -27,6 +29,8 @@ void main() {
     expect(settings.turnVibration, isFalse);
     expect(settings.mapLook, MapLook.standard);
     expect(settings.mapHeadingUp, isTrue);
+    expect(settings.ridingStyle, 'road');
+    expect(settings.tapAction('sl'), 'battery');
   });
 
   test('a fresh install has the defaults', () {
@@ -54,6 +58,8 @@ void main() {
     await settings.setTurnVibration(false);
     await settings.setMapLook(MapLook.standard);
     await settings.setMapHeadingUp(true);
+    await settings.setRidingStyle('road');
+    await settings.setTapAction('sl', 'battery');
     expect(store.values, stored);
     expect(notified, stored.length);
   });

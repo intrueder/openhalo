@@ -61,6 +61,7 @@ class AppSettings extends ChangeNotifier {
   static const _onboarded = 'onboarded';
   static const _turnVibration = 'turnVibration';
   static const _tapPrefix = 'tap.';
+  static const _ridingStyle = 'nav.style';
 
   bool getBool(String key, {bool fallback = false}) => store.readBool(key, fallback: fallback);
   int getInt(String key, {int fallback = 0}) => int.tryParse(store.read(key) ?? '') ?? fallback;
@@ -98,6 +99,10 @@ class AppSettings extends ChangeNotifier {
   /// The phone vibrates before each turn of a ride.
   bool get turnVibration => getBool(_turnVibration, fallback: true);
   Future<void> setTurnVibration(bool value) => setBool(_turnVibration, value);
+
+  /// The name of the riding style chosen last, such as "road"; empty before the first choice.
+  String get ridingStyle => getString(_ridingStyle);
+  Future<void> setRidingStyle(String name) => setString(_ridingStyle, name);
 
   /// The name of the action chosen for a tap pattern, such as "horn"; empty when none was chosen.
   String tapAction(String pattern) => getString('$_tapPrefix$pattern');

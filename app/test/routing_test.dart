@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:openhalo/nav/routing.dart';
+import 'package:openhalo/version.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 GeoPoint at(double east, double north) {
@@ -365,5 +366,22 @@ void main() {
       copy.sameAs(const Place(name: 'Bakery', detail: 'Bern', position: GeoPoint(46.2, 7.1))),
       isFalse,
     );
+  });
+
+  test('requests name the app version; a failed address lookup says so', () async {
+    final agents = <String?>[];
+    final service = RoutingService(
+      client: MockClient((request) async {
+        agents.add(request.headers['User-Agent']);
+        return http.Response('busy', 503);
+      }),
+    );
+    await expectLater(
+      service.reverse(const GeoPoint(46, 7)),
+      throwsA(
+        isA<RoutingException>().having((e) => e.message, 'message', startsWith('Address lookup')),
+      ),
+    );
+    expect(agents.single, startsWith('OpenHalo/$appVersion '));
   });
 }

@@ -3,50 +3,24 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 
+import '../generation.dart';
 import '../settings.dart';
 import 'card_settings.dart';
 import 'daily_goal.dart';
 import 'halo_port.dart';
 import 'location.dart';
+import 'nav_phase.dart';
 import 'recents.dart';
+import 'ride_session.dart';
 import 'ride_store.dart';
 import 'routing.dart';
 
-enum NavPhase {
-  /// Nothing chosen: search, recents, the map.
-  idle,
+export 'nav_phase.dart';
 
-  /// Waiting for the network or for a first position.
-  working,
-
-  /// The search or the route did not get through. [NavController.retry] tries again, and so
-  /// does a timer; with a [NavController.destination], compass mode works meanwhile.
-  offline,
-
-  /// A pin was dropped on the map: route there, or compass there.
-  pinned,
-
-  /// Routes to the destination are on show.
-  preview,
-  riding,
-
-  /// At the destination; the ride is over and counted.
-  arrived,
-
-  /// The numbers of the ride that just ended.
-  summary,
-}
-
-/// Where a ride on a saved route begins.
-enum GpxStart {
-  /// Lead to the first point of the route, then follow it.
-  rideToStart,
-
-  /// Follow the route from the nearest point of it.
-  fromHere,
-}
-
-/// Search, routing, guidance and recording for one ride at a time.
+/// Search and routing before a ride, and the ride itself, one at a time.
+///
+/// This class plans the trip: search, dropped pins, the route options, and the retries while
+/// offline. The ride under way is a [RideSession]; the members about it below pass it on.
 class NavController extends ChangeNotifier {
   NavController({
     required this.halo,
@@ -59,9 +33,10 @@ class NavController extends ChangeNotifier {
     this.goal,
     this.arrivalHold = const Duration(seconds: 10),
     this.retryEvery = const Duration(seconds: 15),
+    this.rerouteCooldown = const Duration(seconds: 30),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
-    _style = RidingStyle.values.asNameMap()[settings.store.read(_styleKey)] ?? RidingStyle.city;
+    _style = RidingStyle.values.asNameMap()[settings.ridingStyle] ?? RidingStyle.city;
     _wasReady = halo.ready;
     halo.changes.addListener(_onHaloChange);
   }
@@ -80,15 +55,10 @@ class NavController extends ChangeNotifier {
 
   /// How often an action that failed for lack of network is tried again by itself.
   final Duration retryEvery;
+
+  /// The least time between two new routes during a ride.
+  final Duration rerouteCooldown;
   final DateTime Function() _clock;
-
-  static const _styleKey = 'nav.style';
-
-  /// Within this many metres of a saved route, the ride to its start is over.
-  static const _joinDistance = 40.0;
-
-  /// A ride shorter than this many metres is not worth a summary or a place in the list.
-  static const _shortestRide = 50.0;
 
   NavPhase get phase => _phase;
   NavPhase _phase = NavPhase.idle;
@@ -125,97 +95,55 @@ class NavController extends ChangeNotifier {
 
   RouteOption? get option => _selected < _options.length ? _options[_selected] : null;
 
-  /// What the ride under way, or just ended, is.
-  RideKind? get kind => _kind;
-  RideKind? _kind;
-
-  /// What the ride is called: the destination, the saved route, "Free ride".
-  String get title => _title;
-  String _title = '';
-
-  /// On the way to the first point of a saved route, by a route or by compass.
-  bool get toStart => _then != null;
-
-  /// The route followed right now; null in compass mode and on a free ride.
-  NavRoute? get route => _guidance?.route;
-
-  /// The saved route that takes over at its start, while [toStart].
-  NavRoute? get upcomingRoute => _then;
-
-  /// State after the latest position while following a route.
-  GuidanceUpdate? get latest => _latest;
-  GuidanceUpdate? _latest;
-
-  /// State after the latest position in compass mode.
-  CompassUpdate? get compass => _compassUpdate;
-  CompassUpdate? _compassUpdate;
-
-  /// Riding, and no position has come yet.
-  bool get waitingForGps => _phase == NavPhase.riding && !_located;
-  bool _located = false;
-
-  bool get rerouting => _rerouting;
-  bool _rerouting = false;
-
-  /// The rider follows the route backwards and has not answered yet.
-  bool get wrongWay => _latest?.status == GuidanceStatus.wrongWay;
-
-  /// Whether [reverseRoute] makes sense: on a saved route, which is as good one way as the
-  /// other. A route to a destination ridden backwards leads away from it.
-  bool get canReverse => _kind == RideKind.gpx && _guidance != null && !toStart;
-
-  /// The numbers of the ride under way; zeros without one.
-  RideMetrics get metrics => _recorder?.metrics(_clock()) ?? const RideMetrics();
-
-  /// The line ridden so far.
-  List<GeoPoint> get trace => _recorder?.trace ?? const [];
-
-  /// Metres left: along the route, or in a straight line in compass mode. Null on a free ride
-  /// and before the first position.
-  double? get remaining => _guidance != null ? _latest?.remaining : _compassUpdate?.distance;
-
-  /// A guess at the time left, from the routing service's pace or the rider's own.
-  Duration? get remainingTime {
-    final metres = remaining;
-    if (metres == null) return null;
-    final planned = _planned;
-    if (planned != null && _guidance != null && !toStart && planned.distance > 0) {
-      return planned.time * (metres / planned.distance);
-    }
-    final average = metrics.averageSpeed;
-    return Duration(seconds: (metres / (average > 1.5 ? average : _defaultSpeed)).round());
-  }
-
-  /// An easy cycling pace in metres per second, for estimates before the rider has one.
-  static const _defaultSpeed = 4.5;
-
-  /// The ride that just ended, in [NavPhase.arrived] and [NavPhase.summary].
-  RideSummary? get summary => _summary;
-  RideSummary? _summary;
-
   /// The cards of the device's carousel right now: the rider's, plus navigation while guiding.
   int get cardMask =>
       (cards?.mask ?? CardSettings.defaultMask) |
-      (_guidance != null || _compass != null ? HaloCard.navigation.bit : 0);
+      ((_ride?.guiding ?? false) ? HaloCard.navigation.bit : 0);
 
-  Guidance? _guidance;
-  CompassGuidance? _compass;
-  NavRoute? _then;
-  Place? _rerouteTo;
-  RouteOption? _planned;
-  RideRecorder? _recorder;
-  StreamSubscription<GpsFix>? _positions;
-  Timer? _arrivalTimer;
+  // The ride under way, or just ended: these pass on the members of [RideSession] of the same
+  // name, which say what they are, with neutral values without a ride.
+
+  RideKind? get kind => _ride?.kind;
+  String get title => _ride?.title ?? '';
+  bool get toStart => _ride?.toStart ?? false;
+  NavRoute? get route => _ride?.route;
+  NavRoute? get upcomingRoute => _ride?.upcomingRoute;
+  GuidanceUpdate? get latest => _ride?.latest;
+  CompassUpdate? get compass => _ride?.compass;
+  bool get rerouting => _ride?.rerouting ?? false;
+  bool get wrongWay => _ride?.wrongWay ?? false;
+  bool get canReverse => _ride?.canReverse ?? false;
+  RideMetrics get metrics => _ride?.metrics ?? const RideMetrics();
+  List<GeoPoint> get trace => _ride?.trace ?? const [];
+  double? get remaining => _ride?.remaining;
+  Duration? get remainingTime => _ride?.remainingTime;
+
+  /// Riding, and no position has come yet.
+  bool get waitingForGps => _phase == NavPhase.riding && !(_ride?.located ?? false);
+
+  /// The ride that just ended, in [NavPhase.arrived] and [NavPhase.summary].
+  RideSummary? get summary => _ride?.summary;
+
+  /// Follows the saved route the other way, after a wrong-way warning or at any time.
+  Future<void> reverseRoute() async {
+    if (_phase == NavPhase.riding) await _ride?.reverseRoute();
+  }
+
+  /// Carries on against the route: no more warning until the rider rides it forward again.
+  void ignoreWrongWay() => _ride?.ignoreWrongWay();
+
+  /// The content of the carousel's navigation card; null when nothing guides.
+  Uint8List? navigationCard() => _phase == NavPhase.riding ? _ride?.navigationCard() : null;
+
+  RideSession? _ride;
   Timer? _retryTimer;
   Future<void> Function()? _retry;
-  DateTime _lastReroute = DateTime.fromMillisecondsSinceEpoch(0);
-  bool _busy = false;
   bool _attempting = false;
-  bool _cleared = true;
   late bool _wasReady;
-  int _ride = 0;
-  int _work = 0;
   bool _disposed = false;
+
+  /// Advances when the rider moves on, so that the late answer of a search or route is dropped.
+  final _work = Generation();
 
   // Before a ride.
 
@@ -233,9 +161,9 @@ class NavController extends ChangeNotifier {
     final text = query.trim();
     if (text.isEmpty || !_choosing) return;
     await _attempt(() async {
-      final work = _work;
+      final work = _work.token;
       final places = await routing.search(text, near: (await _here(wait: false))?.position);
-      if (work != _work) return;
+      if (!_work.isCurrent(work)) return;
       _results = places;
       _phase = NavPhase.idle;
       if (places.isEmpty) _error = 'No place found for "$text".';
@@ -245,7 +173,8 @@ class NavController extends ChangeNotifier {
   /// Describes the point the rider pressed on the map and offers it as [destination].
   Future<void> dropPin(GeoPoint point) async {
     if (!_choosing) return;
-    final work = ++_work;
+    _work.advance();
+    final work = _work.token;
     _stopRetrying();
     _error = null;
     _destination = Place(name: 'Dropped pin', detail: '', position: point);
@@ -253,7 +182,7 @@ class NavController extends ChangeNotifier {
     notifyListeners();
     try {
       final near = await routing.reverse(point);
-      if (work != _work || near == null) return;
+      if (!_work.isCurrent(work) || near == null) return;
       _destination = Place(name: 'Dropped pin', detail: 'Near ${near.name}', position: point);
       notifyListeners();
     } on RoutingException {
@@ -266,10 +195,10 @@ class NavController extends ChangeNotifier {
     if (!_choosing) return;
     _destination = place;
     await _attempt(() async {
-      final work = _work;
+      final work = _work.token;
       final here = await _here();
       final options = await routing.options(here!.position, place, style: _style);
-      if (work != _work) return;
+      if (!_work.isCurrent(work)) return;
       _options = options;
       _selected = 0;
       _phase = NavPhase.preview;
@@ -282,7 +211,7 @@ class NavController extends ChangeNotifier {
     if (style == _style) return;
     _style = style;
     notifyListeners();
-    await settings.store.write(_styleKey, style.name);
+    await settings.setRidingStyle(style.name);
     final place = _destination;
     if (_phase == NavPhase.preview && place != null) await choose(place);
   }
@@ -301,12 +230,11 @@ class NavController extends ChangeNotifier {
   /// Leaves the results, the pin, the preview, the offline notice or the summary.
   void clear() {
     if (_phase == NavPhase.riding || _phase == NavPhase.arrived) return;
-    _work++;
+    _work.advance();
     _stopRetrying();
     _destination = null;
     _options = const [];
-    _summary = null;
-    _kind = null;
+    _ride = null;
     _error = null;
     _phase = NavPhase.idle;
     notifyListeners();
@@ -331,7 +259,7 @@ class NavController extends ChangeNotifier {
     await Future.wait([
       for (final option in _options)
         routing.elevation(option.route).then((profile) {
-          if (work != _work || profile == null) return;
+          if (!_work.isCurrent(work) || profile == null) return;
           _options = [for (final o in _options) identical(o, option) ? o.withProfile(profile) : o];
           notifyListeners();
         }),
@@ -343,7 +271,8 @@ class NavController extends ChangeNotifier {
   Future<void> _attempt(Future<void> Function() action, {bool quiet = false}) async {
     // A quiet try must not cut short one that is still waiting for its answer.
     if (quiet && _attempting) return;
-    final work = ++_work;
+    _work.advance();
+    final work = _work.token;
     _attempting = true;
     if (!quiet) {
       _stopRetrying();
@@ -353,9 +282,9 @@ class NavController extends ChangeNotifier {
     }
     try {
       await action();
-      if (work == _work && _phase != NavPhase.offline) _stopRetrying();
+      if (_work.isCurrent(work) && _phase != NavPhase.offline) _stopRetrying();
     } on RoutingException catch (e) {
-      if (work != _work) return;
+      if (!_work.isCurrent(work)) return;
       if (e.offline) {
         _phase = NavPhase.offline;
         _retry = () => _attempt(action);
@@ -366,12 +295,12 @@ class NavController extends ChangeNotifier {
         _phase = NavPhase.idle;
       }
     } on Object catch (e) {
-      if (work != _work) return;
+      if (!_work.isCurrent(work)) return;
       _stopRetrying();
       _error = e.toString();
       _phase = NavPhase.idle;
     } finally {
-      if (work == _work) {
+      if (_work.isCurrent(work)) {
         _attempting = false;
         notifyListeners();
       }
@@ -391,8 +320,13 @@ class NavController extends ChangeNotifier {
     final option = this.option, place = _destination;
     if (_phase != NavPhase.preview || option == null || place == null) return;
     await recents?.add(place);
-    _planned = option;
-    await _begin(RideKind.route, place.name, guidance: _guide(option.route), rerouteTo: place);
+    await _begin(
+      RideKind.route,
+      place.name,
+      guidance: _guide(option.route),
+      rerouteTo: place,
+      planned: option,
+    );
   }
 
   /// Starts a ride straight towards [to], or towards [destination]: no route, no network.
@@ -421,7 +355,8 @@ class NavController extends ChangeNotifier {
     if (from == GpxStart.fromHere) return _begin(RideKind.gpx, name, guidance: _guide(route));
 
     final start = Place(name: 'Start of $name', detail: '', position: route.points.first);
-    final work = ++_work;
+    _work.advance();
+    final work = _work.token;
     _stopRetrying();
     _phase = NavPhase.working;
     _error = null;
@@ -429,8 +364,8 @@ class NavController extends ChangeNotifier {
     Guidance? lead;
     try {
       final here = await _here();
-      if (route.nearest(here!.position).distance <= _joinDistance) {
-        if (work == _work) await _begin(RideKind.gpx, name, guidance: _guide(route));
+      if (route.nearest(here!.position).distance <= RideSession.joinDistance) {
+        if (_work.isCurrent(work)) await _begin(RideKind.gpx, name, guidance: _guide(route));
         return;
       }
       lead = _guide(await routing.route(here.position, start, style: _style));
@@ -439,7 +374,7 @@ class NavController extends ChangeNotifier {
     } on LocationException {
       lead = null; // No position yet: the compass waits for one.
     }
-    if (work != _work) return;
+    if (!_work.isCurrent(work)) return;
     await _begin(
       RideKind.gpx,
       name,
@@ -469,200 +404,59 @@ class NavController extends ChangeNotifier {
     CompassGuidance? compass,
     NavRoute? then,
     Place? rerouteTo,
+    RouteOption? planned,
   }) async {
-    final ride = ++_ride;
-    _work++;
+    _ride?.end();
+    _work.advance();
     _stopRetrying();
-    if (kind != RideKind.route) _planned = null;
-    _kind = kind;
-    _title = title;
-    _guidance = guidance;
-    _compass = compass;
-    _then = then;
-    _rerouteTo = rerouteTo;
-    _latest = null;
-    _compassUpdate = null;
-    _summary = null;
-    _located = false;
-    _rerouting = false;
-    _error = null;
-    _options = const [];
-    _recorder = RideRecorder(start: _clock());
-    _phase = NavPhase.riding;
-    notifyListeners();
-    await _send(_startCommands);
-    if (ride != _ride) return;
-    _positions = location.positions().listen(
-      _onFix,
-      onError: (Object e) {
+    final ride = _ride = RideSession(
+      kind: kind,
+      title: title,
+      halo: halo,
+      routing: routing,
+      location: location,
+      settings: settings,
+      goal: goal,
+      guide: _guide,
+      style: () => _style,
+      guidance: guidance,
+      compass: compass,
+      then: then,
+      rerouteTo: rerouteTo,
+      planned: planned,
+      arrivalHold: arrivalHold,
+      rerouteCooldown: rerouteCooldown,
+      clock: _clock,
+      onChanged: notifyListeners,
+      onPosition: (fix) => _position = fix,
+      onArrived: () => _phase = NavPhase.arrived,
+      onEnded: _keep,
+      onLocationFailed: (e) {
         _error = e.toString();
         unawaited(stop());
       },
     );
-  }
-
-  List<Uint8List> get _startCommands => _guidance?.start() ?? _compass?.start() ?? const [];
-  List<Uint8List> get _stopCommands => _guidance?.stop() ?? _compass?.stop() ?? const [];
-
-  Future<void> _send(List<Uint8List> commands) async {
-    if (commands.isEmpty) return;
-    _cleared = false;
-    await halo.send(commands);
-  }
-
-  // During a ride.
-
-  Future<void> _onFix(GpsFix fix) async {
-    final recorder = _recorder;
-    if (_phase != NavPhase.riding || recorder == null) return;
-    _position = fix;
-    _located = true;
-    recorder.add(fix, fix.time ?? _clock());
-    goal?.setLive(recorder.metrics(_clock()));
-    // While the previous instruction is still on its way to the device, the guidance skips
-    // this position: it must not get ahead of what the device shows.
-    if (_busy) {
-      notifyListeners();
-      return;
-    }
-    _busy = true;
-    try {
-      final commands = <Uint8List>[];
-      final then = _then;
-      if (then != null &&
-          fix.accuracy <= _joinDistance &&
-          then.nearest(fix.position).distance <= _joinDistance) {
-        commands.addAll(_stopCommands);
-        _guidance = _guide(then);
-        _compass = null;
-        _compassUpdate = null;
-        _then = null;
-        _rerouteTo = null;
-        commands.addAll(_startCommands);
-      }
-      var arrived = false, rerouteAdvised = false;
-      final guidance = _guidance, compass = _compass;
-      if (guidance != null) {
-        guidance.metric = settings.metric;
-        final update = _latest = guidance.update(fix);
-        arrived = update.status == GuidanceStatus.arrived;
-        rerouteAdvised = update.rerouteAdvised;
-        // The device draws the search for a new route; the pointer would wipe it.
-        if (!_rerouting) commands.addAll(update.commands);
-      } else if (compass != null) {
-        compass.metric = settings.metric;
-        final update = _compassUpdate = compass.update(fix);
-        arrived = update.arrived;
-        commands.addAll(update.commands);
-      }
-      // The start of a saved route is on the route: reaching it is handled above.
-      final ended = arrived && _then == null ? _arrive() : null;
-      notifyListeners();
-      await _send(commands);
-      if (ended != null) await _keep(ended);
-      if (rerouteAdvised) unawaited(_reroute(fix));
-    } finally {
-      _busy = false;
-    }
-  }
-
-  /// Ends the recording at the destination; returns the ride when it is worth keeping.
-  RideSummary? _arrive() {
-    final summary = _endRecording();
-    _phase = NavPhase.arrived;
-    final ride = _ride;
-    _arrivalTimer = Timer(arrivalHold, () {
-      if (ride == _ride) unawaited(_clearDevice());
-    });
-    return summary;
-  }
-
-  Future<void> _reroute(GpsFix fix) async {
-    final place = _rerouteTo;
-    final now = _clock();
-    if (place == null || _rerouting || now.difference(_lastReroute) < const Duration(seconds: 30)) {
-      return;
-    }
-    _lastReroute = now;
-    _rerouting = true;
+    _error = null;
+    _options = const [];
+    _phase = NavPhase.riding;
     notifyListeners();
-    final ride = _ride;
-    await _send([Sh2Commands.navReroute()]);
-    try {
-      final route = await routing.route(fix.position, place, style: _style);
-      if (ride != _ride || _phase != NavPhase.riding) return;
-      final old = _guidance;
-      final guidance = _guidance = _guide(route);
-      _planned = null;
-      await _send([...?old?.stop(), ...guidance.start()]);
-    } on RoutingException {
-      // Offline or no route from here: the pointer keeps leading back to the old route, once
-      // the search animation is cleared.
-      if (ride == _ride && _phase == NavPhase.riding) await _send(_stopCommands);
-    } finally {
-      if (ride == _ride) {
-        _rerouting = false;
-        notifyListeners();
-      }
-    }
+    await ride.start();
   }
-
-  /// Follows the saved route the other way, after a wrong-way warning or at any time.
-  Future<void> reverseRoute() async {
-    final old = _guidance;
-    if (!canReverse || old == null || _phase != NavPhase.riding) return;
-    final guidance = _guidance = _guide(old.route.reversed());
-    _latest = null;
-    notifyListeners();
-    await _send([...old.stop(), ...guidance.start()]);
-  }
-
-  /// Carries on against the route: no more warning until the rider rides it forward again.
-  void ignoreWrongWay() {
-    _guidance?.ignoreWrongWay();
-    final latest = _latest;
-    if (latest != null && latest.status == GuidanceStatus.wrongWay) {
-      // The ride screen leaves the warning now, not at the next GPS fix.
-      _latest = latest.copyWith(commands: const [], status: GuidanceStatus.onRoute, backtracked: 0);
-    }
-    notifyListeners();
-  }
-
-  /// The content of the carousel's navigation card; null when nothing guides.
-  Uint8List? navigationCard() => _phase == NavPhase.riding
-      ? (_guidance?.navigationCard() ?? _compass?.navigationCard())
-      : null;
 
   // Ending a ride.
 
   /// Ends the ride, or leaves the arrival screen: on to the summary, or back to the start when
   /// the ride was too short for one. [NavPhase.arrived] has no [summary] either in that case.
   Future<void> stop() async {
-    if (_phase != NavPhase.riding && _phase != NavPhase.arrived) return;
-    final ended = _phase == NavPhase.riding ? _endRecording() : null;
-    _ride++;
-    _arrivalTimer?.cancel();
-    _phase = _summary == null ? NavPhase.idle : NavPhase.summary;
+    final ride = _ride;
+    if (ride == null || (_phase != NavPhase.riding && _phase != NavPhase.arrived)) return;
+    final ended = _phase == NavPhase.riding ? ride.finish() : null;
+    ride.end();
+    _phase = ride.summary == null ? NavPhase.idle : NavPhase.summary;
     _destination = null;
     notifyListeners();
-    await _clearDevice();
+    await ride.clearDevice();
     if (ended != null) await _keep(ended);
-  }
-
-  /// Stops recording and sets [summary]; returns the ride when it is worth keeping.
-  RideSummary? _endRecording() {
-    unawaited(_positions?.cancel());
-    _positions = null;
-    final recorder = _recorder;
-    _recorder = null;
-    _rerouting = false;
-    if (recorder == null) return null;
-    final summary = recorder.finish(_clock(), title: _title, kind: _kind ?? RideKind.free);
-    if (summary.metrics.distance < _shortestRide) {
-      goal?.discardLive();
-      return _summary = null;
-    }
-    return _summary = summary;
   }
 
   /// Counts [ride] towards the daily goal and saves it.
@@ -676,21 +470,10 @@ class NavController extends ChangeNotifier {
     }
   }
 
-  Future<void> _clearDevice() async {
-    final commands = _stopCommands;
-    _guidance = null;
-    _compass = null;
-    _then = null;
-    _rerouteTo = null;
-    if (_cleared) return;
-    _cleared = true;
-    await halo.send(commands);
-  }
-
   /// A device that connects during a ride gets the intro it missed.
   void _onHaloChange() {
     final ready = halo.ready;
-    if (ready && !_wasReady && _phase == NavPhase.riding) unawaited(_send(_startCommands));
+    if (ready && !_wasReady && _phase == NavPhase.riding) _ride?.resendStart();
     _wasReady = ready;
   }
 
@@ -703,11 +486,9 @@ class NavController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _ride++;
-    _work++;
+    _ride?.end();
+    _work.advance();
     _stopRetrying();
-    _arrivalTimer?.cancel();
-    unawaited(_positions?.cancel());
     halo.changes.removeListener(_onHaloChange);
     super.dispose();
   }

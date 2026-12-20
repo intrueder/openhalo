@@ -75,7 +75,7 @@ class FakeLocation implements LocationSource {
   Stream<GpsFix> positions() => fixes.stream;
 }
 
-class FakeRouting extends RoutingService {
+class FakeRouting implements RoutingService {
   final requests = <GeoPoint>[];
   final styles = <RidingStyle>[];
   bool offline = false;
