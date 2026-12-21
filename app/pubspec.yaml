@@ -12,7 +12,7 @@ dependencies:
   # 1.x is BSD-licensed; 2.x changed to a licence that restricts commercial use.
   flutter_blue_plus: ^1.36.8
   flutter_secure_storage: ^9.2.4
-  geolocator: ^13.0.0
+  geolocator: ^14.0.2
   http: ^1.2.0
   shared_preferences: ^2.3.0
   path_provider: ^2.1.0
