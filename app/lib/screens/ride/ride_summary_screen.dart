@@ -31,15 +31,15 @@ typedef RideSharer = Future<void> Function(RideShare share);
 /// Opens the phone's share sheet.
 Future<void> shareRide(RideShare share) async {
   final image = share.image;
-  if (image == null) {
-    await Share.share(share.text);
-  } else {
-    await Share.shareXFiles(
-      [XFile.fromData(image, mimeType: 'image/png', name: 'openhalo-ride.png')],
-      text: share.text,
-      fileNameOverrides: const ['openhalo-ride.png'],
-    );
-  }
+  await SharePlus.instance.share(
+    image == null
+        ? ShareParams(text: share.text)
+        : ShareParams(
+            text: share.text,
+            files: [XFile.fromData(image, mimeType: 'image/png', name: 'openhalo-ride.png')],
+            fileNameOverrides: const ['openhalo-ride.png'],
+          ),
+  );
 }
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
