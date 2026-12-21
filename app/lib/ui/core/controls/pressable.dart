@@ -1,4 +1,5 @@
-/// A tap target that scales down under a finger; shared by the controls, not exported by the barrel.
+/// A tap target that scales down under a finger; shared by the controls, not exported by
+/// design_system.dart.
 library;
 
 import 'dart:async';

@@ -1,4 +1,4 @@
-/// A preview of the device's 128 by 64 display. Device-specific; moves to its feature later.
+/// A preview of the device's 128 by 64 display, shared by the cards, home and settings screens.
 library;
 
 import 'package:flutter/material.dart';

@@ -6,6 +6,7 @@ import 'package:sh2_core/sh2_core.dart';
 import '../../../../app/app_scope.dart';
 import '../../../../nav/data/map_tiles.dart';
 import '../../../core/theme/tokens.dart';
+import 'map_style.dart';
 
 LatLng _latLng(GeoPoint p) => LatLng(p.latitude, p.longitude);
 
@@ -91,7 +92,7 @@ class _OhMapState extends State<OhMap> {
   @override
   Widget build(BuildContext context) {
     final oh = Oh.of(context);
-    final tiles = MapTiles.of(context);
+    final tiles = context.mapTiles;
     final palette = MapPalette.of(oh);
     final dim = AppScope.of(context).settings.mapLook == MapLook.dim;
     final line = widget.line;

@@ -1,4 +1,4 @@
-/// The marks of a tap pattern. Device-specific; moves to its feature later.
+/// The marks of a tap pattern, shared by the home and settings screens.
 library;
 
 import 'package:flutter/material.dart';

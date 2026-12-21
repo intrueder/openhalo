@@ -15,6 +15,7 @@ import '../../../core/halo/halo_scene.dart';
 import '../../../core/halo/halo_widgets.dart';
 import '../../../core/theme/tokens.dart';
 import '../../nav_shared/widgets/nav_parts.dart';
+import '../widgets/map_style.dart';
 import '../widgets/oh_map.dart';
 
 /// The map before a ride: the routes on show, or a place to press
@@ -92,7 +93,7 @@ class _MapScreenState extends State<MapScreen> {
           // The course only means something at speed; standing still, north stays up.
           final rotation = headingUp ? -(nav.position?.course ?? 0) : 0.0;
           final direction = headingUp ? 'Heading up' : 'North up';
-          final attribution = MapTiles.of(context).attribution;
+          final attribution = context.mapTiles.attribution;
           final safe = MediaQuery.paddingOf(context);
           return Scaffold(
             backgroundColor: oh.voidColor,

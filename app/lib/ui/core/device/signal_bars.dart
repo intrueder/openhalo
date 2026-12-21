@@ -1,4 +1,4 @@
-/// Signal strength as bars. Device-specific; moves to its feature later.
+/// Signal strength as bars, shown while pairing.
 library;
 
 import 'package:flutter/material.dart';
