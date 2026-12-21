@@ -80,19 +80,32 @@ void main() {
       scanner: FakeHaloScanner(results: const [nearHalo]),
     );
     addTearDown(h.dispose);
-    final model = pairingModel(h, noticePause: const Duration(milliseconds: 100));
+    const pause = Duration(milliseconds: 300);
+    final model = pairingModel(h, noticePause: pause);
     await idle();
     await model.pick(nearHalo);
     await until(() => h.halo.phase == HaloPhase.locked);
     await model.erase();
     await until(() => h.halo.phase == HaloPhase.awaitingReboot);
+
+    // Each step is noted with the time it was entered, so the test does not race the pause:
+    // however slowly it runs, it sees the notice and how long the notice stayed.
+    final clock = Stopwatch()..start();
+    final shown = <(PairingStep, Duration)>[];
+    model.addListener(() {
+      if (shown.isEmpty || shown.last.$1.id != model.step.id) {
+        shown.add((model.step, clock.elapsed));
+      }
+    });
     await h.device.reboot();
     await model.finishByHand();
-    await until(() => h.halo.phase == HaloPhase.ready);
-    expect(model.step, isA<PairingRestartNoticed>());
+    await until(() => model.step is PairingPaired);
 
-    await idle(200);
-    expect(model.step, isA<PairingPaired>());
+    final notice = shown.indexWhere((s) => s.$1 is PairingRestartNoticed);
+    expect(notice, isNot(-1), reason: 'the notice was shown');
+    expect(shown.skip(notice + 1).map((s) => s.$1), [isA<PairingPaired>()]);
+    // A timer does not fire early; a little slack covers the clocks' resolution.
+    expect(shown[notice + 1].$2 - shown[notice].$2, greaterThanOrEqualTo(pause * 0.9));
   });
 
   test('a locked device can be left alone', () async {

@@ -60,14 +60,17 @@ void main() {
       nav.dispose();
       nav = create(arrivalHold: const Duration(milliseconds: 30));
       await startTo(bakery);
+      // The mark is taken before the arrival: taken after it, a slow run could find the clear
+      // already sent. The arrival's own commands come first, the clear after them.
+      final mark = halo.sent.length;
       await fix(500, -290);
       expect(nav.phase, NavPhase.arrived);
-      final mark = halo.sent.length;
       await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(halo.since(mark), [(1, 23), (1, 3)]);
+      expect(halo.since(mark), [(1, 23), (1, 3), (2, 0), (1, 1), (1, 23), (1, 3)]);
       expect(nav.phase, NavPhase.arrived);
+      final cleared = halo.sent.length;
       await nav.stop();
-      expect(halo.sent.length, mark + 2, reason: 'the device is cleared once');
+      expect(halo.sent.length, cleared, reason: 'the device is cleared once');
     });
 
     test(
