@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "io.github.intrueder.openhalo"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler 13 and flutter_local_notifications 23 compile against Android 17 (API 37);
+    // Flutter 3.44 still defaults to 36. targetSdk stays with Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
