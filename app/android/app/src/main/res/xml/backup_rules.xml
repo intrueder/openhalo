@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 11 and older. The paired halo's password is encrypted with a key that never leaves
-     this phone, so a restored copy could not be read on another one: leave it out of backups. -->
+     this phone, so a restored copy could not be read on another one: leave the secure storage out
+     of backups. Its files: the data, the wrapped key, and the record of which ciphers it uses. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureStorageConfiguration:FlutterSecureStorage.xml" />
 </full-backup-content>
