@@ -1,5 +1,6 @@
 // HaloController connections: reconnecting, losing the link, failures and how they are worded.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 
 import 'support/fakes.dart';
+import 'support/waiting.dart';
 
 /// A link whose closing fails, as Bluetooth can when the device is already gone.
 class StuckLink extends MockLink {
@@ -18,10 +20,39 @@ class StuckLink extends MockLink {
   Future<void> disconnect() async => throw StateError('disconnect failed');
 }
 
-/// Waits, for at most five seconds, until [done] holds.
-Future<void> until(bool Function() done) async {
-  for (var i = 0; i < 500 && !done(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
+/// A device whose writes, once [hold] is set, wait for it and then fail, as on a link that closed
+/// in between. [holdOnReady] sets [hold] when the controller reports ready, so the first
+/// command of the setup after that connection is held.
+class HeldWritesDevice extends MockDevice {
+  Completer<void>? hold;
+
+  /// Writes waiting for [hold].
+  int held = 0;
+
+  void holdOnReady(HaloController controller) {
+    var armed = true;
+    controller.addListener(() {
+      if (armed && controller.phase == HaloPhase.ready) {
+        armed = false;
+        hold = Completer<void>();
+      }
+    });
+  }
+
+  /// Lets the held writes fail, and the later ones through.
+  void release() {
+    final held = hold;
+    hold = null;
+    held?.complete();
+  }
+
+  @override
+  Future<void> write(String characteristic, Uint8List value) async {
+    final waiting = hold;
+    if (waiting == null) return super.write(characteristic, value);
+    held++;
+    await waiting.future;
+    throw StateError('the link closed during the write');
   }
 }
 
@@ -120,8 +151,10 @@ void main() {
       errors.add(controller.error);
     });
     await controller.load();
-    await Future<void>.delayed(const Duration(milliseconds: 150));
+    // Ready comes before the attempt has set the device up; it ends when it no longer retries.
+    await until(() => controller.phase == HaloPhase.ready && !controller.retrying);
     expect(controller.phase, HaloPhase.ready);
+    expect(calls, 3);
     expect(phases, isNot(contains(HaloPhase.disconnected)));
     expect(errors.whereType<String>(), isEmpty);
     expect(
@@ -151,7 +184,7 @@ void main() {
       );
       await controller.load();
       expect(controller.phase, HaloPhase.connecting);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await until(() => controller.phase != HaloPhase.connecting);
       expect(controller.phase, HaloPhase.disconnected);
       expect(controller.error, isNull);
       await controller.connect();
@@ -212,6 +245,57 @@ void main() {
       HaloPhase.disconnected,
       reason: 'a disconnect the user asked for stays',
     );
+    controller.dispose();
+  });
+
+  test('a disconnect while the device is being set up ends that connection quietly', () async {
+    final device = HeldWritesDevice();
+    controller = HaloController(store: store, connector: (id) async => MockLink(device));
+    device.holdOnReady(controller);
+    await controller.load();
+    final connecting = controller.connect(id: 'AA:BB');
+    await until(() => device.held > 0);
+    expect(controller.phase, HaloPhase.ready);
+    await controller.disconnect();
+    device.release();
+    await connecting;
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.error, isNull, reason: 'the user asked for the disconnect');
+    expect(controller.refused, isNull);
+    controller.dispose();
+  });
+
+  test('a link that drops while the device is being set up connects again by itself', () async {
+    final device = HeldWritesDevice();
+    final reconnect = Completer<void>();
+    var links = 0;
+    controller = HaloController(
+      store: store,
+      connector: (id) async {
+        if (links++ > 0) await reconnect.future;
+        return MockLink(device);
+      },
+      autoReconnect: true,
+      retryDelays: const [Duration(milliseconds: 10)],
+    );
+    device.holdOnReady(controller);
+    await controller.load();
+    final connecting = controller.connect(id: 'AA:BB');
+    await until(() => device.held > 0);
+    await device.reboot();
+    await pumpEventQueue();
+    device.release();
+    await connecting;
+    await pumpEventQueue();
+    expect(controller.phase, HaloPhase.disconnected);
+    expect(controller.error, 'The SmartHalo disconnected');
+    expect(controller.retrying, isTrue);
+    reconnect.complete();
+    await until(() => controller.phase == HaloPhase.ready && !controller.retrying);
+    expect(controller.phase, HaloPhase.ready);
+    expect(controller.error, isNull);
+    expect(controller.firmware, isNotNull, reason: 'the second connection was set up');
     controller.dispose();
   });
 }

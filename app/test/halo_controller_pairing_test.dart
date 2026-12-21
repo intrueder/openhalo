@@ -8,6 +8,7 @@ import 'package:openhalo/halo_store.dart';
 import 'package:sh2_core/simulator.dart';
 
 import 'support/fakes.dart';
+import 'support/waiting.dart';
 
 /// Secure storage that cannot decrypt what it holds, as after a restore onto another phone.
 class BrokenStore extends TransientHaloStore {
@@ -150,23 +151,31 @@ void main() {
 
   test('notices the restart during recovery and finishes pairing', () async {
     device = MockDevice(password: 'set-by-the-official-app-long-ago');
+    var links = 0;
     controller = HaloController(
       store: store,
-      connector: (id) async => MockLink(device),
+      connector: (id) async {
+        links++;
+        return MockLink(device);
+      },
       autoReconnect: true,
       rebootPoll: const Duration(milliseconds: 20),
     );
     await controller.load();
     await controller.connect(id: 'AA:BB', name: 'Halo');
     await controller.resetLockedDevice();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Three automatic attempts have ended once the fourth starts.
+    final polled = links;
+    await until(() => links >= polled + 4);
+    expect(links, greaterThanOrEqualTo(polled + 4));
     expect(
       controller.phase,
       HaloPhase.awaitingReboot,
       reason: 'the old password still works until the restart',
     );
     await device.reboot();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // Ready comes before the attempt has set the device up; it ends when it no longer retries.
+    await until(() => controller.phase == HaloPhase.ready && !controller.retrying);
     expect(controller.phase, HaloPhase.ready);
     expect(controller.justRecovered, isTrue);
     controller.dispose();

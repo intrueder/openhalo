@@ -376,16 +376,20 @@ class HaloDevice {
 
   /// Runs [action] on the attached session and reports the result; returns whether it
   /// succeeded.
+  ///
+  /// When the session was detached meanwhile, the connection ended under the command: by a
+  /// disconnect the user asked for, or by a lost link, which the connection reports itself. The
+  /// command's own result, typically "connection lost", is then not reported.
   Future<bool> _run(HaloCommand what, Future<void> Function(Sh2Session) action) async {
     final session = _session;
     if (session == null) return false;
     try {
       await action(session);
     } on Object catch (e) {
-      onResult(what, e);
+      if (identical(_session, session)) onResult(what, e);
       return false;
     }
-    onResult(what, null);
+    if (identical(_session, session)) onResult(what, null);
     return true;
   }
 

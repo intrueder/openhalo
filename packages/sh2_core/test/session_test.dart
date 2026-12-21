@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:sh2_core/sh2_core.dart';
@@ -131,6 +132,21 @@ void main() {
     expect(session.getState(), throwsA(isA<Sh2Exception>()));
   });
 
+  test('a link that closes while a command is written fails only that command', () async {
+    final device = _HeldWrites();
+    final session = Sh2Session(device);
+    await session.establishLink();
+    await session.authenticate(const []);
+    final held = device.hold = Completer<void>();
+    final pending = session.getState();
+    final failed = expectLater(pending, throwsA(isA<Sh2LinkException>()));
+    await pumpEventQueue();
+    await session.close();
+    await pumpEventQueue();
+    held.complete();
+    await failed;
+  });
+
   test('unsolicited messages arrive decrypted on events', () async {
     final device = MockDevice();
     final session = Sh2Session(device);
@@ -140,4 +156,17 @@ void main() {
     device.push([4, 80, 21, 0]);
     expect(await event, Uint8List.fromList([4, 80, 21, 0]));
   });
+}
+
+/// A device whose writes wait for [hold] while it is set, and then go nowhere, as on a link
+/// that closed in between.
+class _HeldWrites extends MockDevice {
+  Completer<void>? hold;
+
+  @override
+  Future<void> write(String characteristic, Uint8List value) async {
+    final held = hold;
+    if (held == null) return super.write(characteristic, value);
+    await held.future;
+  }
 }

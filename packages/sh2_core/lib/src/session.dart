@@ -117,6 +117,10 @@ class Sh2Session {
         (command[1] == Sh2AuthOp.authenticate || command[1] == Sh2AuthOp.setPassword);
     onTraffic?.call(Sh2Traffic.command, secret ? command.sublist(0, 2) : command);
     final pending = _pending = Completer<Uint8List>();
+    // A link that closes while the frame is still being written fails [pending] before anything
+    // awaits it, which would be an uncaught error. The failure still reaches the caller: through
+    // the await below, or as the write's own error.
+    pending.future.ignore();
     var timedOut = false;
     _downSlots.fillRange(0, 4, null);
     try {
