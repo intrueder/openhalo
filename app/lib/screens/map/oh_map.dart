@@ -121,6 +121,8 @@ class _OhMapState extends State<OhMap> {
         minZoom: 2,
         maxZoom: 19,
         backgroundColor: palette.land,
+        // Plain land where tiles are missing or still loading, without flutter_map's grid.
+        backgroundGridOptions: null,
         interactionOptions: InteractionOptions(
           // Two fingers do not turn the map: its direction belongs to the direction button.
           flags: widget.interactive
