@@ -38,8 +38,8 @@ class AlertsController extends ChangeNotifier {
     this.turnSource,
     this.nextTurnLine,
     this.ownPackage = 'io.github.intrueder.openhalo',
-    DateTime Function() now = DateTime.now,
-  }) : _now = now;
+    this._now = DateTime.now,
+  });
 
   final AlertsDevice device;
   final KeyValueStore store;

@@ -1,4 +1,5 @@
-# Weekly update pull requests for the GitHub Actions in .github/workflows and the Dart packages.
+# Weekly update pull requests for the GitHub Actions in .github/workflows, the Dart packages and
+# the Android build (Gradle wrapper, Android Gradle plugin, Kotlin, desugar_jdk_libs).
 # Minor and patch updates come grouped in one pull request per directory; each major update
 # comes on its own. A release is proposed only once it is a week old.
 version: 2
@@ -28,3 +29,15 @@ updates:
       # 1.x is BSD-licensed; 2.x changed to a licence that restricts commercial use.
       - dependency-name: flutter_blue_plus
         versions: ['>=2.0.0']
+
+  # The Android Gradle plugin, Kotlin and Gradle must stay within what the Flutter version supports:
+  # check the Flutter release notes before merging any update here, minor ones included.
+  - package-ecosystem: gradle
+    directory: /app/android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

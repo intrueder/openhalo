@@ -19,10 +19,7 @@ class MockLink implements HaloLink {
 
 /// A scanner with no radio behind it.
 class FakeHaloScanner extends HaloScanner {
-  FakeHaloScanner({
-    this.results = const [],
-    BluetoothAvailability bluetooth = BluetoothAvailability.on,
-  }) : _bluetooth = bluetooth;
+  FakeHaloScanner({this.results = const [], this._bluetooth = BluetoothAvailability.on});
 
   /// What a scan finds.
   List<FoundHalo> results;

@@ -17,16 +17,14 @@ class PairingViewModel extends ChangeNotifier {
   PairingViewModel({
     required HaloController halo,
     required HaloScanner scanner,
-    required PermissionGate permissions,
+    required this._permissions,
     required AppSettings settings,
-    DateTime Function() clock = DateTime.now,
+    this._clock = DateTime.now,
     this.quietPause = const Duration(seconds: 12),
     this.noticePause = const Duration(seconds: 3),
   }) : _halo = halo,
        _scanner = scanner,
-       _permissions = permissions,
-       _settings = settings,
-       _clock = clock {
+       _settings = settings {
     halo.addListener(_changed);
     scanner.addListener(_changed);
     if (settings.onboarded) {

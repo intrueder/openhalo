@@ -6,7 +6,7 @@ The Flutter app. What it does, and how a locked SmartHalo is recovered, is in th
 
 ## Building
 
-Flutter 3.44 or later.
+Flutter 3.44 or later (Dart 3.12), as `environment` in `pubspec.yaml` says.
 
 ```sh
 cd packages/sh2_core && dart test      # protocol tests, against a simulated SmartHalo 2
