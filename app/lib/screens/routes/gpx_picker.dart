@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
@@ -18,11 +18,13 @@ typedef PickGpx = Future<PickedGpx?> Function();
 /// Opens the phone's file browser. Any file can be picked: Android knows no type for GPX, and
 /// the library says so when the file is not one.
 Future<PickedGpx?> pickGpxFile() async {
-  final result = await FilePicker.platform.pickFiles(withData: true);
-  final file = result?.files.firstOrNull;
+  final file = await FilePicker.pickFile();
   if (file == null) return null;
-  final path = file.path;
-  final bytes = file.bytes ?? (path == null ? null : await File(path).readAsBytes());
-  if (bytes == null) throw GpxException('This file could not be read.');
+  final Uint8List bytes;
+  try {
+    bytes = await file.readAsBytes();
+  } on Object {
+    throw GpxException('This file could not be read.');
+  }
   return PickedGpx(file.name, utf8.decode(bytes, allowMalformed: true));
 }
