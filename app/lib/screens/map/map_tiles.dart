@@ -4,7 +4,7 @@ import '../../app_scope.dart';
 import '../../settings.dart';
 import '../../ui/tokens.dart';
 
-/// Where the map's pictures come from. The app puts one into `AppScope.extras` to choose
+/// Where the map's pictures come from. The app puts one into `AppScope.mapTiles` to choose
 /// another source; without one, [MapTiles.osm] is used. Tests pass [MapTiles.blank].
 class MapTiles {
   const MapTiles({this.urlTemplate, this.attribution, this.layer, this.maxNativeZoom = 19});
@@ -34,8 +34,7 @@ class MapTiles {
   /// How the app names itself to the tile server.
   static const userAgentPackageName = 'io.github.intrueder.openhalo';
 
-  static MapTiles of(BuildContext context) =>
-      AppScope.of(context).maybe<MapTiles>() ?? const MapTiles.osm();
+  static MapTiles of(BuildContext context) => AppScope.of(context).mapTiles ?? const MapTiles.osm();
 }
 
 /// How the map is coloured.

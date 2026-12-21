@@ -15,6 +15,10 @@ abstract interface class LocationSource {
 
   /// About one position per second, also with the screen off.
   Stream<GpsFix> positions();
+
+  /// The last position the phone knows, or null. Never asks for a permission: without one it
+  /// answers null.
+  Future<GeoPoint?> lastKnown();
 }
 
 class GeolocatorSource implements LocationSource {
@@ -71,5 +75,19 @@ class GeolocatorSource implements LocationSource {
         ),
       ),
     ).map(_fix);
+  }
+
+  @override
+  Future<GeoPoint?> lastKnown() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.always && permission != LocationPermission.whileInUse) {
+        return null;
+      }
+      final last = await Geolocator.getLastKnownPosition();
+      return last == null ? null : GeoPoint(last.latitude, last.longitude);
+    } on Object {
+      return null;
+    }
   }
 }

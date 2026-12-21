@@ -105,7 +105,7 @@ class Rig {
       goal: DailyGoal(MemoryStore(), clock: () => now),
       clock: () => now,
     );
-    h.extras[NavController] = nav;
+    h.nav = nav;
   }
 
   final Harness h;
@@ -147,7 +147,7 @@ class Rig {
       position: () async => (latitude: 46.0, longitude: 7.0),
       now: () => now,
     );
-    h.extras[AlertsController] = alerts!;
+    h.alerts = alerts!;
     weather.reply = RainForecast([
       (end: now.add(const Duration(minutes: 12)), millimetres: 0),
       (end: now.add(const Duration(minutes: 27)), millimetres: 0.4),

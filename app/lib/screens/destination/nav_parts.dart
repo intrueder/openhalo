@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../nav/format.dart';
 import '../../nav/nav_controller.dart';
@@ -254,24 +255,17 @@ String distanceText(double metres, {required bool metric}) =>
 /// Leaves everything between Home and here and shows the riding screen, so that Back from the
 /// ride lands on Home. Without a riding screen the ride still runs; Home is all there is to show.
 void openRide(BuildContext context) {
-  final ride = AppScope.of(context).links['ride'];
-  final navigator = Navigator.of(context);
-  if (ride == null) {
-    navigator.popUntil((route) => route.isFirst);
+  if (context.canOpen(AppRoute.ride)) {
+    unawaited(context.openOverHome<void>(AppRoute.ride));
   } else {
-    unawaited(
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: ride),
-        (route) => route.isFirst,
-      ),
-    );
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }
 
 /// Runs [start], one of the controller's ways to begin a ride, and opens the riding screen once
 /// the ride is on.
 Future<void> startAndOpenRide(BuildContext context, Future<void> Function() start) async {
-  final nav = AppScope.of(context).get<NavController>();
+  final nav = AppScope.of(context).nav!; // Rides are the controller's.
   unawaited(HapticFeedback.mediumImpact());
   await start();
   if (context.mounted && nav.phase == NavPhase.riding) openRide(context);

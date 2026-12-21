@@ -6,22 +6,6 @@ import '../../halo_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-String _two(int n) => n.toString().padLeft(2, '0');
-
-String _time(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
-
-/// The text of a log entry as it may be shown or copied. The two commands that carry the
-/// device's password (authenticate, 00 03, and set password, 00 04) lose their payload.
-String logText(LogEntry entry) {
-  final carriesPassword =
-      entry.kind == LogKind.command &&
-      (entry.text.startsWith('00 03') || entry.text.startsWith('00 04'));
-  return carriesPassword ? '${entry.text.substring(0, 5)} (password hidden)' : entry.text;
-}
-
-/// One line of the log as plain text, for the clipboard.
-String logLine(LogEntry entry) => '${_time(entry.time)} ${entry.kind.tag} ${logText(entry)}';
-
 bool _isProblem(LogEntry entry) =>
     entry.kind == LogKind.app && (entry.text.contains('failed') || entry.text.contains('refused'));
 
@@ -161,7 +145,7 @@ class _LiveLogScreenState extends State<LiveLogScreen> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(_time(entry.time), style: mono.copyWith(color: oh.text3)),
+                                Text(logTime(entry.time), style: mono.copyWith(color: oh.text3)),
                                 const SizedBox(width: 10),
                                 OhIcon(
                                   icon,

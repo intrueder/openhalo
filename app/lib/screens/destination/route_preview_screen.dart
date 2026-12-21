@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../nav/format.dart';
 import '../../nav/nav_controller.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../map/map_screen.dart';
 import 'nav_parts.dart';
-import 'route_options_screen.dart';
 
 /// The route to the chosen place in three figures, and the button that starts the ride. The map and the other ways there are one tap away.
 class RoutePreviewScreen extends StatefulWidget {
@@ -30,7 +29,8 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
     super.didChangeDependencies();
     _route = ModalRoute.of(context);
     if (_nav != null) return;
-    _nav = AppScope.of(context).get<NavController>()..addListener(_leaveWithoutRoutes);
+    // The route shown is the controller's.
+    _nav = AppScope.of(context).nav!..addListener(_leaveWithoutRoutes);
   }
 
   @override
@@ -49,8 +49,8 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
   }
 
   /// Opens a screen over this one and, back from it, checks that there is still a route.
-  Future<void> _open(Widget screen) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  Future<void> _open(AppRoute route) async {
+    await context.open<void>(route);
     _leaveWithoutRoutes();
   }
 
@@ -133,7 +133,7 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
                         'Map',
                         kind: OhButtonKind.quiet,
                         icon: OhIcons.map,
-                        onTap: () => _open(const MapScreen()),
+                        onTap: () => _open(AppRoute.map),
                       ),
                     ),
                     Expanded(
@@ -141,7 +141,7 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
                         count > 1 ? '$count routes' : 'Riding style',
                         kind: OhButtonKind.quiet,
                         icon: OhIcons.route,
-                        onTap: () => _open(const RouteOptionsScreen()),
+                        onTap: () => _open(AppRoute.routeOptions),
                       ),
                     ),
                   ],

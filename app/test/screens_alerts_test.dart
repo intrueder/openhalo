@@ -24,7 +24,7 @@ void main() {
     await fakes.start();
     addTearDown(alerts.dispose);
     addTearDown(h.dispose);
-    h.extras[AlertsController] = alerts;
+    h.alerts = alerts;
     await h.show(tester, const AlertsScreen(), light: light);
   }
 

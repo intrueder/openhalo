@@ -15,7 +15,7 @@ import 'settings.dart';
 
 export 'halo/halo_command.dart';
 export 'halo/halo_connection.dart' show HaloPhase;
-export 'halo/halo_log.dart' show LogEntry, LogKind;
+export 'halo/halo_log.dart' show LogEntry, LogKind, logLine, logText, logTime;
 export 'halo/tap_shortcuts.dart' show HaloAction;
 
 /// One SmartHalo 2 as the screens see it: pairing, connection, commands, readings and the live

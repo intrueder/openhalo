@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../halo_controller.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../settings/settings_screen.dart';
 import 'alarm_sheet.dart';
 import 'home_header.dart';
 import 'home_parts.dart';
@@ -103,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   HomeConnection.connected => oh.go,
                 },
                 glow: !demo,
-                onSettings: () => _push((_) => const SettingsScreen()),
+                onSettings: () => context.open<void>(AppRoute.settings),
               ),
               SizedBox(height: status.haloTop),
               Center(
@@ -138,9 +138,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     OhButton('Find my halo', height: 68, onTap: halo.exitDemo),
                   ),
-                ] else if (scope.hasLink('destination')) ...[
+                ] else if (context.canOpen(AppRoute.destination)) ...[
                   const SizedBox(height: 28),
-                  WhereToPill(onTap: () => _push(scope.links['destination']!)),
+                  WhereToPill(onTap: () => context.open<void>(AppRoute.destination)),
                 ],
               ],
             ],

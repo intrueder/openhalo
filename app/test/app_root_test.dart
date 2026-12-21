@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/app.dart';
+import 'package:openhalo/app/composition_root.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/main.dart';
 import 'package:openhalo/nav/halo_port.dart';
 import 'package:openhalo/nav/nav_controller.dart';
 import 'package:openhalo/screens/home/home_screen.dart';
@@ -21,25 +23,26 @@ void main() {
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       final h = Harness.paired();
-      addTearDown(h.dispose);
       final nav = NavController(
         halo: ControllerPort(h.halo),
         routing: FakeRouting(),
         location: FakeLocation(),
         settings: h.settings,
       );
+      // The services own the harness's device, so they dispose it with the rest.
+      final services = AppServices(
+        halo: h.halo,
+        settings: h.settings,
+        scanner: h.scanner,
+        permissions: h.permissions,
+        nav: nav,
+      );
+      addTearDown(services.dispose);
       await h.run(tester, () => h.halo.load());
       await tester.pumpWidget(
         OpenHaloApp(
-          services: AppServices(
-            halo: h.halo,
-            settings: h.settings,
-            scanner: h.scanner,
-            permissions: h.permissions,
-            nav: nav,
-            extras: {NavController: nav},
-          ),
-          links: const {},
+          services: services,
+          screens: {AppRoute.settings: (_) => const SettingsScreen()},
         ),
       );
       await h.settle(tester);

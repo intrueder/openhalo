@@ -44,7 +44,7 @@ void main() {
     unawaited(goal.addRide(_ride(9000, DateTime(2026, 12, 15, 9), minutes: 27)));
     unawaited(goal.addRide(_ride(12400, DateTime(2026, 12, 17, 9), minutes: 38)));
     await tester.pump();
-    h.extras[DailyGoal] = goal;
+    h.goal = goal;
     await h.show(tester, const DailyGoalScreen(), light: light);
     return (h, goal);
   }

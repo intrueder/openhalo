@@ -40,7 +40,8 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
     super.didChangeDependencies();
     if (_alerts != null) return;
     // The permissions may have changed in Android's settings since the app last looked.
-    final alerts = _alerts = AppScope.of(context).get<AlertsController>();
+    // This screen exists only to set up alerts, so the scope must have them.
+    final alerts = _alerts = AppScope.of(context).alerts!;
     unawaited(alerts.refreshPermissions());
   }
 

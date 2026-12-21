@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/nav/nav_controller.dart';
 import 'package:openhalo/nav/route_library.dart';
 import 'package:openhalo/screens/routes/gpx_picker.dart';
@@ -39,9 +40,9 @@ class Rig {
     // The start of every route is 3.2 km away.
     location.here = GpsFix(at(-3200, 0));
     nav = NavController(halo: halo, routing: routing, location: location, settings: h.settings);
-    h.extras[RouteLibrary] = library;
-    h.extras[NavController] = nav;
-    h.links['ride'] = (_) => const OhPage(child: Text('Riding screen'));
+    h.routes = library;
+    h.nav = nav;
+    h.screens[AppRoute.ride] = (_) => const OhPage(child: Text('Riding screen'));
   }
 
   final h = Harness.paired();

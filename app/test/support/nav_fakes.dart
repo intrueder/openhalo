@@ -68,6 +68,9 @@ class FakeLocation implements LocationSource {
 
   @override
   Stream<GpsFix> positions() => fixes.stream;
+
+  @override
+  Future<GeoPoint?> lastKnown() async => allowed ? here.position : null;
 }
 
 class FakeRouting implements RoutingService {

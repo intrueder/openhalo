@@ -4,10 +4,21 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/alerts/alerts_controller.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/app_scope.dart';
 import 'package:openhalo/halo_controller.dart';
 import 'package:openhalo/halo_scan.dart';
 import 'package:openhalo/halo_store.dart';
+import 'package:openhalo/nav/card_settings.dart';
+import 'package:openhalo/nav/daily_goal.dart';
+import 'package:openhalo/nav/nav_controller.dart';
+import 'package:openhalo/nav/recents.dart';
+import 'package:openhalo/nav/route_library.dart';
+import 'package:openhalo/screens/destination/route_options_screen.dart';
+import 'package:openhalo/screens/map/map_screen.dart';
+import 'package:openhalo/screens/map/map_tiles.dart';
+import 'package:openhalo/screens/settings/settings_screen.dart';
 import 'package:openhalo/settings.dart';
 import 'package:openhalo/ui/halo.dart';
 import 'package:openhalo/ui/tokens.dart';
@@ -80,9 +91,22 @@ class Harness {
   final permissions = FakePermissionGate();
   late final HaloController halo;
 
-  /// Feature controllers and links a test wants in the [AppScope].
-  final extras = <Type, Object>{};
-  final links = <String, WidgetBuilder>{};
+  /// Feature controllers a test wants in the [AppScope].
+  NavController? nav;
+  Recents? recents;
+  CardSettings? cards;
+  DailyGoal? goal;
+  RouteLibrary? routes;
+  AlertsController? alerts;
+  MapTiles? mapTiles;
+
+  /// The screens other screens can open. Settings, the map and the route options are always
+  /// there; a test adds the others (destination, ride, routes, …) it needs.
+  final screens = <AppRoute, WidgetBuilder>{
+    AppRoute.settings: (_) => const SettingsScreen(),
+    AppRoute.map: (_) => const MapScreen(),
+    AppRoute.routeOptions: (_) => const RouteOptionsScreen(),
+  };
 
   /// Runs real asynchronous work, such as a command to the simulated device, then one frame.
   Future<void> run(WidgetTester tester, Future<void> Function() action) async {
@@ -105,8 +129,14 @@ class Harness {
         settings: settings,
         scanner: scanner,
         permissions: permissions,
-        extras: extras,
-        links: links,
+        nav: nav,
+        recents: recents,
+        cards: cards,
+        goal: goal,
+        routes: routes,
+        alerts: alerts,
+        mapTiles: mapTiles,
+        screens: screens,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ohTheme(light ? Oh.bright : Oh.dark),

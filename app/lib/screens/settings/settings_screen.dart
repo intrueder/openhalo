@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../settings.dart';
 import '../../ui/halo.dart';
@@ -40,8 +41,8 @@ class SettingsScreen extends StatelessWidget {
           if (battery != null) '$battery%',
           if (halo.firmware != null) 'firmware ${halo.firmware}',
         ].join(' · ');
-        Widget link(String title, String name) =>
-            OhRow(title: title, onTap: () => push(scope.links[name]!));
+        Widget link(String title, AppRoute route) =>
+            OhRow(title: title, onTap: () => context.open<void>(route));
         return OhPage(
           scroll: true,
           child: Column(
@@ -57,11 +58,11 @@ class SettingsScreen extends StatelessWidget {
                 minHeight: 76,
                 onTap: () => push((_) => const DeviceScreen()),
               ),
-              if (scope.hasLink('ringCards')) link('Ring cards', 'ringCards'),
+              if (context.canOpen(AppRoute.ringCards)) link('Ring cards', AppRoute.ringCards),
               OhRow(title: 'Tap shortcuts', onTap: () => push((_) => const TapShortcutsScreen())),
-              if (scope.hasLink('alerts')) link('Alerts', 'alerts'),
-              if (scope.hasLink('dailyGoal')) link('Daily goal', 'dailyGoal'),
-              if (scope.hasLink('routes')) link('Routes', 'routes'),
+              if (context.canOpen(AppRoute.alerts)) link('Alerts', AppRoute.alerts),
+              if (context.canOpen(AppRoute.dailyGoal)) link('Daily goal', AppRoute.dailyGoal),
+              if (context.canOpen(AppRoute.routes)) link('Routes', AppRoute.routes),
               OhRow(title: 'Display tools', onTap: () => push((_) => const DisplayToolsScreen())),
               const SizedBox(height: 20),
               const OhCaps('App'),

@@ -3,17 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sh2_core/sh2_core.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../nav/format.dart';
 import '../../nav/nav_controller.dart';
-import '../../nav/recents.dart';
-import '../../nav/route_library.dart';
 import '../../nav/routing.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../map/map_screen.dart';
-import '../routes/routes_screen.dart';
 import 'destination_view_model.dart';
 import 'nav_parts.dart';
 import 'route_preview_screen.dart';
@@ -41,8 +38,8 @@ class _DestinationScreenState extends State<DestinationScreen> {
     _route = ModalRoute.of(context);
     if (_model != null) return;
     final scope = AppScope.of(context);
-    final nav = scope.get<NavController>();
-    _model = DestinationViewModel(nav: nav, recents: scope.maybe<Recents>() ?? nav.recents)
+    final nav = scope.nav!; // Searching for places is the controller's work.
+    _model = DestinationViewModel(nav: nav, recents: scope.recents ?? nav.recents)
       ..showPreview = _showPreview;
     // For the distances of the list; the list does without when there is no position.
     unawaited(nav.locate());
@@ -67,9 +64,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
     _query.clear();
     _model!.clear();
   }
-
-  Future<void> _push(Widget screen) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _forget(Place place) {
     final model = _model!;
@@ -169,14 +163,14 @@ class _DestinationScreenState extends State<DestinationScreen> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _Shortcut(OhIcons.map, 'Map', onTap: () => _push(const MapScreen())),
+        _Shortcut(OhIcons.map, 'Map', onTap: () => context.open<void>(AppRoute.map)),
         _Shortcut(
           OhIcons.north,
           'Free ride',
           onTap: () => startAndOpenRide(context, nav.startFreeRide),
         ),
-        if (AppScope.of(context).maybe<RouteLibrary>() != null)
-          _Shortcut(OhIcons.route, 'Routes', onTap: () => _push(const RoutesScreen())),
+        if (AppScope.of(context).routes != null && context.canOpen(AppRoute.routes))
+          _Shortcut(OhIcons.route, 'Routes', onTap: () => context.open<void>(AppRoute.routes)),
       ],
     );
 

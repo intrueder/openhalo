@@ -66,7 +66,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final library = scope.get<RouteLibrary>();
+    final library = scope.routes!; // The list is the library's.
     return ListenableBuilder(
       listenable: Listenable.merge([library, scope.settings]),
       builder: (context, _) {

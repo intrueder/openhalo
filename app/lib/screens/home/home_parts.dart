@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import '../../halo_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../settings/live_log_screen.dart';
 
 /// The quiet, persistent sign that nothing on the screen is real.
 class DemoMarker extends StatelessWidget {

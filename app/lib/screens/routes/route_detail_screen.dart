@@ -55,8 +55,8 @@ class _RouteDetailScreenState extends State<RouteDetailScreen> {
     super.didChangeDependencies();
     if (_library != null) return;
     final scope = AppScope.of(context);
-    final library = _library = scope.get<RouteLibrary>();
-    final nav = _nav = scope.maybe<NavController>();
+    final library = _library = scope.routes!; // The route shown is the library's.
+    final nav = _nav = scope.nav;
     // For "The start is … from here".
     if (nav != null && nav.position == null) unawaited(nav.locate());
     unawaited(

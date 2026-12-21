@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/nav/nav_controller.dart';
 import 'package:openhalo/nav/recents.dart';
 import 'package:openhalo/nav/route_library.dart';
@@ -16,6 +17,7 @@ import 'package:openhalo/screens/destination/route_preview_screen.dart';
 import 'package:openhalo/screens/map/map_screen.dart';
 import 'package:openhalo/screens/map/map_tiles.dart';
 import 'package:openhalo/screens/map/oh_map.dart';
+import 'package:openhalo/screens/routes/routes_screen.dart';
 import 'package:openhalo/ui/widgets.dart';
 import 'package:sh2_core/sh2_core.dart';
 
@@ -33,10 +35,10 @@ class Rig {
       settings: h.settings,
       recents: recents,
     );
-    h.extras[NavController] = nav;
-    h.extras[Recents] = recents;
-    h.extras[MapTiles] = MapTiles(layer: (_) => const SampleStreets());
-    if (ride) h.links['ride'] = (_) => const OhPage(child: Text('Riding screen'));
+    h.nav = nav;
+    h.recents = recents;
+    h.mapTiles = MapTiles(layer: (_) => const SampleStreets());
+    if (ride) h.screens[AppRoute.ride] = (_) => const OhPage(child: Text('Riding screen'));
     if (recent) {
       for (final place in sampleRecents.reversed) {
         unawaited(recents.add(place));
@@ -219,7 +221,8 @@ void main() {
 
   testWidgets('the saved routes are one tap away when the app has a library', (tester) async {
     final rig = Rig();
-    rig.h.extras[RouteLibrary] = RouteLibrary(Directory.systemTemp);
+    rig.h.routes = RouteLibrary(Directory.systemTemp);
+    rig.h.screens[AppRoute.routes] = (_) => const RoutesScreen();
     await rig.h.show(tester, DestinationScreen(clock: clock));
     await tap(tester, rig, find.text('Routes'));
     expect(find.text('Import a GPX file'), findsOneWidget);
@@ -338,7 +341,7 @@ void main() {
 
   testWidgets('the map credits its source', (tester) async {
     final rig = Rig();
-    rig.h.extras[MapTiles] = MapTiles(
+    rig.h.mapTiles = MapTiles(
       attribution: const MapTiles.osm().attribution,
       layer: (_) => const SampleStreets(),
     );

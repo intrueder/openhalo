@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/routes.dart';
 import '../../app_scope.dart';
 import '../../nav/format.dart';
 import '../../nav/nav_controller.dart';
@@ -11,7 +12,6 @@ import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../destination/nav_parts.dart';
-import '../destination/route_options_screen.dart';
 import 'map_tiles.dart';
 import 'oh_map.dart';
 
@@ -34,7 +34,7 @@ class _MapScreenState extends State<MapScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_nav != null) return;
-    final nav = _nav = AppScope.of(context).get<NavController>();
+    final nav = _nav = AppScope.of(context).nav!; // The map shows the controller's place and route.
     _overPreview = nav.phase == NavPhase.preview;
     if (nav.position == null) unawaited(nav.locate());
   }
@@ -257,11 +257,7 @@ class _MapScreenState extends State<MapScreen> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       unawaited(HapticFeedback.selectionClick());
-                      unawaited(
-                        Navigator.of(
-                          context,
-                        ).push(MaterialPageRoute<void>(builder: (_) => const RouteOptionsScreen())),
-                      );
+                      unawaited(context.open<void>(AppRoute.routeOptions));
                     },
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),

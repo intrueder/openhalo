@@ -19,7 +19,7 @@ void main() {
     h = Harness.paired();
     store = MemoryStore();
     cards = CardSettings(store);
-    h.extras[CardSettings] = cards;
+    h.cards = cards;
   });
 
   Future<void> open(WidgetTester tester, {bool light = false}) async {

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/halo_controller.dart';
 import 'package:openhalo/screens/settings/about_screen.dart';
 import 'package:openhalo/screens/settings/device_screen.dart';
@@ -25,8 +26,13 @@ void main() {
   }) async {
     final h = Harness.paired();
     if (links) {
-      for (final name in ['ringCards', 'alerts', 'dailyGoal', 'routes']) {
-        h.links[name] = (_) => OhPage(child: Text('Screen of $name'));
+      for (final route in [
+        AppRoute.ringCards,
+        AppRoute.alerts,
+        AppRoute.dailyGoal,
+        AppRoute.routes,
+      ]) {
+        h.screens[route] = (_) => OhPage(child: Text('Screen of ${route.name}'));
       }
     }
     await h.run(tester, () async {

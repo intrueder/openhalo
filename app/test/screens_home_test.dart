@@ -1,6 +1,7 @@
 // Home, its sheets and the tap code, on a simulated device.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/routes.dart';
 import 'package:openhalo/app_scope.dart';
 import 'package:openhalo/halo_controller.dart';
 import 'package:openhalo/screens/home/home_screen.dart';
@@ -53,7 +54,7 @@ void main() {
   }) async {
     final h = harness ?? Harness.paired();
     if (destination) {
-      h.links['destination'] = (_) => const OhPage(child: Text('Destination screen'));
+      h.screens[AppRoute.destination] = (_) => const OhPage(child: Text('Destination screen'));
     }
     await h.run(tester, () async {
       await h.halo.load();

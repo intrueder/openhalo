@@ -61,7 +61,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final goal = AppScope.of(context).get<DailyGoal>();
+    final goal = AppScope.of(context).goal!; // The screen shows and edits this goal.
     if (identical(goal, _goal)) return;
     _goal = goal;
     unawaited(_reached?.cancel());

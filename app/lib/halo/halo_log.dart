@@ -74,3 +74,20 @@ class HaloLog {
     tick.dispose();
   }
 }
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// The time of a log line, `14:03:07`.
+String logTime(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
+
+/// The text of a log entry as it may be shown or copied. The two commands that carry the
+/// device's password (authenticate, 00 03, and set password, 00 04) lose their payload.
+String logText(LogEntry entry) {
+  final carriesPassword =
+      entry.kind == LogKind.command &&
+      (entry.text.startsWith('00 03') || entry.text.startsWith('00 04'));
+  return carriesPassword ? '${entry.text.substring(0, 5)} (password hidden)' : entry.text;
+}
+
+/// One line of the log as plain text, for the clipboard.
+String logLine(LogEntry entry) => '${logTime(entry.time)} ${entry.kind.tag} ${logText(entry)}';

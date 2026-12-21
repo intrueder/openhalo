@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import '../../app_scope.dart';
-import '../../nav/card_settings.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'card_preview.dart';
@@ -35,7 +34,7 @@ class RingCardsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final cards = scope.get<CardSettings>();
+    final cards = scope.cards!; // The screen edits these settings; it cannot do without them.
     final settings = scope.settings;
     final oh = Oh.of(context);
 

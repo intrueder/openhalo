@@ -42,10 +42,10 @@ class _RideScreenState extends State<RideScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _nav = scope.get<NavController>();
+    _nav = scope.nav!; // The ride is the controller's.
     _halo = scope.halo;
     _settings = scope.settings;
-    _alerts = scope.maybe<AlertsController>();
+    _alerts = scope.alerts;
     final all = Listenable.merge([_nav, _halo, _settings, _alerts, _cues]);
     _all?.removeListener(_onChange);
     _all = all..addListener(_onChange);

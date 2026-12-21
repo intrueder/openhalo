@@ -47,7 +47,7 @@ class RouteOptionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final nav = scope.get<NavController>();
+    final nav = scope.nav!; // The options are the controller's.
     final settings = scope.settings;
     return ListenableBuilder(
       listenable: Listenable.merge([nav, settings]),
