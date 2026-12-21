@@ -1,4 +1,13 @@
-part of 'alerts_screen.dart';
+/// The pages shown before Android is asked for the phone or notification permission.
+library;
+
+import 'package:flutter/material.dart';
+
+import '../../alerts/alerts_controller.dart';
+import '../../ui/halo.dart';
+import '../../ui/tokens.dart';
+import '../../ui/widgets.dart';
+import 'alerts_style.dart';
 
 /// The page shown before Android is asked for the phone or notification permission: why the
 /// app wants it.
@@ -70,16 +79,16 @@ class _PermissionPage extends StatelessWidget {
 }
 
 /// PermPhone: pops with true once Android grants the phone state.
-class _PhonePermissionScreen extends StatefulWidget {
-  const _PhonePermissionScreen({required this.alerts});
+class PhonePermissionScreen extends StatefulWidget {
+  const PhonePermissionScreen({super.key, required this.alerts});
 
   final AlertsController alerts;
 
   @override
-  State<_PhonePermissionScreen> createState() => _PhonePermissionScreenState();
+  State<PhonePermissionScreen> createState() => _PhonePermissionScreenState();
 }
 
-class _PhonePermissionScreenState extends State<_PhonePermissionScreen> {
+class _PhonePermissionScreenState extends State<PhonePermissionScreen> {
   bool _refused = false;
 
   Future<void> _allow() async {
@@ -93,7 +102,7 @@ class _PhonePermissionScreenState extends State<_PhonePermissionScreen> {
   Widget build(BuildContext context) {
     return _PermissionPage(
       caption: 'Asked when you turn on call alerts',
-      icon: _iconPhone,
+      icon: AlertIcons.phone,
       title: 'Phone calls',
       reason:
           'So the ring can pulse when your phone rings. OpenHalo learns only that a call is coming in.',
@@ -109,16 +118,16 @@ class _PhonePermissionScreenState extends State<_PhonePermissionScreen> {
 
 /// PermAccess: sends the user to Android's settings page and pops with true when they come
 /// back with the access switched on.
-class _AccessPermissionScreen extends StatefulWidget {
-  const _AccessPermissionScreen({required this.alerts});
+class AccessPermissionScreen extends StatefulWidget {
+  const AccessPermissionScreen({super.key, required this.alerts});
 
   final AlertsController alerts;
 
   @override
-  State<_AccessPermissionScreen> createState() => _AccessPermissionScreenState();
+  State<AccessPermissionScreen> createState() => _AccessPermissionScreenState();
 }
 
-class _AccessPermissionScreenState extends State<_AccessPermissionScreen> {
+class _AccessPermissionScreenState extends State<AccessPermissionScreen> {
   @override
   void initState() {
     super.initState();
@@ -142,7 +151,7 @@ class _AccessPermissionScreenState extends State<_AccessPermissionScreen> {
   Widget build(BuildContext context) {
     return _PermissionPage(
       caption: 'Asked when you turn on message alerts',
-      icon: _iconMessage,
+      icon: AlertIcons.message,
       title: 'Notification access',
       reason:
           'So the ring can pulse when a message arrives from the apps you pick. Nothing is stored or sent.',

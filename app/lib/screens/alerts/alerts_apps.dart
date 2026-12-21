@@ -1,17 +1,29 @@
-part of 'alerts_screen.dart';
+/// Choosing the apps whose messages make the ring pulse.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../alerts/alerts_controller.dart';
+import '../../alerts/alerts_platform.dart';
+import '../../ui/tokens.dart';
+import '../../ui/widgets.dart';
+import 'alerts_style.dart';
 
 /// The apps whose messages make the ring pulse. Message alerts are on exactly while at least
 /// one app is picked: the list is the switch.
-class _AppsScreen extends StatefulWidget {
-  const _AppsScreen({required this.alerts});
+class AlertAppsScreen extends StatefulWidget {
+  const AlertAppsScreen({super.key, required this.alerts});
 
   final AlertsController alerts;
 
   @override
-  State<_AppsScreen> createState() => _AppsScreenState();
+  State<AlertAppsScreen> createState() => _AlertAppsScreenState();
 }
 
-class _AppsScreenState extends State<_AppsScreen> {
+class _AlertAppsScreenState extends State<AlertAppsScreen> {
   late final Future<List<InstalledApp>> _apps = widget.alerts.installedApps();
 
   Future<void> _setAllowed(InstalledApp app, bool allowed) async {

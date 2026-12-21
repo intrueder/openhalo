@@ -22,7 +22,8 @@ class HomeHeader extends StatelessWidget {
   final Color dot;
   final bool glow;
 
-  /// Null on a sheet, where the header only repeats what is behind it.
+  /// Opens Settings. Without it the header has no Settings button; Home, its only user, always
+  /// passes one.
   final VoidCallback? onSettings;
 
   @override

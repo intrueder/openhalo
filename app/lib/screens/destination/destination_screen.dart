@@ -14,6 +14,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../map/map_screen.dart';
 import '../routes/routes_screen.dart';
+import 'destination_view_model.dart';
 import 'nav_parts.dart';
 import 'route_preview_screen.dart';
 
@@ -31,82 +32,48 @@ class DestinationScreen extends StatefulWidget {
 
 class _DestinationScreenState extends State<DestinationScreen> {
   final _query = TextEditingController();
-  NavController? _nav;
-  Recents? _recents;
+  DestinationViewModel? _model;
   ModalRoute<Object?>? _route;
-  Timer? _typing;
-
-  /// The words of the latest search; the results belong to them.
-  String _searched = '';
-  bool _previewOpen = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _route = ModalRoute.of(context);
-    if (_nav != null) return;
+    if (_model != null) return;
     final scope = AppScope.of(context);
-    final nav = _nav = scope.get<NavController>();
-    _recents = scope.maybe<Recents>() ?? nav.recents;
-    nav.addListener(_onNav);
+    final nav = scope.get<NavController>();
+    _model = DestinationViewModel(nav: nav, recents: scope.maybe<Recents>() ?? nav.recents)
+      ..showPreview = _showPreview;
     // For the distances of the list; the list does without when there is no position.
     unawaited(nav.locate());
   }
 
   @override
   void dispose() {
-    _typing?.cancel();
-    _nav?.removeListener(_onNav);
+    _model?.dispose();
     _query.dispose();
     super.dispose();
   }
 
-  /// Opens the preview when routes arrive while this screen is in front: after a tap on a
-  /// place, or when a route that failed offline gets through by itself.
-  void _onNav() {
-    if (!mounted || _previewOpen || !(_route?.isCurrent ?? true)) return;
-    if (_nav!.phase == NavPhase.preview) unawaited(_openPreview());
-  }
-
-  Future<void> _openPreview() async {
-    _previewOpen = true;
-    await Navigator.of(
+  /// Shows the route preview, while this screen is in front.
+  Future<void>? _showPreview() {
+    if (!mounted || !(_route?.isCurrent ?? true)) return null;
+    return Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => RoutePreviewScreen(clock: widget.clock)));
-    _previewOpen = false;
-  }
-
-  void _onChanged(String text) {
-    _typing?.cancel();
-    setState(() {});
-    // The search service is a shared, free one: ask once the rider pauses, not for each letter.
-    if (text.trim().length >= 3) {
-      _typing = Timer(const Duration(milliseconds: 600), () => _search(text));
-    }
-  }
-
-  void _search(String text) {
-    _typing?.cancel();
-    final words = text.trim();
-    if (words.isEmpty) return;
-    _searched = words;
-    unawaited(_nav!.search(words));
   }
 
   void _clearQuery() {
-    _typing?.cancel();
     _query.clear();
-    _searched = '';
-    _nav!.clear();
-    setState(() {});
+    _model!.clear();
   }
 
   Future<void> _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _forget(Place place) {
-    final recents = _recents;
-    if (recents == null) return;
+    final model = _model!;
+    if (model.recents == null) return;
     unawaited(
       showOhSheet<void>(
         context,
@@ -120,7 +87,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
               'Remove from recent places',
               kind: OhButtonKind.danger,
               onTap: () {
-                unawaited(recents.remove(place));
+                unawaited(model.forget(place));
                 Navigator.of(sheet).pop();
               },
             ),
@@ -133,17 +100,17 @@ class _DestinationScreenState extends State<DestinationScreen> {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    final nav = _nav!;
+    final model = _model!;
+    final nav = model.nav;
     return PopScope(
-      // Leaving ends the search: nothing keeps retrying behind Home.
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) nav.clear();
+        if (didPop) model.leave();
       },
       child: ListenableBuilder(
-        listenable: Listenable.merge([nav, scope.settings, ?_recents]),
+        listenable: Listenable.merge([model, scope.settings]),
         builder: (context, _) {
-          final offline = nav.phase == NavPhase.offline;
-          final working = nav.phase == NavPhase.working;
+          final offline = model.offline;
+          final working = model.working;
           return OhPage(
             scroll: true,
             child: Column(
@@ -174,13 +141,13 @@ class _DestinationScreenState extends State<DestinationScreen> {
                 _SearchField(
                   controller: _query,
                   enabled: !offline,
-                  onChanged: _onChanged,
-                  onSubmitted: _search,
+                  onChanged: model.queryChanged,
+                  onSubmitted: model.search,
                   onClear: _clearQuery,
                 ),
                 ...offline
                     ? _offline(context, nav)
-                    : _content(context, nav, scope.settings.metric, working),
+                    : _content(context, model, scope.settings.metric),
               ],
             ),
           );
@@ -189,23 +156,13 @@ class _DestinationScreenState extends State<DestinationScreen> {
     );
   }
 
-  List<Widget> _content(BuildContext context, NavController nav, bool metric, bool working) {
+  List<Widget> _content(BuildContext context, DestinationViewModel model, bool metric) {
     final oh = Oh.of(context);
-    final searched = _query.text.trim().isNotEmpty && _searched.isNotEmpty;
-    final places = searched ? nav.results : (_recents?.places ?? const <Place>[]);
+    final nav = model.nav;
+    final working = model.working;
+    final searched = model.searched;
+    final places = model.places;
     final here = nav.position?.position;
-    final routing = working && nav.destination != null;
-
-    final String heading;
-    if (routing) {
-      heading = 'Working out the route';
-    } else if (searched) {
-      heading = working
-          ? 'Searching'
-          : (places.length == 1 ? '1 place' : '${places.length} places');
-    } else {
-      heading = 'Recent';
-    }
 
     final shortcuts = Wrap(
       alignment: WrapAlignment.center,
@@ -224,7 +181,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
     );
 
     if (places.isEmpty && !working) {
-      final nothingFound = searched || nav.error != null;
+      final nothingFound = model.nothingFound;
       return [
         const Spacer(),
         Center(
@@ -246,7 +203,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
 
     return [
       const SizedBox(height: 36),
-      Semantics(header: true, liveRegion: true, child: OhCaps(heading)),
+      Semantics(header: true, liveRegion: true, child: OhCaps(model.heading)),
       const SizedBox(height: 8),
       if (nav.error != null && !working) ...[
         Text(nav.error!, style: oh.small.copyWith(fontSize: 14, height: 1.4, color: oh.stray)),

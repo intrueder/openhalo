@@ -4,32 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../alerts/alerts_controller.dart';
-import '../../alerts/alerts_platform.dart';
 import '../../app_scope.dart';
-import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-
-part 'alerts_apps.dart';
-part 'alerts_permissions.dart';
-
-// A handset and a speech bubble; `OhIcons` has neither in this shape.
-const _iconPhone =
-    '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 005 5L15 12l5 2v3a3 3 0 01-3 3A14 14 0 013 6a3 3 0 013-3z"/>';
-const _iconMessage = '<path d="M4 5h16v11H9l-5 4z"/>';
-
-/// The type sizes of the alert screens that the shared styles do not name.
-extension _AlertsType on Oh {
-  /// The typeface is a variable font: the axis has to follow the weight.
-  TextStyle _semibold(TextStyle style) => style.copyWith(
-    fontWeight: FontWeight.w600,
-    fontVariations: const [FontVariation('wght', 600)],
-  );
-
-  TextStyle get rowStrong => _semibold(rowTitle);
-  TextStyle get rowDetail => small.copyWith(height: 1.35);
-  TextStyle get cardText => body.copyWith(fontSize: 14, height: 1.45, color: soft);
-}
+import 'alerts_apps.dart';
+import 'alerts_permissions.dart';
+import 'alerts_style.dart';
 
 /// The Alerts screen: what the halo tells the rider about the phone, and what the phone tells
 /// about the halo.
@@ -83,7 +63,7 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
     final alerts = _alerts!;
     if (on &&
         !alerts.phoneGranted &&
-        await _push<bool>(_PhonePermissionScreen(alerts: alerts)) != true) {
+        await _push<bool>(PhonePermissionScreen(alerts: alerts)) != true) {
       return;
     }
     await alerts.setCallsEnabled(on);
@@ -92,10 +72,10 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
   Future<void> _chooseApps() async {
     final alerts = _alerts!;
     if (!alerts.notificationAccessGranted &&
-        await _push<bool>(_AccessPermissionScreen(alerts: alerts)) != true) {
+        await _push<bool>(AccessPermissionScreen(alerts: alerts)) != true) {
       return;
     }
-    if (mounted) await _push<void>(_AppsScreen(alerts: alerts));
+    if (mounted) await _push<void>(AlertAppsScreen(alerts: alerts));
   }
 
   /// For the two notifications the app itself posts. Android's own dialog is the explanation.
@@ -135,7 +115,7 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
               const OhBar(title: 'Alerts'),
               const SizedBox(height: 12),
               _AlertToggle(
-                icon: _iconPhone,
+                icon: AlertIcons.phone,
                 color: oh.call,
                 title: 'Incoming calls',
                 detail: 'Tap the device once to silence it.',
@@ -159,7 +139,7 @@ class _AlertsScreenState extends State<AlertsScreen> with WidgetsBindingObserver
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        OhIcon(_iconMessage, size: 26, color: oh.text),
+                        OhIcon(AlertIcons.message, size: 26, color: oh.text),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
