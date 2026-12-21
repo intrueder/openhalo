@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:sh2_core/sh2_core.dart';
 
-import '../settings.dart';
-import 'card_settings.dart';
-import 'daily_goal.dart';
+import '../core/settings.dart';
+import 'data/card_settings.dart';
+import 'data/daily_goal.dart';
 import 'halo_port.dart';
 import 'nav_controller.dart';
 

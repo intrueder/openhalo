@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/haptics.dart';
-import 'package:openhalo/screens/home/tap_rhythm_player.dart';
+import 'package:openhalo/core/haptics.dart';
+import 'package:openhalo/ui/features/home/view_models/tap_rhythm_player.dart';
 
 /// Counts the vibrations instead of making them.
 class FakeHaptics extends Haptics {

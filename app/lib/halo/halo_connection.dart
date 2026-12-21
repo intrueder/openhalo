@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 
-import '../generation.dart';
-import '../halo_link.dart';
-import '../halo_store.dart';
+import '../core/generation.dart';
+import 'data/halo_link.dart';
+import 'data/halo_store.dart';
 import 'demo_halo.dart';
 import 'halo_auth.dart';
 import 'halo_command.dart';

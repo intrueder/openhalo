@@ -4,9 +4,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/screens/ride/ride_summary_screen.dart';
-import 'package:openhalo/ui/halo.dart';
+import 'package:openhalo/nav/nav_phase.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/features/ride/views/ride_summary_screen.dart';
 
 import 'support/harness.dart';
 import 'support/ride_rig.dart';

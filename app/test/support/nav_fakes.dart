@@ -5,9 +5,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:openhalo/nav/data/location.dart';
+import 'package:openhalo/nav/data/routing_service.dart';
 import 'package:openhalo/nav/halo_port.dart';
-import 'package:openhalo/nav/location.dart';
-import 'package:openhalo/nav/routing.dart';
+import 'package:openhalo/nav/models/place.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
+import 'package:openhalo/nav/models/route_option.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 /// A point [east] and [north] metres from a fixed origin.

@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/app/routes.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/screens/settings/about_screen.dart';
-import 'package:openhalo/screens/settings/device_screen.dart';
-import 'package:openhalo/screens/settings/display_tools_screen.dart';
-import 'package:openhalo/screens/settings/live_log_screen.dart';
-import 'package:openhalo/screens/settings/password_screen.dart';
-import 'package:openhalo/screens/settings/settings_screen.dart';
-import 'package:openhalo/screens/settings/tap_shortcuts_screen.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/core/version.dart' show appVersion;
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/halo/halo_log.dart' show logText;
+import 'package:openhalo/halo/tap_shortcuts.dart' show HaloAction;
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/features/settings/views/about_screen.dart';
+import 'package:openhalo/ui/features/settings/views/device_screen.dart';
+import 'package:openhalo/ui/features/settings/views/display_tools_screen.dart';
+import 'package:openhalo/ui/features/settings/views/live_log_screen.dart';
+import 'package:openhalo/ui/features/settings/views/password_screen.dart';
+import 'package:openhalo/ui/features/settings/views/settings_screen.dart';
+import 'package:openhalo/ui/features/settings/views/tap_shortcuts_screen.dart';
 
 import 'support/harness.dart';
 

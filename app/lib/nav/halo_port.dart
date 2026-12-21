@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../halo_controller.dart';
+import '../halo/halo_connection.dart' show HaloPhase;
+import '../halo/halo_controller.dart';
 
 /// The little that rides need from the device: whether it listens, what it asks, and a way to
 /// draw on it. Narrow so that guidance can be tested, and can run, without a device.

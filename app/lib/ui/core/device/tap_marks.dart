@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// The marks of a tap pattern: a dot for a short tap, a bar for a long one. Empty slots up to
 /// [slots] are drawn unlit.

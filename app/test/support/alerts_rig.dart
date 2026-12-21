@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/alerts/alerts_controller.dart';
 import 'package:openhalo/alerts/alerts_platform.dart';
 import 'package:openhalo/alerts/rain.dart';
-import 'package:openhalo/settings.dart';
+import 'package:openhalo/core/settings.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'alerts_fakes.dart';

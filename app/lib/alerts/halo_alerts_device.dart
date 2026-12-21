@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../halo_controller.dart';
+import '../halo/halo_connection.dart' show HaloPhase;
+import '../halo/halo_controller.dart';
 import 'alerts_platform.dart';
 
 /// The connected SmartHalo, as the alerts see it.

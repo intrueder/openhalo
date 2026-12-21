@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// The 72 by 44 switch. [color] is the track when on: the beam for the light, go elsewhere.
 class OhSwitch extends StatelessWidget {

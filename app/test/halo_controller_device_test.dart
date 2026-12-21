@@ -2,8 +2,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_store.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/halo/tap_shortcuts.dart' show HaloAction;
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 

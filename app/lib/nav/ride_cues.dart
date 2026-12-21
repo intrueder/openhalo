@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../haptics.dart';
+import '../core/haptics.dart';
 import 'nav_controller.dart';
 import 'ride_mode.dart';
 

@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/core/halo/halo_animator.dart';
+import 'package:openhalo/ui/core/halo/halo_painter.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/core/halo/halo_widgets.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
 
 import 'support/harness.dart';
 

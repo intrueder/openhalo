@@ -1,6 +1,6 @@
 import 'package:sh2_core/sh2_core.dart';
 
-import '../halo_store.dart';
+import 'data/halo_store.dart';
 
 /// Which password the device accepted on a new connection.
 sealed class AuthOutcome {

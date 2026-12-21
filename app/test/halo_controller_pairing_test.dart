@@ -2,9 +2,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_link.dart';
-import 'package:openhalo/halo_store.dart';
+import 'package:openhalo/halo/data/halo_link.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
 import 'package:sh2_core/simulator.dart';
 
 import 'support/fakes.dart';

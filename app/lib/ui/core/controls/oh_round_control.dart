@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../icons/oh_icons.dart';
+import '../theme/tokens.dart';
 import 'pressable.dart';
 
 /// A round control with a label under it: 64 on Home. [lit] fills it with the beam and a glow;

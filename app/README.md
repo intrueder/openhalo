@@ -22,19 +22,23 @@ pairing password the app stored. Write the password down first: Settings → (yo
 
 ```
 lib/
-  main.dart               wires the services together; OpenHaloApp
-  halo_controller.dart    the device: connect, pair, recover, light, alarm, taps, demo, log
-  ui/                     design system: tokens, the animated halo, widgets
-  nav/                    routing (Photon, Valhalla), GPX, rides, daily goal, ring cards
+  main.dart               starts the app
+  app/                    the app root, the composition root, AppScope and the routes between features
+  core/                   settings, haptics, permissions, version and other app-wide helpers
+  halo/                   the device: connect, pair, recover, light, alarm, taps, demo, log
+    data/                 the Bluetooth link, the scan and the stored pairing
+  nav/                    search, routing, the ride and its cues, GPX, ring cards
+    models/ data/         places and routes; Photon, Valhalla, location, stored rides, routes and goals
   alerts/                 calls, app notifications, rain, low battery
-  screens/                one folder per area
+  ui/core/                design system: theme tokens, the animated halo, widgets
+  ui/features/<area>/     one folder per area: views/, view_models/, widgets/
 android/.../kotlin/       phone state and notification listener for alerts
 test/                     one test file per area; support/harness.dart renders screens
 ```
 
 Rules the code follows:
 
-- No Material widgets or `Icons.*` in screens; use what `lib/ui/` provides.
+- No Material widgets or `Icons.*` in screens; use what `lib/ui/core/` provides.
 - Never `pumpAndSettle` in tests, because the halo animates for ever. Use `Harness.settle`.
 - A notification relays only the app's name to the device, and a call only "Incoming call". The
   pairing password never reaches the live log.

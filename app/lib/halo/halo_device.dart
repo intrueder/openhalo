@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:sh2_core/sh2_core.dart';
 
-import '../battery.dart';
-import '../halo_store.dart';
-import '../settings.dart';
+import '../core/battery.dart';
+import '../core/settings.dart';
+import 'data/halo_store.dart';
 import 'halo_command.dart';
 import 'halo_log.dart';
 import 'tap_shortcuts.dart';

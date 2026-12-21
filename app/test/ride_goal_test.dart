@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/daily_goal.dart';
-import 'package:openhalo/nav/recents.dart';
-import 'package:openhalo/nav/routing.dart';
-import 'package:openhalo/settings.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/daily_goal.dart';
+import 'package:openhalo/nav/data/recents.dart';
+import 'package:openhalo/nav/models/place.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 RideSummary rideOf(double metres, DateTime end, {int minutes = 10}) => RideSummary(

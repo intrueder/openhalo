@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// A faithful preview of the device's one-colour 128 by 64 display. [painter] draws on a canvas
 /// of exactly 128 by 64; [lines] is a shortcut for one or two lines of centred text.

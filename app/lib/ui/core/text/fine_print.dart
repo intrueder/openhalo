@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// A line of small print, usually centred at the bottom of a screen.
 class FinePrint extends StatelessWidget {

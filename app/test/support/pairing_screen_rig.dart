@@ -2,14 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/app_scope.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_scan.dart';
-import 'package:openhalo/screens/pairing/pairing_flow.dart';
-import 'package:openhalo/settings.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/app/app_scope.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/halo/data/halo_scan.dart';
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/core/halo/halo_widgets.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
+import 'package:openhalo/ui/features/pairing/views/pairing_flow.dart';
 
 import 'harness.dart';
 

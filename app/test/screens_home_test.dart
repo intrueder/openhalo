@@ -1,16 +1,18 @@
 // Home, its sheets and the tap code, on a simulated device.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/app/app_scope.dart';
 import 'package:openhalo/app/routes.dart';
-import 'package:openhalo/app_scope.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/screens/home/home_screen.dart';
-import 'package:openhalo/screens/home/tap_code.dart';
-import 'package:openhalo/screens/home/text_screen.dart';
-import 'package:openhalo/screens/settings/settings_screen.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/halo/halo_command.dart';
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/core/halo/halo_painter.dart';
+import 'package:openhalo/ui/core/halo/halo_widgets.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
+import 'package:openhalo/ui/features/home/views/home_screen.dart';
+import 'package:openhalo/ui/features/home/views/tap_code.dart';
+import 'package:openhalo/ui/features/home/views/text_screen.dart';
+import 'package:openhalo/ui/features/settings/views/settings_screen.dart';
 
 import 'support/harness.dart';
 

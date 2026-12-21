@@ -1,7 +1,7 @@
 // Riding a saved route: the lead-in to its start and riding it backwards.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/nav_controller.dart';
+import 'package:openhalo/nav/nav_phase.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../halo_controller.dart';
-import '../settings.dart';
+import '../core/settings.dart';
+import '../halo/halo_controller.dart';
 import 'alerts_controller.dart';
 import 'alerts_platform.dart';
 import 'android_alerts.dart';

@@ -1,9 +1,9 @@
 // Helpers for the tests of the pairing view model, which run against the simulated device.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/screens/pairing/pairing_step.dart';
-import 'package:openhalo/screens/pairing/pairing_view_model.dart';
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/features/pairing/view_models/pairing_step.dart';
+import 'package:openhalo/ui/features/pairing/view_models/pairing_view_model.dart';
 
 import 'harness.dart';
 

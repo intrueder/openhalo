@@ -4,7 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// Line icons of the app: a 24 grid, 1.75 stroke, round caps and joins, never filled. Each
 /// constant is the inside of an `<svg>` element.

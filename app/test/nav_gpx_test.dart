@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/nav/data/route_library.dart';
 import 'package:openhalo/nav/gpx.dart';
-import 'package:openhalo/nav/route_library.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 /// 0.004 degrees east (about 310 m), then 0.002 degrees south (about 220 m), climbing 12 m.

@@ -3,13 +3,13 @@
 // runs in its own isolate, so no two files share it.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/card_settings.dart';
-import 'package:openhalo/nav/daily_goal.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/card_settings.dart';
+import 'package:openhalo/nav/data/daily_goal.dart';
+import 'package:openhalo/nav/data/recents.dart';
+import 'package:openhalo/nav/data/ride_store.dart';
+import 'package:openhalo/nav/models/place.dart';
 import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/recents.dart';
-import 'package:openhalo/nav/ride_store.dart';
-import 'package:openhalo/nav/routing.dart';
-import 'package:openhalo/settings.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'nav_fakes.dart';

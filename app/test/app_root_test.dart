@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/app/app.dart';
 import 'package:openhalo/app/composition_root.dart';
 import 'package:openhalo/app/routes.dart';
-import 'package:openhalo/halo_controller.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
 import 'package:openhalo/nav/halo_port.dart';
 import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/screens/home/home_screen.dart';
-import 'package:openhalo/screens/pairing/pairing_flow.dart';
-import 'package:openhalo/screens/settings/settings_screen.dart';
+import 'package:openhalo/ui/features/home/views/home_screen.dart';
+import 'package:openhalo/ui/features/pairing/views/pairing_flow.dart';
+import 'package:openhalo/ui/features/settings/views/settings_screen.dart';
 
 import 'support/harness.dart';
 import 'support/nav_fakes.dart';

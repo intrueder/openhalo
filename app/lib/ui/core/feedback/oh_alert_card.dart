@@ -3,9 +3,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../controls/oh_button.dart';
 import '../icons/oh_icons.dart';
+import '../theme/tokens.dart';
 
 /// A failure: a warning sign, the message, a close button, and optional actions below. Framed in
 /// the alarm colour and announced to screen readers when it appears.

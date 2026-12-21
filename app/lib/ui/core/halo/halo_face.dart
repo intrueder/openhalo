@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// What goes inside the halo of Home and of its sheets. In the light theme the ring sits on a
 /// white disc.

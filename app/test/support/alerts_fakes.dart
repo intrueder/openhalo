@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:openhalo/alerts/alerts_controller.dart';
 import 'package:openhalo/alerts/alerts_platform.dart';
 import 'package:openhalo/alerts/rain.dart';
-import 'package:openhalo/settings.dart';
+import 'package:openhalo/core/settings.dart';
 
 class FakeAlertsDevice extends ChangeNotifier implements AlertsDevice {
   final sent = <Uint8List>[];

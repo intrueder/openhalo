@@ -7,23 +7,24 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../alerts/alerts.dart';
-import '../halo_controller.dart';
-import '../halo_link.dart';
-import '../halo_scan.dart';
-import '../halo_store.dart';
-import '../nav/card_settings.dart';
-import '../nav/daily_goal.dart';
+import '../core/permissions.dart';
+import '../core/settings.dart';
+import '../halo/data/halo_link.dart';
+import '../halo/data/halo_scan.dart';
+import '../halo/data/halo_store.dart';
+import '../halo/halo_controller.dart';
+import '../nav/data/card_settings.dart';
+import '../nav/data/daily_goal.dart';
+import '../nav/data/location.dart';
+import '../nav/data/recents.dart';
+import '../nav/data/ride_store.dart';
+import '../nav/data/route_library.dart';
+import '../nav/data/routing_service.dart';
 import '../nav/format.dart';
 import '../nav/halo_port.dart';
-import '../nav/location.dart';
 import '../nav/nav_controller.dart';
-import '../nav/recents.dart';
-import '../nav/ride_store.dart';
+import '../nav/nav_phase.dart';
 import '../nav/ring_cards.dart';
-import '../nav/route_library.dart';
-import '../nav/routing.dart';
-import '../permissions.dart';
-import '../settings.dart';
 
 /// Everything that lives as long as the app: the device, navigation, alerts and what is stored.
 ///

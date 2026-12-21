@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// A section heading in capitals.
 class OhCaps extends StatelessWidget {

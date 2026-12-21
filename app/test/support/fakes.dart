@@ -1,7 +1,7 @@
 // Stand-ins for the parts of the app that need a radio, Android or a real device.
-import 'package:openhalo/halo_link.dart';
-import 'package:openhalo/halo_scan.dart';
-import 'package:openhalo/permissions.dart';
+import 'package:openhalo/core/permissions.dart';
+import 'package:openhalo/halo/data/halo_link.dart';
+import 'package:openhalo/halo/data/halo_scan.dart';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 

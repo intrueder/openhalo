@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 
-import '../battery.dart' as battery;
-import '../settings.dart';
+import '../core/battery.dart' as battery;
+import '../core/settings.dart';
 import 'alerts_platform.dart';
 import 'rain.dart';
 

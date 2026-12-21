@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:sh2_core/sh2_core.dart';
 
 import 'nav_controller.dart';
+import 'nav_phase.dart';
 
 /// What the riding screen shows, from the state of a [NavController] that is riding or has
 /// just arrived.

@@ -3,19 +3,20 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 
-import '../generation.dart';
-import '../settings.dart';
-import 'card_settings.dart';
-import 'daily_goal.dart';
+import '../core/generation.dart';
+import '../core/settings.dart';
+import 'data/card_settings.dart';
+import 'data/daily_goal.dart';
+import 'data/location.dart';
+import 'data/recents.dart';
+import 'data/ride_store.dart';
+import 'data/routing_service.dart';
 import 'halo_port.dart';
-import 'location.dart';
+import 'models/place.dart';
+import 'models/riding_style.dart';
+import 'models/route_option.dart';
 import 'nav_phase.dart';
-import 'recents.dart';
 import 'ride_session.dart';
-import 'ride_store.dart';
-import 'routing.dart';
-
-export 'nav_phase.dart';
 
 /// Search and routing before a ride, and the ride itself, one at a time.
 ///

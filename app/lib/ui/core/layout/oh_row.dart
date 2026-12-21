@@ -3,9 +3,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../controls/oh_switch.dart';
 import '../icons/oh_icons.dart';
+import '../theme/tokens.dart';
 
 /// A row of a list or a sheet: title, optional detail under it, and something on the right.
 class OhRow extends StatelessWidget {

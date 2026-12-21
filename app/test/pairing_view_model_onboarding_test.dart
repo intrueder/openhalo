@@ -1,10 +1,10 @@
 // The pairing view model from first launch to the search: Welcome, permissions, Bluetooth, the demo.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_scan.dart';
-import 'package:openhalo/permissions.dart';
-import 'package:openhalo/screens/pairing/pairing_step.dart';
+import 'package:openhalo/core/permissions.dart';
+import 'package:openhalo/halo/data/halo_scan.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/ui/features/pairing/view_models/pairing_step.dart';
 
 import 'support/harness.dart';
 import 'support/pairing_model_rig.dart';

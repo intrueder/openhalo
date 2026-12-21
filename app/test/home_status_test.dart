@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/screens/home/home_status.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
+import 'package:openhalo/ui/features/home/view_models/home_status.dart';
 
 /// The status of a halo that is connected, idle and charged, with the given changes.
 HomeStatus status({

@@ -3,10 +3,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/daily_goal.dart';
-import 'package:openhalo/screens/goal/daily_goal_screen.dart';
-import 'package:openhalo/settings.dart';
-import 'package:openhalo/ui/halo.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/daily_goal.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/core/halo/halo_widgets.dart';
+import 'package:openhalo/ui/features/goal/views/daily_goal_screen.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/harness.dart';

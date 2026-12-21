@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/screens/map/map_tiles.dart';
-import 'package:openhalo/settings.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/map_tiles.dart';
 
 void main() {
   // What 0.3.5 wrote for a user who changed every choice away from its default. An update must

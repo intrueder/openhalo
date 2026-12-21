@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// How far sizes shrink on a phone narrower than [Breakpoints.designWidth].
 double screenScale(BuildContext context) =>

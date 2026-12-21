@@ -1,8 +1,8 @@
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 
-import '../halo_link.dart';
-import '../halo_store.dart';
+import 'data/halo_link.dart';
+import 'data/halo_store.dart';
 
 /// The demo mode: a simulated device with plausible readings, and a store that keeps nothing.
 class DemoHalo {

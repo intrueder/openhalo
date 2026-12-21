@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../version.dart';
+import '../../core/version.dart';
 import 'routing_service.dart';
 
 /// JSON requests to a public web service, with the app's name and a timeout. Every failure

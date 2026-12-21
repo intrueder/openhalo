@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 import 'halo_animator.dart';
 import 'halo_painter.dart';
 import 'halo_scene.dart';

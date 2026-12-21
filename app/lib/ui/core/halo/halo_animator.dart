@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 import 'halo_scene.dart';
 
 /// What the painter draws: 24 intensities, one colour, a flood level and a scale.

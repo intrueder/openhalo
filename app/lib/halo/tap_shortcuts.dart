@@ -1,4 +1,4 @@
-import '../settings.dart';
+import '../core/settings.dart';
 
 /// What a tap pattern on the device does.
 enum HaloAction { none, horn, clock, battery, light }

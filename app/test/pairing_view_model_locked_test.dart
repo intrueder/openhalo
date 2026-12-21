@@ -1,9 +1,10 @@
 // The pairing view model with a halo locked by another app: recovery, or a typed password.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_store.dart';
-import 'package:openhalo/screens/pairing/pairing_step.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/features/pairing/view_models/pairing_step.dart';
 import 'package:sh2_core/simulator.dart';
 
 import 'support/harness.dart';

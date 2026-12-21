@@ -2,11 +2,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_link.dart';
-import 'package:openhalo/halo_store.dart';
-import 'package:openhalo/screens/pairing/pairing_step.dart';
-import 'package:openhalo/screens/pairing/pairing_view_model.dart';
+import 'package:openhalo/halo/data/halo_link.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/features/pairing/view_models/pairing_step.dart';
+import 'package:openhalo/ui/features/pairing/view_models/pairing_view_model.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/harness.dart';

@@ -1,9 +1,10 @@
 // A ride on a route and a ride by compass: what reaches the device, arrival and reroutes.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/location.dart';
-import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/routing.dart';
+import 'package:openhalo/nav/data/location.dart';
+import 'package:openhalo/nav/models/place.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
+import 'package:openhalo/nav/nav_phase.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart';

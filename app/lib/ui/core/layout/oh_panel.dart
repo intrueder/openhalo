@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../controls/pressable.dart';
+import '../theme/tokens.dart';
 
 /// A rounded panel on the raised colour: a status line, a card.
 class OhPanel extends StatelessWidget {

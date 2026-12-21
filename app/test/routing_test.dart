@@ -6,8 +6,13 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:openhalo/nav/routing.dart';
-import 'package:openhalo/version.dart';
+import 'package:openhalo/core/version.dart';
+import 'package:openhalo/nav/data/photon_client.dart' show parsePhoton;
+import 'package:openhalo/nav/data/routing_service.dart';
+import 'package:openhalo/nav/data/valhalla_client.dart'
+    show decodePolyline, parseValhalla, parseValhallaOptions;
+import 'package:openhalo/nav/models/place.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart' show at;

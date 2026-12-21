@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sh2_core/sh2_core.dart';
 
-import '../settings.dart';
-import 'daily_goal.dart';
+import '../core/settings.dart';
+import 'data/daily_goal.dart';
+import 'data/location.dart';
+import 'data/routing_service.dart';
 import 'halo_port.dart';
-import 'location.dart';
-import 'routing.dart';
+import 'models/place.dart';
+import 'models/riding_style.dart';
+import 'models/route_option.dart';
 
 /// One ride from its start to its end: the guidance or the compass, the recording, rerouting,
 /// and what the device shows. [NavController] starts a new one for every ride and keeps the

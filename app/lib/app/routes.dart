@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../app_scope.dart';
+import 'app_scope.dart';
 
 /// A screen that a feature opens from another feature. None of them takes arguments: each
 /// reads what it shows from the [AppScope]. Screens that need arguments (a route's detail by

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
 
 /// Pins what [HaloScene] computes: the maths only, no widgets.
 void main() {

@@ -2,9 +2,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/screens/ride/ride_screen.dart';
-import 'package:openhalo/ui/halo.dart';
+import 'package:openhalo/nav/nav_phase.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/features/ride/views/ride_screen.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/harness.dart';

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/recents.dart';
 import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/recents.dart';
 import 'package:openhalo/nav/ride_mode.dart';
-import 'package:openhalo/screens/ride/ride_guide.dart';
-import 'package:openhalo/settings.dart';
-import 'package:openhalo/ui/halo.dart';
-import 'package:openhalo/ui/tokens.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/core/halo/halo_scene.dart';
+import 'package:openhalo/ui/core/theme/tokens.dart';
+import 'package:openhalo/ui/features/ride/view_models/ride_guide.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart';

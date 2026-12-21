@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// A small dot that shows a state: connected, watching.
 class OhDot extends StatelessWidget {

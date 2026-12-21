@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// The 60-high slider that fills like a bar, with its label and value inside.
 class OhSlider extends StatelessWidget {

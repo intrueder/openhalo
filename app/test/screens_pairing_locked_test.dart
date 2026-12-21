@@ -2,9 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/halo_controller.dart';
-import 'package:openhalo/halo_store.dart';
-import 'package:openhalo/screens/pairing/pairing_flow.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
+import 'package:openhalo/halo/halo_connection.dart' show HaloPhase;
+import 'package:openhalo/halo/halo_controller.dart';
+import 'package:openhalo/ui/features/pairing/views/pairing_flow.dart';
 import 'package:sh2_core/simulator.dart';
 
 import 'support/goldens.dart';

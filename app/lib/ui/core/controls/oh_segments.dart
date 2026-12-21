@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 import 'pressable.dart';
 
 /// Two or three pills of which one is chosen.

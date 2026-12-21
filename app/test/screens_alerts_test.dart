@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/alerts/alerts_controller.dart';
-import 'package:openhalo/screens/alerts/alerts_screen.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/features/alerts/views/alerts_screen.dart';
 
 import 'support/alerts_fakes.dart';
 import 'support/harness.dart';

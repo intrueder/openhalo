@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../../tokens.dart';
+import '../theme/tokens.dart';
 
 /// What the halo shows.
 enum HaloKind {

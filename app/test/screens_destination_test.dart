@@ -1,24 +1,24 @@
 // The destination, route preview, route options and map screens, on fakes that answer with the
 // sample places and routes of support/nav_fakes.dart.
 import 'dart:async';
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/app/routes.dart';
+import 'package:openhalo/nav/data/map_tiles.dart';
+import 'package:openhalo/nav/data/recents.dart';
+import 'package:openhalo/nav/data/route_library.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
 import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/recents.dart';
-import 'package:openhalo/nav/route_library.dart';
-import 'package:openhalo/nav/routing.dart';
-import 'package:openhalo/screens/destination/destination_screen.dart';
-import 'package:openhalo/screens/destination/route_options_screen.dart';
-import 'package:openhalo/screens/destination/route_preview_screen.dart';
-import 'package:openhalo/screens/map/map_screen.dart';
-import 'package:openhalo/screens/map/map_tiles.dart';
-import 'package:openhalo/screens/map/oh_map.dart';
-import 'package:openhalo/screens/routes/routes_screen.dart';
-import 'package:openhalo/ui/widgets.dart';
+import 'package:openhalo/nav/nav_phase.dart';
+import 'package:openhalo/ui/core/design_system.dart';
+import 'package:openhalo/ui/features/destination/views/destination_screen.dart';
+import 'package:openhalo/ui/features/destination/views/route_options_screen.dart';
+import 'package:openhalo/ui/features/destination/views/route_preview_screen.dart';
+import 'package:openhalo/ui/features/map/views/map_screen.dart';
+import 'package:openhalo/ui/features/map/widgets/oh_map.dart';
+import 'package:openhalo/ui/features/routes/views/routes_screen.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/harness.dart';

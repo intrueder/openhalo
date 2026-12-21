@@ -1,8 +1,9 @@
 // Choosing where to go: search, routes, riding styles, offline and dropped pins.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/routing.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
+import 'package:openhalo/nav/models/route_option.dart';
+import 'package:openhalo/nav/nav_phase.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart';

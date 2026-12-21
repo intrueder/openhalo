@@ -3,9 +3,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../controls/oh_button.dart';
 import '../icons/oh_icons.dart';
+import '../theme/tokens.dart';
 
 /// A page: the void background, safe area, the screen margin of 24 and 28 at the top and bottom.
 class OhPage extends StatelessWidget {

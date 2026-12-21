@@ -1,0 +1,406 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:sh2_core/sh2_core.dart';
+
+import '../../../../app/app_scope.dart';
+import '../../../../app/routes.dart';
+import '../../../../nav/format.dart';
+import '../../../../nav/models/place.dart';
+import '../../../../nav/nav_controller.dart';
+import '../../../core/design_system.dart';
+import '../../../core/halo/halo_scene.dart';
+import '../../../core/halo/halo_widgets.dart';
+import '../../../core/theme/tokens.dart';
+import '../../nav_shared/widgets/nav_parts.dart';
+import '../view_models/destination_view_model.dart';
+import 'route_preview_screen.dart';
+
+/// "Where to?": the search field with the last destinations under it, then the places found
+/// (or, when offline, a note saying so). Choosing a place opens the route preview. The map, a ride with no destination and the saved routes start here too.
+class DestinationScreen extends StatefulWidget {
+  const DestinationScreen({super.key, this.clock});
+
+  /// The time of day, for "Arrive around"; the phone's clock by default.
+  final DateTime Function()? clock;
+
+  @override
+  State<DestinationScreen> createState() => _DestinationScreenState();
+}
+
+class _DestinationScreenState extends State<DestinationScreen> {
+  final _query = TextEditingController();
+  DestinationViewModel? _model;
+  ModalRoute<Object?>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    if (_model != null) return;
+    final scope = AppScope.of(context);
+    final nav = scope.nav!; // Searching for places is the controller's work.
+    _model = DestinationViewModel(nav: nav, recents: scope.recents ?? nav.recents)
+      ..showPreview = _showPreview;
+    // For the distances of the list; the list does without when there is no position.
+    unawaited(nav.locate());
+  }
+
+  @override
+  void dispose() {
+    _model?.dispose();
+    _query.dispose();
+    super.dispose();
+  }
+
+  /// Shows the route preview, while this screen is in front.
+  Future<void>? _showPreview() {
+    if (!mounted || !(_route?.isCurrent ?? true)) return null;
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => RoutePreviewScreen(clock: widget.clock)));
+  }
+
+  void _clearQuery() {
+    _query.clear();
+    _model!.clear();
+  }
+
+  void _forget(Place place) {
+    final model = _model!;
+    if (model.recents == null) return;
+    unawaited(
+      showOhSheet<void>(
+        context,
+        builder: (sheet) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(place.name, style: Oh.of(sheet).heading),
+            const SizedBox(height: 14),
+            OhButton(
+              'Remove from recent places',
+              kind: OhButtonKind.danger,
+              onTap: () {
+                unawaited(model.forget(place));
+                Navigator.of(sheet).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final model = _model!;
+    final nav = model.nav;
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) model.leave();
+      },
+      child: ListenableBuilder(
+        listenable: Listenable.merge([model, scope.settings]),
+        builder: (context, _) {
+          final offline = model.offline;
+          final working = model.working;
+          return OhPage(
+            scroll: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Row(
+                    children: [
+                      Transform.translate(
+                        offset: const Offset(-12, 0),
+                        child: OhIconButton(
+                          OhIcons.back,
+                          label: 'Back',
+                          onTap: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                      const Spacer(),
+                      // The halo of Home lands here; it circles while the app waits for an answer.
+                      HaloSlot(
+                        size: 44,
+                        scene: working ? const HaloScene.searching() : const HaloScene.idle(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _SearchField(
+                  controller: _query,
+                  enabled: !offline,
+                  onChanged: model.queryChanged,
+                  onSubmitted: model.search,
+                  onClear: _clearQuery,
+                ),
+                ...offline
+                    ? _offline(context, nav)
+                    : _content(context, model, scope.settings.metric),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _content(BuildContext context, DestinationViewModel model, bool metric) {
+    final oh = Oh.of(context);
+    final nav = model.nav;
+    final working = model.working;
+    final searched = model.searched;
+    final places = model.places;
+    final here = nav.position?.position;
+
+    final shortcuts = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _Shortcut(OhIcons.map, 'Map', onTap: () => context.open<void>(AppRoute.map)),
+        _Shortcut(
+          OhIcons.north,
+          'Free ride',
+          onTap: () => startAndOpenRide(context, nav.startFreeRide),
+        ),
+        if (AppScope.of(context).routes != null && context.canOpen(AppRoute.routes))
+          _Shortcut(OhIcons.route, 'Routes', onTap: () => context.open<void>(AppRoute.routes)),
+      ],
+    );
+
+    if (places.isEmpty && !working) {
+      final nothingFound = model.nothingFound;
+      return [
+        const Spacer(),
+        Center(
+          child: StaticHalo(
+            size: 200 * screenScale(context),
+            scene: nothingFound ? const HaloScene.off() : HaloScene.turn(angle: 0, distance: 300),
+          ),
+        ),
+        const SizedBox(height: 28),
+        _Message(
+          nothingFound ? 'Nothing found' : 'Nowhere yet',
+          nothingFound ? (nav.error ?? 'No place found.') : 'Your recent places show here.',
+        ),
+        const Spacer(),
+        const SizedBox(height: 20),
+        shortcuts,
+      ];
+    }
+
+    return [
+      const SizedBox(height: 36),
+      Semantics(header: true, liveRegion: true, child: OhCaps(model.heading)),
+      const SizedBox(height: 8),
+      if (nav.error != null && !working) ...[
+        Text(nav.error!, style: oh.small.copyWith(fontSize: 14, height: 1.4, color: oh.stray)),
+        const SizedBox(height: 4),
+      ],
+      for (final place in places)
+        PlaceRow(
+          place,
+          distance: here == null
+              ? null
+              : formatDistance(Geo.distance(here, place.position), metric: metric),
+          onTap: working ? null : () => nav.choose(place),
+          onLongPress: searched ? null : () => _forget(place),
+        ),
+      const Spacer(),
+      const SizedBox(height: 20),
+      shortcuts,
+      const SizedBox(height: 16),
+      if (searched)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: FinePrint('Search by Photon · © OpenStreetMap contributors', center: true),
+        ),
+    ];
+  }
+
+  List<Widget> _offline(BuildContext context, NavController nav) {
+    final oh = Oh.of(context);
+    final place = nav.destination;
+    final size = 200 * screenScale(context);
+    return [
+      const Spacer(),
+      const SizedBox(height: 20),
+      Center(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            StaticHalo(size: size, scene: const HaloScene.off()),
+            OhIcon(NavIcons.offline, size: 56, stroke: 1.5, color: oh.stray),
+          ],
+        ),
+      ),
+      const SizedBox(height: 28),
+      const _Message(
+        'Offline',
+        'Search and routes need the internet. Everything else works.',
+        width: 310,
+      ),
+      const Spacer(),
+      const SizedBox(height: 20),
+      OhButton('Try again', height: 64, onTap: nav.retry),
+      const SizedBox(height: 6),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: const Center(child: FinePrint('Retries when you are back online.', center: true)),
+      ),
+      // A place already chosen needs no route: the compass leads there without the network.
+      if (place != null)
+        OhButton(
+          'Ride to ${place.name} by compass',
+          kind: OhButtonKind.quiet,
+          icon: OhIcons.compass,
+          onTap: () => startAndOpenRide(context, nav.startCompass),
+        ),
+    ];
+  }
+}
+
+/// The search field: a tall pill ringed in green while it can be typed in.
+class _SearchField extends StatelessWidget {
+  const _SearchField({
+    required this.controller,
+    required this.enabled,
+    required this.onChanged,
+    required this.onSubmitted,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final oh = Oh.of(context);
+    final style = oh.body.copyWith(fontSize: 18, fontWeight: FontWeight.w500);
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 68),
+        padding: const EdgeInsets.only(left: 22),
+        decoration: BoxDecoration(
+          color: oh.raised,
+          borderRadius: BorderRadius.circular(34),
+          border: Border.all(color: enabled ? oh.go : Colors.transparent, width: 2),
+          boxShadow: enabled && !oh.light
+              ? [BoxShadow(color: oh.go.withValues(alpha: 0.22), blurRadius: 28)]
+              : const [],
+        ),
+        child: Row(
+          children: [
+            OhIcon(OhIcons.pin, color: oh.go, stroke: 2),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Semantics(
+                label: 'Destination',
+                child: TextField(
+                  controller: controller,
+                  enabled: enabled,
+                  textInputAction: TextInputAction.search,
+                  autocorrect: false,
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  style: style,
+                  cursorColor: oh.text,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: 'Where to?',
+                    hintStyle: style.copyWith(color: oh.text3),
+                  ),
+                ),
+              ),
+            ),
+            if (controller.text.isNotEmpty && enabled)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: OhIconButton(OhIcons.close, label: 'Clear', onTap: onClear),
+              )
+            else
+              const SizedBox(width: 22),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The title and paragraph in the middle of an empty or offline screen.
+class _Message extends StatelessWidget {
+  const _Message(this.title, this.text, {this.width = 300});
+
+  final String title;
+  final String text;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final oh = Oh.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: oh.headline(26).copyWith(height: 1.15),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(text, textAlign: TextAlign.center, style: oh.lead.copyWith(height: 1.5)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small pill under the list: a way to start without typing a destination.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut(this.icon, this.label, {required this.onTap});
+
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final oh = Oh.of(context);
+    return Semantics(
+      button: true,
+      child: Press(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          decoration: BoxDecoration(color: oh.raised, borderRadius: BorderRadius.circular(24)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OhIcon(icon, size: 20, color: oh.text2),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, style: oh.label.copyWith(fontSize: 15, height: 1.3))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

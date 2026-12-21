@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../tokens.dart';
 import '../icons/oh_icons.dart';
+import '../theme/tokens.dart';
 import 'pressable.dart';
 
 /// A 48 touch target around a 24 icon.

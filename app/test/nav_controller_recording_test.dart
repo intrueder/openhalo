@@ -3,10 +3,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/card_settings.dart';
-import 'package:openhalo/nav/daily_goal.dart';
-import 'package:openhalo/nav/nav_controller.dart';
-import 'package:openhalo/nav/ride_store.dart';
+import 'package:openhalo/nav/data/card_settings.dart';
+import 'package:openhalo/nav/data/daily_goal.dart';
+import 'package:openhalo/nav/data/ride_store.dart';
+import 'package:openhalo/nav/nav_phase.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_rig.dart';

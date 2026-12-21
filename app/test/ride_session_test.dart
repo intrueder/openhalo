@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/models/riding_style.dart';
 import 'package:openhalo/nav/ride_session.dart';
-import 'package:openhalo/nav/routing.dart';
-import 'package:openhalo/settings.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/nav_fakes.dart';

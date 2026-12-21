@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/nav/card_settings.dart';
-import 'package:openhalo/screens/cards/card_preview.dart';
-import 'package:openhalo/screens/cards/ring_cards_screen.dart';
-import 'package:openhalo/settings.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/nav/data/card_settings.dart';
+import 'package:openhalo/ui/features/cards/views/ring_cards_screen.dart';
+import 'package:openhalo/ui/features/cards/widgets/card_preview.dart';
 import 'package:sh2_core/sh2_core.dart';
 
 import 'support/harness.dart';

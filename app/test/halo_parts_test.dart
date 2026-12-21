@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openhalo/generation.dart';
+import 'package:openhalo/core/generation.dart';
+import 'package:openhalo/core/settings.dart';
+import 'package:openhalo/halo/data/halo_store.dart';
 import 'package:openhalo/halo/halo_auth.dart';
 import 'package:openhalo/halo/halo_log.dart';
 import 'package:openhalo/halo/tap_shortcuts.dart';
-import 'package:openhalo/halo_store.dart';
-import 'package:openhalo/settings.dart';
 import 'package:sh2_core/sh2_core.dart';
 import 'package:sh2_core/simulator.dart';
 
