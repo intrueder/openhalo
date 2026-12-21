@@ -35,7 +35,9 @@ class FlutterLocalNotifier implements LocalNotifier {
       if (action == _lightAction) onToggleLight();
     });
     await _plugin.initialize(
-      const InitializationSettings(android: AndroidInitializationSettings('ic_stat_halo')),
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_stat_halo'),
+      ),
       onDidReceiveNotificationResponse: (response) {
         if (response.actionId == _lightAction) onToggleLight();
       },
@@ -49,10 +51,10 @@ class FlutterLocalNotifier implements LocalNotifier {
     required String body,
     required String actionLabel,
   }) => _plugin.show(
-    _ongoingId,
-    title,
-    body,
-    NotificationDetails(
+    id: _ongoingId,
+    title: title,
+    body: body,
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         'connection',
         'Connected SmartHalo',
@@ -75,14 +77,14 @@ class FlutterLocalNotifier implements LocalNotifier {
   );
 
   @override
-  Future<void> cancelOngoing() => _plugin.cancel(_ongoingId);
+  Future<void> cancelOngoing() => _plugin.cancel(id: _ongoingId);
 
   @override
   Future<void> showLowBattery({required String title, required String body}) => _plugin.show(
-    _lowBatteryId,
-    title,
-    body,
-    const NotificationDetails(
+    id: _lowBatteryId,
+    title: title,
+    body: body,
+    notificationDetails: const NotificationDetails(
       android: AndroidNotificationDetails(
         'battery',
         'Low battery',
@@ -94,5 +96,5 @@ class FlutterLocalNotifier implements LocalNotifier {
   );
 
   @override
-  Future<void> cancelLowBattery() => _plugin.cancel(_lowBatteryId);
+  Future<void> cancelLowBattery() => _plugin.cancel(id: _lowBatteryId);
 }
