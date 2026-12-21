@@ -9,6 +9,7 @@ import '../../halo_controller.dart';
 import '../../ui/halo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'tap_rhythm_player.dart';
 
 /// Taps in an alarm code. The firmware accepts nothing else.
 const tapCodeLength = 5;
@@ -275,10 +276,7 @@ class TapSavedScreen extends StatefulWidget {
 }
 
 class _TapSavedScreenState extends State<TapSavedScreen> {
-  /// The tap being played, or null when nothing plays.
-  int? _playing;
-  bool _lit = false;
-  int _run = 0;
+  final _player = TapRhythmPlayer();
   bool _started = false;
 
   @override
@@ -292,31 +290,11 @@ class _TapSavedScreenState extends State<TapSavedScreen> {
 
   @override
   void dispose() {
-    _run++;
+    _player.dispose();
     super.dispose();
   }
 
-  Future<void> _play() async {
-    final code = AppScope.of(context).halo.saved?.tapCode ?? '';
-    final run = ++_run;
-    bool stopped() => !mounted || run != _run;
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    for (var i = 0; i < code.length; i++) {
-      if (stopped()) return;
-      final long = code[i].toUpperCase() == 'L';
-      unawaited(long ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact());
-      setState(() {
-        _playing = i;
-        _lit = true;
-      });
-      await Future<void>.delayed(Duration(milliseconds: long ? 480 : 140));
-      if (stopped()) return;
-      setState(() => _lit = false);
-      await Future<void>.delayed(const Duration(milliseconds: 260));
-    }
-    if (stopped()) return;
-    setState(() => _playing = null);
-  }
+  Future<void> _play() => _player.play(AppScope.of(context).halo.saved?.tapCode ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -324,10 +302,10 @@ class _TapSavedScreenState extends State<TapSavedScreen> {
     final halo = AppScope.of(context).halo;
     final size = 260 * screenScale(context);
     return ListenableBuilder(
-      listenable: halo,
+      listenable: Listenable.merge([halo, _player]),
       builder: (context, _) {
         final code = halo.saved?.tapCode ?? '';
-        final playing = _playing;
+        final playing = _player.playing;
         return OhPage(
           scroll: true,
           child: Column(
@@ -338,7 +316,7 @@ class _TapSavedScreenState extends State<TapSavedScreen> {
               Center(
                 child: HaloSlot(
                   size: size,
-                  scene: HaloScene.listening(pressed: _lit),
+                  scene: HaloScene.listening(pressed: _player.lit),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

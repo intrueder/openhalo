@@ -7,14 +7,6 @@ import 'package:sh2_core/sh2_core.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
-/// Heavy shapes of the ride screen that [OhIcons] lacks: a 100 grid, 12 stroke.
-abstract final class RideIcons {
-  static const gps =
-      '<circle cx="50" cy="50" r="12"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14"/>';
-  static const reroute = '<path d="M80 50a30 30 0 11-10-22M82 14v16H66"/>';
-  static const arrived = '<path d="M22 52l20 20 38-42"/>';
-}
-
 /// Instrument Sans at a size and weight the tokens have no name for. The typeface is a variable
 /// font, so the axis is set along with the weight.
 TextStyle rideSans(
@@ -32,24 +24,6 @@ TextStyle rideSans(
   letterSpacing: spacing * size,
   color: color ?? oh.text,
 );
-
-/// How a turn of [angle] degrees (positive is right) is drawn, said, and shown on the ring.
-({String icon, String phrase, double ring}) turnShape(int angle) {
-  final sharpness = angle.abs();
-  final right = angle > 0;
-  if (sharpness < 20) return (icon: OhIcons.turnStraight, phrase: 'Keep straight', ring: 0);
-  if (sharpness < 60) {
-    return right
-        ? (icon: OhIcons.turnSlightRight, phrase: 'Bear right', ring: 45)
-        : (icon: OhIcons.turnSlightLeft, phrase: 'Bear left', ring: 315);
-  }
-  if (sharpness <= 150) {
-    return right
-        ? (icon: OhIcons.turnRight, phrase: 'Turn right', ring: 90)
-        : (icon: OhIcons.turnLeft, phrase: 'Turn left', ring: 270);
-  }
-  return (icon: OhIcons.turnAround, phrase: 'Turn around', ring: 180);
-}
 
 /// The pill at the bottom of the riding screen: 88 high, so a gloved thumb finds it.
 class RidePill extends StatefulWidget {
@@ -316,5 +290,42 @@ class _TurnedState extends State<Turned> {
         : const Duration(milliseconds: 300),
     curve: Curves.easeOutCubic,
     child: widget.child,
+  );
+}
+
+/// The small triangle that rides round the inside of the ring in compass mode.
+class RidePointerPainter extends CustomPainter {
+  const RidePointerPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(14, 2)
+      ..lineTo(26, 18)
+      ..lineTo(2, 18)
+      ..close(),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(RidePointerPainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// Runs once from 0 to 1 in 180 ms when the riding screen opens; at 1 at once with reduced motion.
+class RideEntrance extends StatelessWidget {
+  const RideEntrance({super.key, required this.builder});
+
+  final Widget Function(double t) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180),
+    curve: Curves.easeOutCubic,
+    builder: (context, t, _) => builder(t),
   );
 }
