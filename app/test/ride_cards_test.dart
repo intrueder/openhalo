@@ -11,7 +11,7 @@ import 'package:openhalo/nav/routing.dart';
 import 'package:openhalo/settings.dart';
 import 'package:sh2_core/sh2_core.dart';
 
-import 'nav_controller_test.dart' show FakeHalo, FakeLocation, FakeRouting, at;
+import 'support/nav_fakes.dart';
 
 void main() {
   late FakeHalo halo;

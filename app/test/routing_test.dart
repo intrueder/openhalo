@@ -2,7 +2,6 @@
 // ignore_for_file: avoid_dynamic_calls
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -11,14 +10,7 @@ import 'package:openhalo/nav/routing.dart';
 import 'package:openhalo/version.dart';
 import 'package:sh2_core/sh2_core.dart';
 
-GeoPoint at(double east, double north) {
-  const lat0 = 46.0, lon0 = 7.0;
-  const metresPerDegree = 6371000 * pi / 180;
-  return GeoPoint(
-    lat0 + north / metresPerDegree,
-    lon0 + east / (metresPerDegree * cos(lat0 * pi / 180)),
-  );
-}
+import 'support/nav_fakes.dart' show at;
 
 String encodePolyline(List<GeoPoint> points) {
   final out = StringBuffer();

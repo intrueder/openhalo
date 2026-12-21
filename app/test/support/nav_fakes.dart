@@ -1,5 +1,5 @@
 // Shared by the widget tests of the navigation screens: a device port, a GPS and a routing
-// service that answer at once, as in nav_controller_test.dart.
+// service that answer at once. The nav_controller_*_test files use them as well.
 import 'dart:async';
 import 'dart:math';
 

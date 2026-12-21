@@ -1,5 +1,5 @@
-// Stand-ins for Android behind an AlertsController, for the tests of the alert screens. The
-// classes follow those of alerts_controller_test.dart.
+// Stand-ins for Android behind an AlertsController, for the tests of the controller and of the
+// alert screens.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -30,17 +30,36 @@ class FakeAlertsDevice extends ChangeNotifier implements AlertsDevice {
   }
 
   @override
-  Future<void> setLight(bool on) async {
-    lightOn = on;
+  Future<void> setLight(bool on) async => update(() => lightOn = on);
+
+  void update(void Function() change) {
+    change();
     notifyListeners();
   }
+
+  void emit(List<int> message) => _events.add(Uint8List.fromList(message));
+
+  /// [pattern] as in `TapEvent.pattern`: "sl" is short, then long.
+  void tap(String pattern) {
+    var longs = 0;
+    for (var i = 0; i < pattern.length; i++) {
+      if (pattern[i] == 'l') longs |= 1 << i;
+    }
+    emit([0, longs, pattern.length]);
+  }
+
+  void battery(int percent) => emit([4, percent, 20, 0]);
 }
 
 class FakePhone implements PhonePlatform {
   final states = StreamController<CallState>.broadcast(sync: true);
+  int listens = 0;
 
   @override
-  Stream<CallState> callStates() => states.stream;
+  Stream<CallState> callStates() {
+    listens++;
+    return states.stream;
+  }
 }
 
 class FakeNotifications implements NotificationPlatform {
@@ -63,13 +82,31 @@ class FakeNotifications implements NotificationPlatform {
   Future<List<InstalledApp>> launchableApps() async => apps;
   @override
   Stream<PostedNotification> posted() => stream.stream;
+
+  void post(
+    String package,
+    String label,
+    String title, {
+    bool ongoing = false,
+    bool groupSummary = false,
+    bool silent = false,
+  }) => stream.add(
+    PostedNotification(
+      package: package,
+      appLabel: label,
+      ongoing: ongoing,
+      groupSummary: groupSummary,
+      silent: silent,
+    ),
+  );
 }
 
 class FakeNotifier implements LocalNotifier {
   final log = <String>[];
+  late VoidCallback toggleLight;
 
   @override
-  Future<void> init({required VoidCallback onToggleLight}) async {}
+  Future<void> init({required VoidCallback onToggleLight}) async => toggleLight = onToggleLight;
   @override
   Future<void> showOngoing({
     required String title,
@@ -86,9 +123,14 @@ class FakeNotifier implements LocalNotifier {
 }
 
 class FakeWeather implements WeatherClient {
+  final asked = <(double, double)>[];
+  RainForecast? reply;
+
   @override
-  Future<RainForecast?> forecast({required double latitude, required double longitude}) async =>
-      null;
+  Future<RainForecast?> forecast({required double latitude, required double longitude}) async {
+    asked.add((latitude, longitude));
+    return reply;
+  }
 }
 
 class FakePermissions implements AlertPermissions {
