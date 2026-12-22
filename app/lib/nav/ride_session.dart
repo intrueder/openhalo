@@ -178,8 +178,24 @@ class RideSession {
     if (!_finished) unawaited(_send(_startCommands));
   }
 
-  List<Uint8List> get _startCommands => _guidance?.start() ?? _compass?.start() ?? const [];
-  List<Uint8List> get _stopCommands => _guidance?.stop() ?? _compass?.stop() ?? const [];
+  List<Uint8List> get _startCommands =>
+      _guidance?.start() ?? _compass?.start() ?? (_freeRide ? [_freeRideTurn()] : const []);
+  List<Uint8List> get _stopCommands =>
+      _guidance?.stop() ??
+      _compass?.stop() ??
+      (_freeRide ? [Sh2Commands.navPointerOff(), Sh2Commands.navOff()] : const []);
+
+  bool get _freeRide => kind == RideKind.free;
+
+  /// A straight turn with the distance ridden. Without navigation the firmware only shows its
+  /// cards while the bike moves and turns the screen off at a stop; a turn keeps it on.
+  Uint8List _freeRideTurn() => Sh2Commands.navTurn(
+    angle: 0,
+    progress: 0,
+    distance: metrics.distance.round(),
+    text: title,
+    metric: settings.metric,
+  );
 
   Future<void> _send(List<Uint8List> commands) async {
     if (commands.isEmpty) return;
@@ -217,6 +233,8 @@ class RideSession {
         final update = _compassUpdate = compass.update(fix);
         arrived = update.arrived;
         commands.addAll(update.commands);
+      } else if (_freeRide) {
+        commands.add(_freeRideTurn());
       }
       // The start of a saved route is on the route: reaching it is handled above.
       final ended = arrived && _then == null ? _arrive() : null;

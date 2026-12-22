@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openhalo/core/settings.dart';
@@ -101,5 +102,36 @@ void main() {
     expect(cleared, greaterThan(before));
     await ride.clearDevice();
     expect(halo.sent.length, cleared);
+  });
+
+  Uint8List straight(int distance) =>
+      Sh2Commands.navTurn(angle: 0, progress: 0, distance: distance, text: 'Test ride');
+
+  test('a free ride keeps a straight turn with the distance ridden on the device', () async {
+    final ride = session(RideKind.free);
+    await ride.start();
+    expect(halo.sent, [straight(0)]);
+
+    for (var x = 0.0; x <= 100; x += 25) {
+      await rideTo(x);
+    }
+    expect(ride.metrics.distance, greaterThan(90));
+    expect(halo.sent.last, straight(ride.metrics.distance.round()));
+
+    halo.sent.clear();
+    ride.resendStart();
+    await pumpEventQueue();
+    expect(halo.sent, [straight(ride.metrics.distance.round())]);
+  });
+
+  test('the end of a free ride takes the turn off the device, once', () async {
+    final ride = session(RideKind.free);
+    await ride.start();
+    ride.finish();
+    halo.sent.clear();
+    await ride.clearDevice();
+    expect(halo.sent, [Sh2Commands.navPointerOff(), Sh2Commands.navOff()]);
+    await ride.clearDevice();
+    expect(halo.sent, hasLength(2));
   });
 }

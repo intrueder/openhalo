@@ -36,7 +36,7 @@ void main() {
       for (var x = 0.0; x <= 600; x += 25) {
         await fix(x, 0);
       }
-      expect(halo.since(mark), isEmpty, reason: 'nothing to draw on a free ride');
+      expect(halo.since(mark).toSet(), {(1, 17)}, reason: 'a straight turn keeps the screen on');
       expect(nav.metrics.distance, closeTo(600, 2));
       expect(nav.metrics.averageSpeed, closeTo(5, 0.1));
       expect(nav.trace.length, greaterThan(20));
