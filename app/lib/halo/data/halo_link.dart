@@ -138,9 +138,14 @@ class BleHaloLink implements HaloLink, Sh2Transport {
   Stream<Sh2Notification> get notifications => _notifications.stream;
 
   @override
-  Future<void> write(String characteristic, Uint8List value) =>
-      // With response: the firmware ignores writes without response.
-      _characteristics[characteristic]!.write(value, withoutResponse: false);
+  Future<void> write(String characteristic, Uint8List value) {
+    final target = _characteristics[characteristic];
+    if (target == null) {
+      return Future.error(Sh2LinkException('The device lacks characteristic $characteristic'));
+    }
+    // With response: the firmware ignores writes without response.
+    return target.write(value, withoutResponse: false);
+  }
 
   @override
   Future<void> disconnect() async {

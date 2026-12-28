@@ -128,9 +128,28 @@ class AlertsController extends ChangeNotifier {
 
   /// Apps whose notifications go to the device. Empty until the user picks some.
   Set<String> get allowedPackages {
+    final cached = _allowedPackages;
+    if (cached != null) return {...cached};
     final saved = store.read(_appsKey);
-    return saved == null ? {} : {...(jsonDecode(saved) as List).cast<String>()};
+    if (saved == null) {
+      _allowedPackages = const {};
+      return {};
+    }
+    try {
+      final decoded = jsonDecode(saved);
+      if (decoded is List) {
+        final set = {for (final item in decoded) if (item is String) item};
+        _allowedPackages = set;
+        return {...set};
+      }
+    } on FormatException {
+      // Corrupted preference: fall back to empty rather than crashing.
+    }
+    _allowedPackages = const {};
+    return {};
   }
+
+  Set<String>? _allowedPackages;
 
   /// The device shows an incoming call right now.
   bool get ringing => _call == _CallAlert.active;
@@ -201,6 +220,7 @@ class AlertsController extends ChangeNotifier {
   Future<void> setAppAllowed(String package, bool allowed) async {
     final apps = allowedPackages;
     allowed ? apps.add(package) : apps.remove(package);
+    _allowedPackages = apps;
     await store.write(_appsKey, jsonEncode(apps.toList()..sort()));
     notifyListeners();
   }

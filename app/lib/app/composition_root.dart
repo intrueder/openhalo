@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../alerts/alerts.dart';
@@ -100,9 +101,9 @@ class AppServices {
     );
     // None of these may hold up the first frame: a broken file or a denied permission only
     // leaves its own feature empty.
-    unawaited(rides.load().catchError((Object _) {}));
-    unawaited(routes.load().catchError((Object _) {}));
-    unawaited(alerts.start().catchError((Object _) {}));
+    unawaited(rides.load().catchError((Object e) => debugPrint('OpenHalo: rides.load failed: $e')));
+    unawaited(routes.load().catchError((Object e) => debugPrint('OpenHalo: routes.load failed: $e')));
+    unawaited(alerts.start().catchError((Object e) => debugPrint('OpenHalo: alerts.start failed: $e')));
     unawaited(halo.load());
     return AppServices(
       halo: halo,
