@@ -16,6 +16,7 @@ class OhRoundControl extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.lit = false,
+    this.toggled,
     this.ring,
     this.size = 64,
   });
@@ -24,6 +25,7 @@ class OhRoundControl extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   final bool lit;
+  final bool? toggled;
   final Color? ring;
   final double size;
 
@@ -32,7 +34,8 @@ class OhRoundControl extends StatelessWidget {
     final oh = Oh.of(context);
     return Semantics(
       button: true,
-      toggled: lit || ring != null ? true : null,
+      enabled: onTap != null,
+      toggled: toggled ?? (lit || ring != null ? true : null),
       label: label,
       excludeSemantics: true,
       child: Pressable(

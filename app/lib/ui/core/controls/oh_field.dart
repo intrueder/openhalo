@@ -10,6 +10,7 @@ class OhField extends StatelessWidget {
   const OhField({
     super.key,
     required this.controller,
+    this.label,
     this.hint,
     this.maxLength,
     this.onSubmitted,
@@ -21,6 +22,7 @@ class OhField extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final String? label;
   final String? hint;
   final int? maxLength;
   final ValueChanged<String>? onSubmitted;
@@ -41,21 +43,24 @@ class OhField extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],
           Expanded(
-            child: TextField(
-              controller: controller,
-              autofocus: autofocus,
-              maxLength: maxLength,
-              obscureText: obscure,
-              textInputAction: action,
-              onSubmitted: onSubmitted,
-              onChanged: onChanged,
-              style: oh.body.copyWith(fontSize: 18),
-              cursorColor: oh.text,
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                counterText: '',
-                hintText: hint,
-                hintStyle: oh.body.copyWith(fontSize: 18, color: oh.text3),
+            child: Semantics(
+              label: label,
+              child: TextField(
+                controller: controller,
+                autofocus: autofocus,
+                maxLength: maxLength,
+                obscureText: obscure,
+                textInputAction: action,
+                onSubmitted: onSubmitted,
+                onChanged: onChanged,
+                style: oh.body.copyWith(fontSize: 18),
+                cursorColor: oh.text,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  counterText: '',
+                  hintText: hint,
+                  hintStyle: oh.body.copyWith(fontSize: 18, color: oh.text3),
+                ),
               ),
             ),
           ),

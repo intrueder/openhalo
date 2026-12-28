@@ -18,15 +18,33 @@ class OhIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Center(child: OhIcon(icon, color: color ?? Oh.of(context).text2)),
+      child: FocusableActionDetector(
+        enabled: enabled,
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+            onTap?.call();
+            return null;
+          }),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) {
+            onTap?.call();
+            return null;
+          }),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.38,
+            child: SizedBox.square(
+              dimension: 48,
+              child: Center(child: OhIcon(icon, color: color ?? Oh.of(context).text2)),
+            ),
+          ),
         ),
       ),
     );

@@ -33,27 +33,30 @@ class OhSegments<T> extends StatelessWidget {
           Expanded(
             child: Semantics(
               button: true,
+              enabled: onChanged != null,
               selected: entry.key == value,
               child: Pressable(
                 onTap: onChanged == null ? null : () => onChanged!(entry.key),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  height: 56,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: entry.key == value ? (color ?? oh.text) : oh.raised,
-                    borderRadius: BorderRadius.circular(Radii.card),
-                  ),
-                  child: Text(
-                    entry.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: oh.button.copyWith(
-                      color: entry.key == value
-                          ? (color == null ? oh.voidColor : oh.onLit)
-                          : oh.text,
-                      fontWeight: entry.key == value ? FontWeight.w600 : FontWeight.w500,
+                child: Opacity(
+                  opacity: onChanged == null ? 0.38 : 1,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    constraints: const BoxConstraints(minHeight: 56),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: entry.key == value ? (color ?? oh.text) : oh.raised,
+                      borderRadius: BorderRadius.circular(Radii.card),
+                    ),
+                    child: Text(
+                      entry.value,
+                      textAlign: TextAlign.center,
+                      style: oh.button.copyWith(
+                        color: entry.key == value
+                            ? (color == null ? oh.voidColor : oh.onLit)
+                            : oh.text,
+                        fontWeight: entry.key == value ? FontWeight.w600 : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
