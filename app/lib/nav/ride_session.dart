@@ -355,8 +355,11 @@ class RideSession {
   }
 
   /// Takes the guidance off the device, once.
-  Future<void> clearDevice() async {
-    final commands = _stopCommands;
+  Future<void> clearDevice({int? cardMask}) async {
+    final commands = [
+      ..._stopCommands,
+      if (cardMask != null) Sh2Commands.carouselPosition(0, cardMask),
+    ];
     _guidance = null;
     _compass = null;
     _then = null;

@@ -456,7 +456,7 @@ class NavController extends ChangeNotifier {
     _phase = ride.summary == null ? NavPhase.idle : NavPhase.summary;
     _destination = null;
     notifyListeners();
-    await ride.clearDevice();
+    await ride.clearDevice(cardMask: cards?.mask ?? CardSettings.defaultMask);
     if (ended != null) await _keep(ended);
   }
 

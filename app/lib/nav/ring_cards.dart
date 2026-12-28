@@ -24,8 +24,10 @@ class RingCards {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _wasReady = halo.ready;
+    _lastMask = _mask;
     _events = halo.events.listen(_onEvent);
     cards.addListener(_sendMask);
+    nav.addListener(_onNavChange);
     halo.changes.addListener(_onHaloChange);
   }
 
@@ -38,6 +40,7 @@ class RingCards {
 
   late final StreamSubscription<Uint8List> _events;
   late bool _wasReady;
+  late int _lastMask;
 
   /// Cards whose answer is still on its way: the device asks again before a slow link is done.
   final _inFlight = <int>{};
@@ -48,6 +51,13 @@ class RingCards {
     final ready = halo.ready;
     if (ready && !_wasReady) _sendMask();
     _wasReady = ready;
+  }
+
+  void _onNavChange() {
+    final mask = _mask;
+    if (mask == _lastMask) return;
+    _lastMask = mask;
+    _sendMask();
   }
 
   void _sendMask() => unawaited(halo.send([Sh2Commands.cardMask(_mask)]));
@@ -97,6 +107,7 @@ class RingCards {
   void dispose() {
     unawaited(_events.cancel());
     cards.removeListener(_sendMask);
+    nav.removeListener(_onNavChange);
     halo.changes.removeListener(_onHaloChange);
   }
 }

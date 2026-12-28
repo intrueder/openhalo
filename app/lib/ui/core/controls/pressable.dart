@@ -34,14 +34,18 @@ class _PressableState extends State<Pressable> {
       enabled: enabled,
       onShowFocusHighlight: (focused) => setState(() => _focused = focused),
       actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-          _activate();
-          return null;
-        }),
-        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) {
-          _activate();
-          return null;
-        }),
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
       },
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

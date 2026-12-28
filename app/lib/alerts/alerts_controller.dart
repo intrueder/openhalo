@@ -138,7 +138,10 @@ class AlertsController extends ChangeNotifier {
     try {
       final decoded = jsonDecode(saved);
       if (decoded is List) {
-        final set = {for (final item in decoded) if (item is String) item};
+        final set = {
+          for (final item in decoded)
+            if (item is String) item,
+        };
         _allowedPackages = set;
         return {...set};
       }

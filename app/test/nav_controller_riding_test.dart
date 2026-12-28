@@ -122,9 +122,9 @@ void main() {
       await nav.stop();
       expect(nav.phase, NavPhase.summary);
       expect(nav.summary!.metrics.distance, closeTo(350, 2));
-      expect(halo.since(mark), [(1, 23), (1, 3)]);
+      expect(halo.since(mark), [(1, 23), (1, 3), (1, 36)]);
       await fix(460, 0);
-      expect(halo.sent.length, mark + 2, reason: 'no guidance after the end');
+      expect(halo.sent.length, mark + 3, reason: 'no guidance after the end');
     });
 
     test('a ride of a few metres has no summary', () async {
