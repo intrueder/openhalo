@@ -28,8 +28,14 @@ object AlertsChannels {
                 }
                 // Reading every label takes a while on a phone with many apps.
                 "launchableApps" -> thread {
-                    val apps = launchableApps(context)
-                    Handler(Looper.getMainLooper()).post { result.success(apps) }
+                    try {
+                        val apps = launchableApps(context)
+                        Handler(Looper.getMainLooper()).post { result.success(apps) }
+                    } catch (e: Exception) {
+                        Handler(Looper.getMainLooper()).post {
+                            result.error("launchable_apps", e.message, null)
+                        }
+                    }
                 }
                 else -> result.notImplemented()
             }

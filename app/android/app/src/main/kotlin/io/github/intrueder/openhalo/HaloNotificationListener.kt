@@ -9,6 +9,7 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import io.flutter.plugin.common.EventChannel
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Passes notifications of other apps to Dart: package, app name and three flags, never the
@@ -17,6 +18,7 @@ import io.flutter.plugin.common.EventChannel
  */
 class HaloNotificationListener : NotificationListenerService() {
     private val main = Handler(Looper.getMainLooper())
+    private val labels = ConcurrentHashMap<String, String>()
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sink == null || sbn.packageName == packageName) return
@@ -35,10 +37,12 @@ class HaloNotificationListener : NotificationListenerService() {
         main.post { sink?.success(event) }
     }
 
-    private fun label(packageName: String): String = try {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
-    } catch (e: PackageManager.NameNotFoundException) {
-        packageName
+    private fun label(packageName: String): String = labels.computeIfAbsent(packageName) { pkg ->
+        try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        } catch (e: PackageManager.NameNotFoundException) {
+            pkg
+        }
     }
 
     companion object {
