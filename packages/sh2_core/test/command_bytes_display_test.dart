@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:sh2_core/sh2_core.dart';
 import 'package:test/test.dart';
 
